@@ -10,11 +10,20 @@ router = APIRouter(prefix="/trips", tags=["Trips"])
 
 @router.post("/", response_model=TripOut)
 def create_trip(trip: TripCreate, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
-    new_trip = Trip(**trip.dict(), user_id=current_user.id)
-    db.add(new_trip)
-    db.commit()
-    db.refresh(new_trip)
-    return new_trip
+    print(f"Creating trip with data: {trip.dict()}")
+    print(f"Current user ID: {current_user.id}")
+    
+    try:
+        new_trip = Trip(**trip.dict(), user_id=current_user.id)
+        db.add(new_trip)
+        db.commit()
+        db.refresh(new_trip)
+        print(f"Trip created successfully with ID: {new_trip.id}")
+        return new_trip
+    except Exception as e:
+        print(f"Error creating trip: {str(e)}")
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Failed to create trip: {str(e)}")
 
 @router.get("/", response_model=List[TripOut])
 def get_trips(db: Session = Depends(get_db), current_user=Depends(get_current_user)):

@@ -451,12 +451,6 @@ const ActivitySearch: React.FC<ActivitySearchProps> = ({ onNavigate }) => {
         ))}
       </div>
 
-      {/* Load More */}
-      <div className="text-center mt-12">
-        <button className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-8 py-3 rounded-xl font-medium transition-colors">
-          Load More Activities
-        </button>
-      </div>
     </div>
   );
 };

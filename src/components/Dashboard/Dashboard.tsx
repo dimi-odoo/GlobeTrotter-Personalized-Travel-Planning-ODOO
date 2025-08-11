@@ -133,7 +133,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       <div 
         className="absolute inset-0 opacity-5"
         style={{
-          backgroundImage: `url('/assests/minimalist world map background.jpg')`,
+          backgroundImage: `url('/assests/..')`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}

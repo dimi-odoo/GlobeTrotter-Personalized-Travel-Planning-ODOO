@@ -627,12 +627,7 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
         ))}
       </div>
 
-      {/* Load More */}
-      <div className="text-center mt-8 sm:mt-12">
-        <button className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 sm:px-8 py-2.5 sm:py-3 rounded-xl font-medium transition-colors text-sm sm:text-base">
-          Load More Cities
-        </button>
-      </div>
+
     </div>
   );
 };

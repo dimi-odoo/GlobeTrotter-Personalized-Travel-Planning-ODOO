@@ -101,6 +101,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
 
       // If there's a cover image, upload it to Cloudinary first
       if (coverImage) {
+        console.log('Uploading cover image to Cloudinary...');
         const formData = new FormData();
         formData.append('file', coverImage);
         
@@ -111,6 +112,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
         });
         
         coverImageUrl = uploadResponse.url;
+        console.log('Cover image uploaded successfully:', coverImageUrl);
       }
 
       const payload = {
@@ -123,9 +125,13 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
         is_public: tripData.isPublic,
         cover_image: coverImageUrl
       };
-      await apiFetch('/trips/', { method: 'POST', body: JSON.stringify(payload) });
+      
+      console.log('Creating trip with payload:', payload);
+      const response = await apiFetch('/trips/', { method: 'POST', body: JSON.stringify(payload) });
+      console.log('Trip created successfully:', response);
       onNavigate('itinerary-builder');
     } catch (err) {
+      console.error('Error creating trip:', err);
       setError(err instanceof Error ? err.message : 'Failed to create trip');
     } finally {
       setIsLoading(false);
