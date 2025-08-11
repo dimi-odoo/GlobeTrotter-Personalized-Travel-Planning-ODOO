@@ -437,12 +437,36 @@ const ActivitySearch: React.FC<ActivitySearchProps> = ({ onNavigate }) => {
                     <button className="bg-gray-100 hover:bg-gray-200 text-gray-700 p-2 rounded-lg transition-colors">
                       <Plus className="w-4 h-4" />
                     </button>
-                    <button
-                      onClick={() => onNavigate('itinerary-builder')}
-                      className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
-                    >
-                      Add to Trip
-                    </button>
+                                         <button
+                       onClick={() => {
+                         // Store the selected activity for the itinerary builder
+                         const selectedDayIndex = localStorage.getItem('selectedDayIndex');
+                         if (selectedDayIndex) {
+                           // Store activity data to be added to the specific day
+                           const activityData = {
+                             title: activity.title,
+                             description: activity.description,
+                             type: activity.type,
+                             city: activity.city,
+                             duration: activity.duration,
+                             price: activity.price,
+                             image: activity.image,
+                             rating: activity.rating,
+                             reviews: activity.reviews,
+                             highlights: activity.highlights,
+                             difficulty: activity.difficulty,
+                             groupSize: activity.groupSize,
+                             includes: activity.includes
+                           };
+                           localStorage.setItem('selectedActivity', JSON.stringify(activityData));
+                           localStorage.removeItem('selectedDayIndex'); // Clean up
+                         }
+                         onNavigate('itinerary-builder');
+                       }}
+                       className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                     >
+                       Add to Trip
+                     </button>
                   </div>
                 </div>
               </div>

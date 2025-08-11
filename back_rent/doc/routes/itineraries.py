@@ -19,3 +19,34 @@ def create_itinerary(itinerary: ItineraryCreate, db: Session = Depends(get_db), 
 @router.get("/trip/{trip_id}", response_model=List[ItineraryOut])
 def get_itineraries(trip_id: int, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
     return db.query(Itinerary).filter(Itinerary.trip_id == trip_id).all()
+
+@router.get("/{itinerary_id}", response_model=ItineraryOut)
+def get_itinerary(itinerary_id: int, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
+    itinerary = db.query(Itinerary).filter(Itinerary.id == itinerary_id).first()
+    if not itinerary:
+        raise HTTPException(status_code=404, detail="Itinerary not found")
+    return itinerary
+
+@router.put("/{itinerary_id}", response_model=ItineraryOut)
+def update_itinerary(itinerary_id: int, itinerary_update: ItineraryCreate, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
+    itinerary = db.query(Itinerary).filter(Itinerary.id == itinerary_id).first()
+    if not itinerary:
+        raise HTTPException(status_code=404, detail="Itinerary not found")
+    
+    # Update itinerary fields
+    for field, value in itinerary_update.dict().items():
+        setattr(itinerary, field, value)
+    
+    db.commit()
+    db.refresh(itinerary)
+    return itinerary
+
+@router.delete("/{itinerary_id}")
+def delete_itinerary(itinerary_id: int, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
+    itinerary = db.query(Itinerary).filter(Itinerary.id == itinerary_id).first()
+    if not itinerary:
+        raise HTTPException(status_code=404, detail="Itinerary not found")
+    
+    db.delete(itinerary)
+    db.commit()
+    return {"message": "Itinerary deleted successfully"}

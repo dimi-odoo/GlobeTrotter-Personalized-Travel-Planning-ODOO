@@ -13,6 +13,7 @@ export const createNavigationHandler = (navigate: NavigateFunction) => {
     goToCitySearch: () => navigate('/city-search'),
     goToActivitySearch: () => navigate('/activity-search'),
     goToProfile: () => navigate('/profile'),
+    goToSettings: () => navigate('/settings'),
     goToAdmin: () => navigate('/admin'),
     
     // Auth navigation
@@ -42,6 +43,7 @@ export const ROUTES = {
   CITY_SEARCH: '/city-search',
   ACTIVITY_SEARCH: '/activity-search',
   PROFILE: '/profile',
+  SETTINGS: '/settings',
   
   // Admin routes
   ADMIN: '/admin',

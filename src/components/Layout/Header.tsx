@@ -145,10 +145,10 @@ const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, onLogout, us
                   </p>
                 </div>
                 <button
-                                      onClick={() => {
-                      onNavigate(ROUTES.PROFILE);
-                      setIsProfileDropdownOpen(false);
-                    }}
+                  onClick={() => {
+                    onNavigate(ROUTES.SETTINGS);
+                    setIsProfileDropdownOpen(false);
+                  }}
                   className="flex items-center space-x-2 w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                 >
                   <Settings className="w-4 h-4" />
@@ -229,10 +229,10 @@ const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, onLogout, us
             {/* Mobile Profile Actions */}
             <div className="border-t border-gray-200/50 mt-4 pt-4">
               <button
-                                  onClick={() => {
-                    onNavigate(ROUTES.PROFILE);
-                    setIsMenuOpen(false);
-                  }}
+                onClick={() => {
+                  onNavigate(ROUTES.SETTINGS);
+                  setIsMenuOpen(false);
+                }}
                 className="flex items-center space-x-3 w-full px-4 py-3 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
               >
                 <Settings className="w-4 h-4" />

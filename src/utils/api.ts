@@ -426,3 +426,115 @@ export async function cancelBooking(bookingId: number): Promise<void> {
     method: 'DELETE'
   });
 }
+
+// Trip API Types
+export interface Trip {
+  id: number;
+  title: string;
+  description?: string;
+  start_date: string;
+  end_date: string;
+  destinations?: string;
+  estimated_budget?: number;
+  is_public: boolean;
+  cover_image?: string;
+  user_id: number;
+}
+
+export interface TripCreate {
+  title: string;
+  description?: string;
+  start_date: string;
+  end_date: string;
+  destinations?: string;
+  estimated_budget?: number;
+  is_public?: boolean;
+  cover_image?: string;
+}
+
+export interface TripUpdate {
+  title?: string;
+  description?: string;
+  start_date?: string;
+  end_date?: string;
+  destinations?: string;
+  estimated_budget?: number;
+  is_public?: boolean;
+  cover_image?: string;
+}
+
+// Itinerary API Types
+export interface Itinerary {
+  id: number;
+  trip_id: number;
+  date: string;
+  city?: string;
+  details?: string;
+}
+
+export interface ItineraryCreate {
+  trip_id: number;
+  date: string;
+  city?: string;
+  details?: string;
+}
+
+export interface ItineraryUpdate {
+  date?: string;
+  city?: string;
+  details?: string;
+}
+
+// Trip API Functions
+export async function getTrips(): Promise<Trip[]> {
+  return apiFetch<Trip[]>('/trips/');
+}
+
+export async function getTrip(tripId: number): Promise<Trip> {
+  return apiFetch<Trip>(`/trips/${tripId}`);
+}
+
+export async function createTrip(trip: TripCreate): Promise<Trip> {
+  return apiFetch<Trip>('/trips/', {
+    method: 'POST',
+    body: JSON.stringify(trip)
+  });
+}
+
+export async function updateTrip(tripId: number, trip: TripUpdate): Promise<Trip> {
+  return apiFetch<Trip>(`/trips/${tripId}`, {
+    method: 'PUT',
+    body: JSON.stringify(trip)
+  });
+}
+
+export async function deleteTrip(tripId: number): Promise<void> {
+  return apiFetch<void>(`/trips/${tripId}`, {
+    method: 'DELETE'
+  });
+}
+
+// Itinerary API Functions
+export async function getItineraries(tripId: number): Promise<Itinerary[]> {
+  return apiFetch<Itinerary[]>(`/itineraries/trip/${tripId}`);
+}
+
+export async function createItinerary(itinerary: ItineraryCreate): Promise<Itinerary> {
+  return apiFetch<Itinerary>('/itineraries/', {
+    method: 'POST',
+    body: JSON.stringify(itinerary)
+  });
+}
+
+export async function updateItinerary(itineraryId: number, itinerary: ItineraryUpdate): Promise<Itinerary> {
+  return apiFetch<Itinerary>(`/itineraries/${itineraryId}`, {
+    method: 'PUT',
+    body: JSON.stringify(itinerary)
+  });
+}
+
+export async function deleteItinerary(itineraryId: number): Promise<void> {
+  return apiFetch<void>(`/itineraries/${itineraryId}`, {
+    method: 'DELETE'
+  });
+}
