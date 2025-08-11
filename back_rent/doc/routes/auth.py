@@ -20,6 +20,7 @@ async def signup(
     email: str = Form(...),
     password: str = Form(...),
     role: str = Form("user"),
+    avatar: UploadFile = File(None),
     db: Session = Depends(get_db)
 ):
     # Create admin user if it doesn't exist
@@ -42,7 +43,13 @@ async def signup(
 
         # Upload avatar if provided and cloudinary configured
         avatar_url = None
-        # ... (rest of the function remains the same)
+        if avatar: # Changed from 'avatar' to 'avatar'
+            try:
+                avatar_url = await upload_avatar(avatar)
+            except Exception as e:
+                # Log error but don't fail signup
+                print(f"Avatar upload failed: {e}")
+                avatar_url = None
 
         # Hash password & (OTP disabled)
         hashed_pw = hash_password(password)

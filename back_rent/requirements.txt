@@ -1,24 +1,29 @@
+# Core FastAPI and server
 fastapi
-uvicorn
-pymongo==4.3.3
-certifi
-python-dotenv
-passlib
-bcrypt
-python-jose
-python-multipart
-motor==3.1.1
-cryptography
-cloudinary
-python-multipart
-pytest
-httpx
-pydantic[email]
-brevo-python
-sib_api_v3_sdk
-pymysql
-cloudinary
+uvicorn[standard]
+
+# Database
 sqlalchemy
-pydantic-settings
 pymysql
 mysqlclient
+
+# Authentication and security
+passlib[bcrypt]
+python-jose[cryptography]
+python-multipart
+
+# Environment and configuration
+python-dotenv
+pydantic[email]
+pydantic-settings
+
+# File handling and cloud services
+cloudinary
+
+# Testing
+pytest
+httpx
+
+# Email services (optional)
+brevo-python
+sib_api_v3_sdk

@@ -19,7 +19,7 @@ const TripsList: React.FC<TripsListProps> = ({ onNavigate }) => {
   useEffect(() => {
     (async () => {
       try {
-        const data = await apiFetch<Trip[]>('/trips/');
+        const data = await apiFetch<Trip[]>('/api/trips/');
         setTrips(data);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to load trips');

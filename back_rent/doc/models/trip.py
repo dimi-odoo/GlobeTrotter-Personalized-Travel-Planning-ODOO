@@ -6,7 +6,7 @@ class Trip(Base):
     __tablename__ = "trips"
 
     id = Column(Integer, primary_key=True, index=True)
-    ttoti = Column(String(255), nullable=False)
+    title = Column(String(255), nullable=False)
     description = Column(String(1000), nullable=True)
     start_date = Column(Date, nullable=False)
     end_date = Column(Date, nullable=False)

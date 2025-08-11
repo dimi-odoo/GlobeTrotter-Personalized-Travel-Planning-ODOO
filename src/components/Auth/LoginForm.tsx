@@ -26,7 +26,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onLogin, onSwitchToSignup }) => {
       form.append('password', password);
 
       const res = await apiFetch<{ access_token: string; token_type: string }>(
-        '/auth/login',
+        '/api/auth/login',
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },

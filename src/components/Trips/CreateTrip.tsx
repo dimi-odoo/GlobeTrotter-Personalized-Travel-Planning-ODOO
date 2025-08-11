@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ArrowLeft, Calendar, MapPin, Upload, Save } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { ArrowLeft, Calendar, MapPin, Upload, Save, X, Image as ImageIcon } from 'lucide-react';
 import { apiFetch } from '../../utils/api';
 
 type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'profile' | 'admin';
@@ -18,11 +18,77 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
     budget: '',
     isPublic: false
   });
+  const [coverImage, setCoverImage] = useState<File | null>(null);
+  const [coverImagePreview, setCoverImagePreview] = useState<string | null>(null);
+  const [isDragOver, setIsDragOver] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleInputChange = (field: string, value: string | boolean) => {
     setTripData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleFileSelect = (file: File) => {
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        setError('Please select an image file');
+        return;
+      }
+      
+      // Validate file size (10MB limit)
+      if (file.size > 10 * 1024 * 1024) {
+        setError('File size must be less than 10MB');
+        return;
+      }
+
+      setCoverImage(file);
+      setError(null);
+      
+      // Create preview
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setCoverImagePreview(e.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      handleFileSelect(file);
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(false);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(false);
+    
+    const file = e.dataTransfer.files[0];
+    if (file) {
+      handleFileSelect(file);
+    }
+  };
+
+  const removeCoverImage = () => {
+    setCoverImage(null);
+    setCoverImagePreview(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -31,17 +97,34 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
     setError(null);
 
     try {
+      // If there's a cover image, upload it first
+      let coverImageUrl: string | undefined;
+      
+      if (coverImage) {
+        const formData = new FormData();
+        formData.append('file', coverImage);
+        
+        const uploadResponse = await apiFetch<{ url: string }>('/api/upload/cover-image', {
+          method: 'POST',
+          body: formData,
+          isFormData: true
+        });
+        
+        coverImageUrl = uploadResponse.url;
+      }
+
       const payload = {
-        name: tripData.title,
+        title: tripData.title,
         description: tripData.description || undefined,
         start_date: tripData.startDate,
         end_date: tripData.endDate,
         destinations: tripData.destinations || undefined,
         estimated_budget: tripData.budget ? Number(String(tripData.budget).replace(/[^0-9.]/g, '')) : undefined,
         is_public: tripData.isPublic,
-        cover_image: undefined
+        cover_image: coverImageUrl
       };
-      await apiFetch('/trips/', { method: 'POST', body: JSON.stringify(payload) });
+      
+              await apiFetch('/api/trips/', { method: 'POST', body: JSON.stringify(payload) });
       onNavigate('itinerary-builder');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create trip');
@@ -182,15 +265,59 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Cover Photo
               </label>
-              <div className="border-2 border-dashed border-gray-200 rounded-xl p-8 text-center hover:border-gray-300 transition-colors">
-                <Upload className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                <p className="text-sm text-gray-600">
-                  Click to upload or drag and drop
-                </p>
-                <p className="text-xs text-gray-500 mt-1">
-                  PNG, JPG up to 10MB
-                </p>
-              </div>
+              
+              {coverImagePreview ? (
+                <div className="relative">
+                  <img
+                    src={coverImagePreview}
+                    alt="Cover preview"
+                    className="w-full h-48 object-cover rounded-xl border border-gray-200"
+                  />
+                  <button
+                    type="button"
+                    onClick={removeCoverImage}
+                    className="absolute top-2 right-2 p-2 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              ) : (
+                <div
+                  className={`border-2 border-dashed rounded-xl p-8 text-center transition-colors cursor-pointer ${
+                    isDragOver 
+                      ? 'border-blue-500 bg-blue-50' 
+                      : 'border-gray-200 hover:border-gray-300'
+                  }`}
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                  onDrop={handleDrop}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <Upload className={`w-8 h-8 mx-auto mb-2 ${
+                    isDragOver ? 'text-blue-500' : 'text-gray-400'
+                  }`} />
+                  <p className={`text-sm mb-1 ${
+                    isDragOver ? 'text-blue-600' : 'text-gray-600'
+                  }`}>
+                    {isDragOver ? 'Drop your image here' : 'Click to upload or drag and drop'}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    PNG, JPG up to 10MB
+                  </p>
+                </div>
+              )}
+              
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleFileInputChange}
+                className="hidden"
+              />
+              
+              {error && (
+                <p className="mt-2 text-sm text-red-600">{error}</p>
+              )}
             </div>
 
             {/* Privacy Settings */}
