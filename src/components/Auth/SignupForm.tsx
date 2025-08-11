@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Globe, Eye, EyeOff, Mail, Lock, User } from 'lucide-react';
+import { Globe, Eye, EyeOff, Mail, Lock, User, Camera, X } from 'lucide-react';
 
 interface SignupFormProps {
   onSignup: (role: 'user' | 'admin') => void;
@@ -14,6 +14,8 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSignup, onSwitchToLogin }) =>
     password: '',
     confirmPassword: ''
   });
+  const [profilePicture, setProfilePicture] = useState<File | null>(null);
+  const [profilePicturePreview, setProfilePicturePreview] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -33,6 +35,23 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSignup, onSwitchToLogin }) =>
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
+  const handleProfilePictureChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setProfilePicture(file);
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setProfilePicturePreview(e.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const removeProfilePicture = () => {
+    setProfilePicture(null);
+    setProfilePicturePreview(null);
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full">
@@ -48,6 +67,47 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSignup, onSwitchToLogin }) =>
         {/* Signup Form */}
         <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
           <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Profile Picture Upload */}
+            <div className="text-center">
+              <label htmlFor="profilePicture" className="block text-sm font-medium text-gray-700 mb-3">
+                Profile Picture
+              </label>
+              <div className="relative inline-block">
+                {profilePicturePreview ? (
+                  <div className="relative">
+                    <img
+                      src={profilePicturePreview}
+                      alt="Profile preview"
+                      className="w-24 h-24 rounded-full object-cover border-4 border-gray-200"
+                    />
+                    <button
+                      type="button"
+                      onClick={removeProfilePicture}
+                      className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition-colors"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <label
+                    htmlFor="profilePicture"
+                    className="w-24 h-24 rounded-full border-2 border-dashed border-gray-300 flex flex-col items-center justify-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all mx-auto"
+                  >
+                    <Camera className="w-6 h-6 text-gray-400 mb-1" />
+                    <span className="text-xs text-gray-500">Upload</span>
+                  </label>
+                )}
+                <input
+                  id="profilePicture"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleProfilePictureChange}
+                  className="hidden"
+                />
+              </div>
+              <p className="text-xs text-gray-500 mt-2">Upload a profile picture (optional)</p>
+            </div>
+
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-2">

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Header from './components/Layout/Header';
 import MobileNav from './components/Layout/MobileNav';
 import LoginForm from './components/Auth/LoginForm';
@@ -13,6 +13,7 @@ import ActivitySearch from './components/Search/ActivitySearch';
 import BudgetView from './components/Budget/BudgetView';
 import UserProfile from './components/Profile/UserProfile';
 import AdminDashboard from './components/Admin/AdminDashboard';
+import { authUtils } from './utils/auth';
 
 type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'city-search' | 'activity-search' | 'budget' | 'profile' | 'admin';
 
@@ -21,20 +22,41 @@ function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [userRole, setUserRole] = useState<'user' | 'admin'>('user');
 
+  // Check for existing authentication on app startup
+  useEffect(() => {
+    const authData = authUtils.getAuth();
+    if (authData) {
+      setIsAuthenticated(true);
+      setUserRole(authData.role);
+      setCurrentScreen(authData.lastScreen as Screen);
+    }
+  }, []);
+
   const handleLogin = (role: 'user' | 'admin' = 'user') => {
     setIsAuthenticated(true);
     setUserRole(role);
     setCurrentScreen('dashboard');
+    
+    // Save authentication state using auth utility
+    authUtils.saveAuth(role, 'dashboard');
   };
 
   const handleLogout = () => {
     setIsAuthenticated(false);
     setUserRole('user');
     setCurrentScreen('login');
+    
+    // Clear authentication state using auth utility
+    authUtils.clearAuth();
   };
 
   const handleNavigation = (screen: Screen) => {
     setCurrentScreen(screen);
+    
+    // Update last screen and refresh timestamp if user is authenticated
+    if (isAuthenticated) {
+      authUtils.updateAuth(screen);
+    }
   };
 
   if (!isAuthenticated) {
