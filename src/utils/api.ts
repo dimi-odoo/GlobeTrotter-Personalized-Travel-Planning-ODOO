@@ -116,3 +116,313 @@ export async function updateUserProfile(data: UpdateProfileData): Promise<UserPr
     isFormData: true
   });
 }
+
+// Activity API Types
+export interface Activity {
+  id: number;
+  itinerary_id: number;
+  name: string;
+  description?: string;
+  category: string;
+  subcategory?: string;
+  tags?: string;
+  location?: string;
+  address?: string;
+  latitude?: number;
+  longitude?: number;
+  time?: string;
+  duration_minutes?: number;
+  cost_amount?: number;
+  currency: string;
+  booking_url?: string;
+  booking_required: boolean;
+  max_capacity?: number;
+  current_bookings: number;
+  image_url?: string;
+  gallery_images?: string;
+  video_url?: string;
+  rating?: number;
+  total_reviews: number;
+  review_summary?: string;
+  difficulty_level?: string;
+  age_restriction?: string;
+  accessibility_info?: string;
+  cancellation_policy?: string;
+  is_active: boolean;
+  is_featured: boolean;
+  created_at: string;
+  updated_at?: string;
+  notes?: string;
+}
+
+export interface ActivityCreate {
+  itinerary_id: number;
+  name: string;
+  description?: string;
+  category: string;
+  subcategory?: string;
+  tags?: string;
+  location?: string;
+  address?: string;
+  latitude?: number;
+  longitude?: number;
+  time?: string;
+  duration_minutes?: number;
+  cost_amount?: number;
+  currency?: string;
+  booking_url?: string;
+  booking_required?: boolean;
+  max_capacity?: number;
+  image_url?: string;
+  gallery_images?: string;
+  video_url?: string;
+  difficulty_level?: string;
+  age_restriction?: string;
+  accessibility_info?: string;
+  cancellation_policy?: string;
+  is_featured?: boolean;
+  notes?: string;
+}
+
+export interface ActivityUpdate {
+  name?: string;
+  description?: string;
+  category?: string;
+  subcategory?: string;
+  tags?: string;
+  location?: string;
+  address?: string;
+  latitude?: number;
+  longitude?: number;
+  time?: string;
+  duration_minutes?: number;
+  cost_amount?: number;
+  currency?: string;
+  booking_url?: string;
+  booking_required?: boolean;
+  max_capacity?: number;
+  image_url?: string;
+  gallery_images?: string;
+  video_url?: string;
+  difficulty_level?: string;
+  age_restriction?: string;
+  accessibility_info?: string;
+  cancellation_policy?: string;
+  is_active?: boolean;
+  is_featured?: boolean;
+  notes?: string;
+}
+
+export interface ActivitySearchParams {
+  query?: string;
+  category?: string;
+  subcategory?: string;
+  min_price?: number;
+  max_price?: number;
+  min_duration?: number;
+  max_duration?: number;
+  min_rating?: number;
+  difficulty_level?: string;
+  booking_required?: boolean;
+  is_featured?: boolean;
+  location?: string;
+  tags?: string[];
+  page?: number;
+  limit?: number;
+}
+
+export interface ActivityCategory {
+  category: string;
+  subcategories: string[];
+  icon: string;
+  color: string;
+  description: string;
+}
+
+export interface ActivityStats {
+  total_activities: number;
+  total_reviews: number;
+  average_rating: number;
+  total_bookings: number;
+  categories_count: Record<string, number>;
+  price_range: {
+    min: number;
+    max: number;
+  };
+}
+
+// Activity Review Types
+export interface ActivityReview {
+  id: number;
+  activity_id: number;
+  user_id: number;
+  rating: number;
+  review_text?: string;
+  review_title?: string;
+  overall_rating: number;
+  value_rating?: number;
+  experience_rating?: number;
+  service_rating?: number;
+  visit_date?: string;
+  is_verified_visit: boolean;
+  helpful_votes: number;
+  created_at: string;
+  updated_at?: string;
+  user_name?: string;
+  user_avatar?: string;
+}
+
+export interface ActivityReviewCreate {
+  activity_id: number;
+  rating: number;
+  review_text?: string;
+  review_title?: string;
+  overall_rating: number;
+  value_rating?: number;
+  experience_rating?: number;
+  service_rating?: number;
+  visit_date?: string;
+}
+
+// Activity Booking Types
+export interface ActivityBooking {
+  id: number;
+  activity_id: number;
+  user_id: number;
+  trip_id: number;
+  booking_date: string;
+  number_of_people: number;
+  total_cost: number;
+  currency: string;
+  status: string;
+  booking_reference?: string;
+  external_booking_id?: string;
+  contact_name?: string;
+  contact_email?: string;
+  contact_phone?: string;
+  special_requests?: string;
+  dietary_restrictions?: string;
+  created_at: string;
+  updated_at?: string;
+  activity_name?: string;
+  trip_title?: string;
+}
+
+export interface ActivityBookingCreate {
+  activity_id: number;
+  trip_id: number;
+  booking_date: string;
+  number_of_people: number;
+  total_cost: number;
+  currency?: string;
+  contact_name?: string;
+  contact_email?: string;
+  contact_phone?: string;
+  special_requests?: string;
+  dietary_restrictions?: string;
+}
+
+export interface ActivityBookingUpdate {
+  status?: string;
+  booking_reference?: string;
+  external_booking_id?: string;
+  contact_name?: string;
+  contact_email?: string;
+  contact_phone?: string;
+  special_requests?: string;
+  dietary_restrictions?: string;
+}
+
+// Activity API Functions
+export async function getActivities(itineraryId: number): Promise<Activity[]> {
+  return apiFetch<Activity[]>(`/activities/itinerary/${itineraryId}`);
+}
+
+export async function getActivity(activityId: number): Promise<Activity> {
+  return apiFetch<Activity>(`/activities/${activityId}`);
+}
+
+export async function createActivity(activity: ActivityCreate): Promise<Activity> {
+  return apiFetch<Activity>('/activities/', {
+    method: 'POST',
+    body: JSON.stringify(activity)
+  });
+}
+
+export async function updateActivity(activityId: number, activity: ActivityUpdate): Promise<Activity> {
+  return apiFetch<Activity>(`/activities/${activityId}`, {
+    method: 'PUT',
+    body: JSON.stringify(activity)
+  });
+}
+
+export async function deleteActivity(activityId: number): Promise<void> {
+  return apiFetch<void>(`/activities/${activityId}`, {
+    method: 'DELETE'
+  });
+}
+
+export async function searchActivities(params: ActivitySearchParams): Promise<Activity[]> {
+  const searchParams = new URLSearchParams();
+  
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      if (Array.isArray(value)) {
+        value.forEach(v => searchParams.append(key, v));
+      } else {
+        searchParams.append(key, String(value));
+      }
+    }
+  });
+  
+  return apiFetch<Activity[]>(`/activities/search/?${searchParams.toString()}`);
+}
+
+export async function getActivityCategories(): Promise<ActivityCategory[]> {
+  return apiFetch<ActivityCategory[]>('/activities/categories/');
+}
+
+export async function getFeaturedActivities(limit: number = 10): Promise<Activity[]> {
+  return apiFetch<Activity[]>(`/activities/featured/?limit=${limit}`);
+}
+
+export async function getActivityStats(): Promise<ActivityStats> {
+  return apiFetch<ActivityStats>('/activities/stats/');
+}
+
+// Activity Review API Functions
+export async function createActivityReview(activityId: number, review: ActivityReviewCreate): Promise<ActivityReview> {
+  return apiFetch<ActivityReview>(`/activities/${activityId}/reviews/`, {
+    method: 'POST',
+    body: JSON.stringify(review)
+  });
+}
+
+export async function getActivityReviews(activityId: number, page: number = 1, limit: number = 10): Promise<ActivityReview[]> {
+  return apiFetch<ActivityReview[]>(`/activities/${activityId}/reviews/?page=${page}&limit=${limit}`);
+}
+
+// Activity Booking API Functions
+export async function createActivityBooking(activityId: number, booking: ActivityBookingCreate): Promise<ActivityBooking> {
+  return apiFetch<ActivityBooking>(`/activities/${activityId}/bookings/`, {
+    method: 'POST',
+    body: JSON.stringify(booking)
+  });
+}
+
+export async function getUserBookings(): Promise<ActivityBooking[]> {
+  return apiFetch<ActivityBooking[]>('/activities/bookings/');
+}
+
+export async function updateBooking(bookingId: number, booking: ActivityBookingUpdate): Promise<ActivityBooking> {
+  return apiFetch<ActivityBooking>(`/activities/bookings/${bookingId}`, {
+    method: 'PUT',
+    body: JSON.stringify(booking)
+  });
+}
+
+export async function cancelBooking(bookingId: number): Promise<void> {
+  return apiFetch<void>(`/activities/bookings/${bookingId}`, {
+    method: 'DELETE'
+  });
+}
