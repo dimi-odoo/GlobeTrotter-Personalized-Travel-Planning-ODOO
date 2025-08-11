@@ -110,13 +110,6 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
     fetchUserData();
   };
 
-  // Debug function to show current data (same as TripsList)
-  const logCurrentData = () => {
-    console.log('UserProfile: Current User Trips:', userTrips);
-    console.log('UserProfile: Calculated Travel Stats:', calculateTravelStats());
-    console.log('UserProfile: Profile Data:', profileData);
-  };
-
   const fetchUserData = async () => {
     try {
       setIsLoading(true);
@@ -406,16 +399,7 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
 
           {/* Travel Stats */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mt-6">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-semibold text-gray-900">Travel Stats</h3>
-              <button
-                onClick={logCurrentData}
-                className="text-xs text-blue-600 hover:text-blue-700"
-                title="Debug: Log current data to console"
-              >
-                Debug
-              </button>
-            </div>
+            <h3 className="font-semibold text-gray-900 mb-4">Travel Stats</h3>
             {isLoading ? (
               <div className="space-y-4">
                 {[1, 2, 3, 4].map((index) => (
@@ -442,23 +426,6 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
                     </div>
                   );
                 })}
-              </div>
-            )}
-            
-            {/* Debug info - same format as TripsList */}
-            {process.env.NODE_ENV === 'development' && (
-              <div className="mt-4 pt-4 border-t border-gray-200">
-                <details className="text-xs text-gray-500">
-                  <summary className="cursor-pointer hover:text-gray-700">Debug Info</summary>
-                  <div className="mt-2 space-y-1">
-                    <div>Total Trips: {calculateTravelStats().totalTrips}</div>
-                    <div>Total Cities: {calculateTravelStats().totalCities}</div>
-                    <div>Total Countries: {calculateTravelStats().totalCountries}</div>
-                    <div>Total Days: {calculateTravelStats().totalDays}</div>
-                    <div>Public Trips: {calculateTravelStats().publicTrips}</div>
-                    <div>Total Budget: ${calculateTravelStats().totalBudget.toLocaleString()}</div>
-                  </div>
-                </details>
               </div>
             )}
           </div>

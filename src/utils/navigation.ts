@@ -29,8 +29,13 @@ export const createNavigationHandler = (navigate: NavigateFunction) => {
 // Route constants for easy reference
 export const ROUTES = {
   // Public routes
+  HOME: '/',
   LOGIN: '/login',
   SIGNUP: '/signup',
+  
+  // Legal pages
+  TERMS: '/terms',
+  PRIVACY: '/privacy',
   
   // Protected routes
   DASHBOARD: '/dashboard',

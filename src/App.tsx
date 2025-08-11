@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import Header from './components/Layout/Header';
 import MobileNav from './components/Layout/MobileNav';
+import Footer from './components/Layout/Footer';
+import PublicLayout from './components/Layout/PublicLayout';
 
 import LoginForm from './components/Auth/LoginForm';
 import SignupForm from './components/Auth/SignupForm';
@@ -16,6 +18,9 @@ import ActivitySearch from './components/Search/ActivitySearch';
 
 import UserProfile from './components/Profile/UserProfile';
 import AdminDashboard from './components/Admin/AdminDashboard';
+import TermsAndConditions from './components/Legal/TermsAndConditions';
+import PrivacyPolicy from './components/Legal/PrivacyPolicy';
+import LandingPage from './components/Landing/LandingPage';
 import { authUtils } from './utils/auth';
 import { ROUTES } from './utils/navigation';
 
@@ -84,6 +89,8 @@ const AuthenticatedLayout = ({ children }: { children: React.ReactNode }) => {
       <main className="pb-20 md:pb-0">
         {children}
       </main>
+
+      <Footer />
 
       <MobileNav 
         currentScreen={getCurrentScreen(location.pathname)}
@@ -164,8 +171,35 @@ function App() {
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-teal-50">
         <Routes>
           {/* Public Routes */}
-          <Route path="/login" element={<LoginFormWithRouter />} />
-          <Route path="/signup" element={<SignupFormWithRouter />} />
+          <Route path="/login" element={
+            <PublicLayout>
+              <LoginFormWithRouter />
+            </PublicLayout>
+          } />
+          <Route path="/signup" element={
+            <PublicLayout>
+              <SignupFormWithRouter />
+            </PublicLayout>
+          } />
+          
+          {/* Landing Page */}
+          <Route path="/" element={
+            <PublicLayout>
+              <LandingPage />
+            </PublicLayout>
+          } />
+          
+          {/* Legal Pages */}
+          <Route path="/terms" element={
+            <PublicLayout>
+              <TermsAndConditions />
+            </PublicLayout>
+          } />
+          <Route path="/privacy" element={
+            <PublicLayout>
+              <PrivacyPolicy />
+            </PublicLayout>
+          } />
 
           {/* Protected Routes */}
           <Route path="/dashboard" element={
@@ -249,8 +283,7 @@ function App() {
             </AdminRoute>
           } />
 
-          {/* Default redirects */}
-          <Route path="/" element={<Navigate to={ROUTES.DASHBOARD} replace />} />
+          {/* Catch-all redirect for authenticated users */}
           <Route path="*" element={<Navigate to={ROUTES.DASHBOARD} replace />} />
         </Routes>
       </div>

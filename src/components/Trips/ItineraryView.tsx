@@ -45,7 +45,13 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
 
         // Fetch itinerary data with activities from the database
         const itineraryData = await getItinerariesWithActivities(parsedTrip.id);
-        setItineraries(itineraryData);
+        
+        // Sort itineraries by date to ensure proper order
+        const sortedItineraries = itineraryData.sort((a, b) => 
+          new Date(a.date).getTime() - new Date(b.date).getTime()
+        );
+        
+        setItineraries(sortedItineraries);
         
       } catch (error) {
         console.error('Error loading trip data:', error);
@@ -145,7 +151,61 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
 
   const formatCost = (amount: number | null | undefined, currency: string) => {
     if (amount === null || amount === undefined) return 'N/A';
-    return `${currency} ${amount.toFixed(2)}`;
+    return formatCurrencyForUser(amount, currency, getUserPreferredCurrency());
+  };
+
+  // Helper function to calculate the date for each day based on trip start date
+  const getDayDate = (dayIndex: number): Date => {
+    if (!trip?.start_date) return new Date();
+    const startDate = new Date(trip.start_date);
+    const currentDate = new Date(startDate);
+    currentDate.setDate(startDate.getDate() + dayIndex);
+    return currentDate;
+  };
+
+  // Helper function to format the date for display
+  const formatDayDate = (dayIndex: number): string => {
+    const date = getDayDate(dayIndex);
+    return date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  };
+
+  // Calculate the actual trip duration in days
+  const getTripDuration = () => {
+    if (!trip?.start_date || !trip?.end_date) return 0;
+    const startDate = new Date(trip.start_date);
+    const endDate = new Date(trip.end_date);
+    const diffTime = Math.abs(endDate.getTime() - startDate.getTime());
+    return Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1; // +1 because both start and end dates are inclusive
+  };
+
+  // Generate the correct number of days based on trip duration
+  const generateTripDays = () => {
+    const tripDuration = getTripDuration();
+    const days = [];
+    
+    for (let i = 0; i < tripDuration; i++) {
+      const dayDate = getDayDate(i);
+      const existingItinerary = itineraries.find(itin => {
+        const itinDate = new Date(itin.date);
+        return itinDate.toDateString() === dayDate.toDateString();
+      });
+      
+      if (existingItinerary) {
+        days.push(existingItinerary);
+      } else {
+        // Create a placeholder day if no itinerary exists
+        days.push({
+          id: `day-${i}`,
+          trip_id: trip?.id || 0,
+          date: dayDate.toISOString().split('T')[0],
+          city: trip?.destinations?.split(',')[0]?.trim() || 'Unknown City',
+          details: null,
+          activities: []
+        });
+      }
+    }
+    
+    return days;
   };
 
   if (isLoading) {
@@ -199,12 +259,23 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
     );
   }
 
-  if (itineraries.length === 0) {
+  // Generate the correct trip days based on trip duration
+  const tripDays = generateTripDays();
+  
+  if (tripDays.length === 0) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="text-center">
           <h1 className="text-3xl font-bold text-gray-900 mb-4">{trip.title}</h1>
           <p className="text-gray-600 mb-6">No itinerary has been created for this trip yet.</p>
+          <div className="mb-6">
+            <p className="text-sm text-gray-500">
+              Trip Duration: {trip.start_date && trip.end_date ? 
+                `${getTripDuration()} days` : 
+                'Dates not set'
+              }
+            </p>
+          </div>
           <button
             onClick={handleEditItinerary}
             className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-xl font-medium"
@@ -281,36 +352,49 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
                 <span className="font-medium">{trip.destinations || 'Multiple destinations'}</span>
               </div>
             </div>
+            <div className="flex items-center space-x-4 mb-2">
+              <span className="text-lg font-medium">
+                Duration: {getTripDuration()} days
+              </span>
+              <span className="text-lg font-medium">
+                {itineraries.length} itinerary days planned
+              </span>
+            </div>
             <p className="text-2xl font-bold">
-              {formatCost(trip.estimated_budget || getTotalCost(), getUserPreferredCurrency())} Total Budget
+              {formatCurrencyForUser(trip.estimated_budget || getTotalCost(), 'USD', getUserPreferredCurrency())} Total Budget
             </p>
           </div>
         </div>
 
         {/* Trip Info */}
         <div className="flex items-center justify-between mb-6">
-          {trip.is_public && (
-            <div className="flex items-center space-x-2">
-              <span className="px-3 py-1 bg-green-100 text-green-800 text-sm rounded-full font-medium">Public Trip</span>
-              <button 
-                onClick={copyToClipboard}
-                className="bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-1 rounded-full text-sm font-medium flex items-center space-x-1 transition-colors"
-              >
-                <Copy className="w-3 h-3" />
-                <span>Copy Trip</span>
-              </button>
+          <div className="flex items-center space-x-4">
+            {trip.is_public && (
+              <div className="flex items-center space-x-2">
+                <span className="px-3 py-1 bg-green-100 text-green-800 text-sm rounded-full font-medium">Public Trip</span>
+                <button 
+                  onClick={copyToClipboard}
+                  className="bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-2 rounded-full text-sm font-medium flex items-center space-x-1 transition-colors"
+                >
+                  <Copy className="w-3 h-3" />
+                  <span>Copy Trip</span>
+                </button>
+              </div>
+            )}
+            <div className="text-sm text-gray-600 bg-blue-50 px-3 py-2 rounded-lg">
+              <span className="font-medium">Note:</span> Showing {getTripDuration()} days from {trip.start_date} to {trip.end_date}
             </div>
-          )}
+          </div>
         </div>
       </div>
 
       {/* Timeline View */}
       {viewMode === 'timeline' && (
         <div className="space-y-8">
-          {itineraries.map((day, dayIndex) => (
+          {tripDays.map((day, dayIndex) => (
             <div key={day.id} className="relative">
               {/* Timeline Line */}
-              {dayIndex !== itineraries.length - 1 && (
+              {dayIndex !== tripDays.length - 1 && (
                 <div className="absolute left-8 top-20 w-0.5 h-full bg-gray-200"></div>
               )}
 
@@ -322,7 +406,18 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
                 <div>
                   <h2 className="text-2xl font-bold text-gray-900">Day {dayIndex + 1}</h2>
                   <div className="flex items-center space-x-4 text-gray-600">
-                    <span>{new Date(day.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</span>
+                    <div className="flex flex-col">
+                      <span className="font-medium">{formatDayDate(dayIndex)}</span>
+                      {day.id.toString().startsWith('day-') ? (
+                        <span className="text-xs text-orange-500">
+                          No itinerary planned
+                        </span>
+                      ) : (
+                        <span className="text-xs text-gray-500">
+                          DB Date: {new Date(day.date).toLocaleDateString()}
+                        </span>
+                      )}
+                    </div>
                     {day.city && (
                       <div className="flex items-center space-x-1">
                         <MapPin className="w-4 h-4" />
@@ -335,7 +430,17 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
 
               {/* Activities */}
               <div className="ml-20 space-y-4">
-                {day.activities.length === 0 ? (
+                {day.id.toString().startsWith('day-') ? (
+                  <div className="text-center py-8 text-gray-400 bg-gray-50 rounded-lg border-2 border-dashed border-gray-200">
+                    <p className="text-gray-500 mb-2">No itinerary planned for this day</p>
+                    <button
+                      onClick={handleEditItinerary}
+                      className="text-blue-600 hover:text-blue-700 text-sm font-medium"
+                    >
+                      Plan activities →
+                    </button>
+                  </div>
+                ) : day.activities.length === 0 ? (
                   <div className="text-center py-8 text-gray-500">
                     <p>No activities planned for this day</p>
                   </div>
