@@ -141,7 +141,7 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
   const filteredCities = useMemo(() => {
     const base = cities.filter(city => {
       const query = searchQuery.trim().toLowerCase();
-      const matchesSearch = !query || city.name.toLowerCase().includes(query) || city.country.toLowerCase().includes(query);
+      const matchesSearch = !query || city.name.toLowerCase().includes(query);
       const matchesRegion = selectedRegion === 'All' || city.region === selectedRegion;
       const matchesBudget = budgetFilterMatches(city.dailyBudget, selectedBudget);
       const matchesRating = city.rating >= minRating;
