@@ -28,30 +28,96 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
   ];
 
   const popularCities = [
-    {
-      name: 'Tokyo',
-      country: 'Japan',
-      image: 'https://images.pexels.com/photos/161401/fushimi-inari-taisha-shrine-kyoto-japan-temple-161401.jpeg?auto=compress&cs=tinysrgb&w=300',
-      rating: 4.8
-    },
-    {
-      name: 'Paris',
-      country: 'France',
-      image: 'https://images.pexels.com/photos/1194713/pexels-photo-1194713.jpeg?auto=compress&cs=tinysrgb&w=300',
-      rating: 4.7
-    },
-    {
-      name: 'New York',
-      country: 'USA',
-      image: 'https://images.pexels.com/photos/290595/pexels-photo-290595.jpeg?auto=compress&cs=tinysrgb&w=300',
-      rating: 4.6
-    },
-    {
-      name: 'London',
-      country: 'UK',
-      image: 'https://images.pexels.com/photos/460672/pexels-photo-460672.jpeg?auto=compress&cs=tinysrgb&w=300',
-      rating: 4.5
-    }
+   {
+    id: 1,
+    name: 'Paris',
+    country: 'France',
+    region: 'Europe',
+    rating: 4.8,
+    popularity: 95,
+    costIndex: 120,
+    dailyBudget: '$80-150',
+    temperature: '15°C',
+    bestTime: 'Apr-Jun, Sep-Oct',
+    highlights: ['Eiffel Tower', 'Louvre Museum', 'Notre-Dame'],
+    image: 'https://media-cdn.tripadvisor.com/media/attractions-splice-spp-674x446/11/7b/03/80.jpg',
+    description: 'The City of Light offers romance, culture, and world-class cuisine'
+  },
+  {
+    id: 2,
+    name: 'Tokyo',
+    country: 'Japan',
+    region: 'Asia',
+    rating: 4.7,
+    popularity: 92,
+    costIndex: 135,
+    dailyBudget: '$90-180',
+    temperature: '18°C',
+    bestTime: 'Mar-May, Sep-Nov',
+    highlights: ['Shibuya Crossing', 'Mount Fuji', 'Imperial Palace'],
+    image: 'https://images.pexels.com/photos/161401/fushimi-inari-taisha-shrine-kyoto-japan-temple-161401.jpeg?auto=compress&cs=tinysrgb&w=400',
+    description: 'Modern metropolis blending traditional culture with cutting-edge technology'
+  },
+  {
+    id: 3,
+    name: 'New York',
+    country: 'United States',
+    region: 'North America',
+    rating: 4.6,
+    popularity: 90,
+    costIndex: 140,
+    dailyBudget: '$100-200',
+    temperature: '12°C',
+    bestTime: 'Apr-Jun, Sep-Nov',
+    highlights: ['Central Park', 'Statue of Liberty', 'Times Square'],
+    image: 'https://images.pexels.com/photos/290595/pexels-photo-290595.jpeg?auto=compress&cs=tinysrgb&w=400',
+    description: 'The Big Apple - iconic skyline, Broadway shows, and endless energy'
+  },
+  {
+    id: 4,
+    name: 'London',
+    country: 'United Kingdom',
+    region: 'Europe',
+    rating: 4.5,
+    popularity: 88,
+    costIndex: 125,
+    dailyBudget: '$85-160',
+    temperature: '10°C',
+    bestTime: 'May-Sep',
+    highlights: ['Big Ben', 'British Museum', 'Tower Bridge'],
+    image: 'https://images.pexels.com/photos/460672/pexels-photo-460672.jpeg?auto=compress&cs=tinysrgb&w=400',
+    description: 'Historic charm meets modern innovation in this royal capital'
+  },
+  {
+    id: 5,
+    name: 'Barcelona',
+    country: 'Spain',
+    region: 'Europe',
+    rating: 4.7,
+    popularity: 85,
+    costIndex: 95,
+    dailyBudget: '$60-120',
+    temperature: '20°C',
+    bestTime: 'Apr-Jun, Sep-Oct',
+    highlights: ['Sagrada Familia', 'Park Güell', 'Gothic Quarter'],
+    image: 'https://images.pexels.com/photos/1388030/pexels-photo-1388030.jpeg?auto=compress&cs=tinysrgb&w=400',
+    description: 'Gaudí architecture, Mediterranean beaches, and vibrant culture'
+  },
+   {
+    id: 11,
+    name: 'Agra',
+    country: 'India',
+    region: 'Asia',
+    rating: 4.7,
+    popularity: 94,
+    costIndex: 50,
+    dailyBudget: '$20-50',
+    temperature: '25°C',
+    bestTime: 'Oct-Mar',
+    highlights: ['Taj Mahal', 'Agra Fort', 'Mehtab Bagh'],
+    image: 'https://images.pexels.com/photos/1583244/pexels-photo-1583244.jpeg?auto=compress&cs=tinysrgb&w=400',
+    description: 'Home to the Taj Mahal, a UNESCO World Heritage wonder'
+  }
   ];
 
   const stats = [

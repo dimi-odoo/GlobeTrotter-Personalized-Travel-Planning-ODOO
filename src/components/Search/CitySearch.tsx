@@ -34,7 +34,7 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
     temperature: '15°C',
     bestTime: 'Apr-Jun, Sep-Oct',
     highlights: ['Eiffel Tower', 'Louvre Museum', 'Notre-Dame'],
-    image: 'https://images.pexels.com/photos/1194713/pexels-photo-1194713.jpeg?auto=compress&cs=tinysrgb&w=400',
+    image: 'https://media-cdn.tripadvisor.com/media/attractions-splice-spp-674x446/11/7b/03/80.jpg',
     description: 'The City of Light offers romance, culture, and world-class cuisine'
   },
   {
