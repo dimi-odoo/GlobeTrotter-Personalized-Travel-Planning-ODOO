@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, Mail, Lock } from 'lucide-react';
+import { apiFetch, setAccessToken, decodeJwtPayload } from '../../utils/api';
 
 interface LoginFormProps {
   onLogin: (role: 'user' | 'admin') => void;
@@ -11,17 +12,37 @@ const LoginForm: React.FC<LoginFormProps> = ({ onLogin, onSwitchToSignup }) => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    
-    // Simulate API call
-    setTimeout(() => {
-      const role = email.includes('admin') ? 'admin' : 'user';
+    setError(null);
+
+    try {
+      // OAuth2PasswordRequestForm expects: username, password (form-encoded)
+      const form = new URLSearchParams();
+      form.append('username', email);
+      form.append('password', password);
+
+      const res = await apiFetch<{ access_token: string; token_type: string }>(
+        '/auth/login',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: form as unknown as BodyInit,
+        }
+      );
+
+      setAccessToken(res.access_token);
+      const payload = decodeJwtPayload<{ role?: 'user' | 'admin' }>(res.access_token);
+      const role: 'user' | 'admin' = payload?.role ?? (email.includes('admin') ? 'admin' : 'user');
       onLogin(role);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Login failed');
+    } finally {
       setIsLoading(false);
-    }, 1000);
+    }
   };
 
   return (
@@ -114,6 +135,10 @@ const LoginForm: React.FC<LoginFormProps> = ({ onLogin, onSwitchToSignup }) => {
                 Forgot password?
               </button>
             </div>
+
+            {error && (
+              <div className="text-sm text-red-600">{error}</div>
+            )}
 
             <button
               type="submit"

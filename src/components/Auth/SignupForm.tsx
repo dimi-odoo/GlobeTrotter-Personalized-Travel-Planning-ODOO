@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, Mail, Lock, User, Camera, X } from 'lucide-react';
+import { apiFetch } from '../../utils/api';
 
 interface SignupFormProps {
   onSignup: (role: 'user' | 'admin') => void;
@@ -19,16 +20,45 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSignup, onSwitchToLogin }) =>
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    
-    // Simulate API call
-    setTimeout(() => {
+    setError(null);
+    setMessage(null);
+
+    try {
+      if (formData.password !== formData.confirmPassword) {
+        throw new Error('Passwords do not match');
+      }
+
+      const fullName = `${formData.firstName} ${formData.lastName}`.trim();
+      const body = new FormData();
+      body.append('full_name', fullName);
+      body.append('email', formData.email);
+      body.append('password', formData.password);
+      body.append('role', 'user');
+      if (profilePicture) {
+        body.append('avatar', profilePicture);
+      } else {
+        // Backend expects avatar; if not provided, send empty Blob
+        body.append('avatar', new Blob([], { type: 'application/octet-stream' }), 'avatar.png');
+      }
+
+      const res = await apiFetch<{ message: string; user_id: number; avatar_url?: string; otp?: string }>(
+        '/auth/signup',
+        { method: 'POST', body, isFormData: true }
+      );
+
+      setMessage(res.message || 'Account created. Please verify OTP sent to your email.');
       onSignup('user');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Signup failed');
+    } finally {
       setIsLoading(false);
-    }, 1000);
+    }
   };
 
   const handleInputChange = (field: string, value: string) => {
@@ -240,6 +270,9 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSignup, onSwitchToLogin }) =>
                 I agree to the <a href="#" className="text-blue-600 hover:text-blue-700">Terms of Service</a> and <a href="#" className="text-blue-600 hover:text-blue-700">Privacy Policy</a>
               </span>
             </div>
+
+            {error && <div className="text-sm text-red-600">{error}</div>}
+            {message && <div className="text-sm text-green-600">{message}</div>}
 
             <button
               type="submit"
