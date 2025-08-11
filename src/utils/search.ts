@@ -12,16 +12,7 @@ export interface SearchHistoryItem {
   timestamp: number;
 }
 
-export interface SavedSearch {
-  id: string;
-  name: string;
-  query: string;
-  filters: SearchFilters;
-  createdAt: number;
-}
-
 const HISTORY_KEY = (type: SearchType) => `globeTrotter.search.${type}.history`;
-const SAVED_KEY = (type: SearchType) => `globeTrotter.search.${type}.saved`;
 
 const MAX_HISTORY_ITEMS = 10;
 
@@ -80,30 +71,6 @@ export const searchUtils = {
     const history = searchUtils.getHistory(type).filter((h) => h.id !== id);
     localStorage.setItem(HISTORY_KEY(type), JSON.stringify(history));
     return history;
-  },
-
-  getSaved(type: SearchType): SavedSearch[] {
-    return safeParse<SavedSearch[]>(localStorage.getItem(SAVED_KEY(type)), []);
-  },
-
-  saveSearch(type: SearchType, name: string, query: string, filters: SearchFilters): SavedSearch[] {
-    const saved = searchUtils.getSaved(type);
-    const item: SavedSearch = {
-      id: generateId('saved'),
-      name: name.trim() || 'Untitled',
-      query,
-      filters,
-      createdAt: Date.now()
-    };
-    const next = [item, ...saved];
-    localStorage.setItem(SAVED_KEY(type), JSON.stringify(next));
-    return next;
-  },
-
-  removeSaved(type: SearchType, id: string): SavedSearch[] {
-    const saved = searchUtils.getSaved(type).filter((s) => s.id !== id);
-    localStorage.setItem(SAVED_KEY(type), JSON.stringify(saved));
-    return saved;
   }
 };
 

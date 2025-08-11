@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Search, Filter, MapPin, Star, DollarSign, Users, Thermometer, ArrowRight } from 'lucide-react';
-import { searchUtils, type SearchFilters, type SearchHistoryItem, type SavedSearch } from '../../utils/search';
+import { searchUtils, type SearchFilters, type SearchHistoryItem } from '../../utils/search';
 
 type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'budget' | 'profile' | 'admin';
 
@@ -17,7 +17,6 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
   const [minPopularity, setMinPopularity] = useState<number>(0);
   const [sortBy, setSortBy] = useState<'popularity' | 'rating' | 'cost' | 'name'>('popularity');
   const [history, setHistory] = useState<SearchHistoryItem[]>(searchUtils.getHistory('city'));
-  const [saved, setSaved] = useState<SavedSearch[]>(searchUtils.getSaved('city'));
 
   const regions = ['All', 'Europe', 'Asia', 'North America', 'South America', 'Africa', 'Oceania'];
   const budgetRanges = ['All', '$0-50/day', '$50-100/day', '$100-200/day', '$200+/day'];
@@ -179,14 +178,7 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
     setHistory(next);
   };
 
-  const handleSaveCurrentSearch = () => {
-    const name = window.prompt('Save search as (name):', searchQuery || 'City search');
-    if (name === null) return;
-    const next = searchUtils.saveSearch('city', name, searchQuery, getCurrentFilters());
-    setSaved(next);
-  };
-
-  const applyHistoryOrSaved = (query: string, filters: SearchFilters) => {
+  const applyHistory = (query: string, filters: SearchFilters) => {
     setSearchQuery(query);
     const f: any = filters;
     if (typeof f.selectedRegion === 'string') setSelectedRegion(f.selectedRegion);
@@ -263,21 +255,13 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
               <span>Filters</span>
             </button>
 
-            {/* Execute & Save */}
-            <div className="flex gap-2 sm:ml-auto">
-              <button
-                onClick={handleExecuteSearch}
-                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 sm:py-3 rounded-xl font-medium text-sm sm:text-base"
-              >
-                Search
-              </button>
-              <button
-                onClick={handleSaveCurrentSearch}
-                className="bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 px-4 py-2.5 sm:py-3 rounded-xl font-medium text-sm sm:text-base"
-              >
-                Save Search
-              </button>
-            </div>
+            {/* Execute Search */}
+            <button
+              onClick={handleExecuteSearch}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 sm:py-3 rounded-xl font-medium text-sm sm:text-base"
+            >
+              Search
+            </button>
           </div>
         </div>
 
@@ -311,46 +295,25 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
               </div>
             </div>
 
-            {/* History & Saved */}
-            {(history.length > 0 || saved.length > 0) && (
-              <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-                {history.length > 0 && (
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <h3 className="text-sm font-semibold text-gray-700">Recent Searches</h3>
-                      <button onClick={handleClearHistory} className="text-xs text-gray-500 hover:text-gray-700">Clear</button>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {history.slice(0, 6).map((h) => (
-                        <button
-                          key={h.id}
-                          onClick={() => applyHistoryOrSaved(h.query, h.filters)}
-                          className="px-3 py-1 rounded-full text-xs bg-gray-100 hover:bg-gray-200 text-gray-700"
-                          title={h.query}
-                        >
-                          {h.query || 'Untitled'}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                {saved.length > 0 && (
-                  <div>
-                    <h3 className="text-sm font-semibold text-gray-700 mb-2">Saved Searches</h3>
-                    <div className="flex flex-wrap gap-2">
-                      {saved.slice(0, 6).map((s) => (
-                        <button
-                          key={s.id}
-                          onClick={() => applyHistoryOrSaved(s.query, s.filters)}
-                          className="px-3 py-1 rounded-full text-xs bg-blue-50 hover:bg-blue-100 text-blue-700"
-                          title={s.name}
-                        >
-                          {s.name}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
+            {/* Search History */}
+            {history.length > 0 && (
+              <div className="mt-6">
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-sm font-semibold text-gray-700">Recent Searches</h3>
+                  <button onClick={handleClearHistory} className="text-xs text-gray-500 hover:text-gray-700">Clear All</button>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {history.slice(0, 6).map((h) => (
+                    <button
+                      key={h.id}
+                      onClick={() => applyHistory(h.query, h.filters)}
+                      className="px-3 py-1 rounded-full text-xs bg-gray-100 hover:bg-gray-200 text-gray-700"
+                      title={h.query}
+                    >
+                      {h.query || 'Untitled'}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
           </div>
@@ -359,9 +322,7 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
 
       {/* Results Count */}
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 sm:mb-6 gap-3 sm:gap-0">
-        <p className="text-sm sm:text-base text-gray-600">
-          {filteredCities.length} cities found
-        </p>
+        <p className="text-sm sm:text-base text-gray-600">{filteredCities.length} cities found</p>
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as typeof sortBy)}

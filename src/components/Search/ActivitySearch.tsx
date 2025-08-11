@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Search, Filter, Clock, DollarSign, Star, Users, MapPin, Plus } from 'lucide-react';
+import { searchUtils, type SearchFilters, type SearchHistoryItem } from '../../utils/search';
 
 type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'budget' | 'profile' | 'admin';
 
@@ -12,6 +13,9 @@ const ActivitySearch: React.FC<ActivitySearchProps> = ({ onNavigate }) => {
   const [selectedType, setSelectedType] = useState('All');
   const [selectedDuration, setSelectedDuration] = useState('All');
   const [selectedBudget, setSelectedBudget] = useState('All');
+  const [minRating, setMinRating] = useState<number>(0);
+  const [sortBy, setSortBy] = useState<'relevance' | 'priceAsc' | 'priceDesc' | 'rating' | 'duration'>('relevance');
+  const [history, setHistory] = useState<SearchHistoryItem[]>(searchUtils.getHistory('activity'));
 
   const activityTypes = ['All', 'Sightseeing', 'Museums', 'Food & Dining', 'Adventure', 'Entertainment', 'Shopping', 'Culture'];
   const durations = ['All', '< 1 hour', '1-2 hours', '2-4 hours', '4-8 hours', 'Full Day'];
@@ -116,15 +120,97 @@ const ActivitySearch: React.FC<ActivitySearchProps> = ({ onNavigate }) => {
     }
   ];
 
-  const filteredActivities = activities.filter(activity => {
-    const matchesSearch = activity.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         activity.city.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesType = selectedType === 'All' || activity.type === selectedType;
-    const matchesDuration = selectedDuration === 'All' || true; // Simplified duration filtering
-    const matchesBudget = selectedBudget === 'All' || true; // Simplified budget filtering
-    
-    return matchesSearch && matchesType && matchesDuration && matchesBudget;
-  });
+  function parsePrice(value: string): number {
+    const n = value.replace(/[^0-9.]/g, '');
+    return Number(n || 0);
+  }
+
+  function durationMatches(durationLabel: string, selected: string): boolean {
+    if (selected === 'All') return true;
+    // crude mapping from label to minutes
+    const map: Record<string, { min?: number; max?: number }> = {
+      '< 1 hour': { max: 60 },
+      '1-2 hours': { min: 60, max: 120 },
+      '2-4 hours': { min: 120, max: 240 },
+      '4-8 hours': { min: 240, max: 480 },
+      'Full Day': { min: 480 }
+    };
+    const sel = map[selected];
+    if (!sel) return true;
+    const nums = durationLabel.match(/\d+(?:\.\d+)?/g);
+    if (!nums) return true;
+    // heuristic: take first number in hours
+    const hours = Number(nums[0]);
+    const mins = hours * 60;
+    if (sel.min != null && mins < sel.min) return false;
+    if (sel.max != null && mins > sel.max) return false;
+    return true;
+  }
+
+  function budgetMatches(priceLabel: string, selected: string): boolean {
+    if (selected === 'All') return true;
+    const price = parsePrice(priceLabel);
+    switch (selected) {
+      case 'Free': return price === 0;
+      case '$1-25': return price >= 1 && price <= 25;
+      case '$25-50': return price >= 25 && price <= 50;
+      case '$50-100': return price >= 50 && price <= 100;
+      case '$100+': return price >= 100;
+      default: return true;
+    }
+  }
+
+  const filteredActivities = useMemo(() => {
+    const base = activities.filter(activity => {
+      const query = searchQuery.trim().toLowerCase();
+      const matchesSearch = !query || activity.title.toLowerCase().includes(query) || activity.city.toLowerCase().includes(query);
+      const matchesType = selectedType === 'All' || activity.type === selectedType;
+      const matchesDuration = durationMatches(activity.duration, selectedDuration);
+      const matchesBudget = budgetMatches(activity.price, selectedBudget);
+      const matchesRating = activity.rating >= minRating;
+      return matchesSearch && matchesType && matchesDuration && matchesBudget && matchesRating;
+    });
+
+    const sorted = [...base].sort((a, b) => {
+      switch (sortBy) {
+        case 'priceAsc': return parsePrice(a.price) - parsePrice(b.price);
+        case 'priceDesc': return parsePrice(b.price) - parsePrice(a.price);
+        case 'rating': return b.rating - a.rating;
+        case 'duration': {
+          const getMins = (d: string) => {
+            const m = d.match(/\d+(?:\.\d+)?/);
+            return m ? Number(m[0]) * 60 : 0;
+          };
+          return getMins(a.duration) - getMins(b.duration);
+        }
+        case 'relevance':
+        default: return 0;
+      }
+    });
+    return sorted;
+  }, [activities, searchQuery, selectedType, selectedDuration, selectedBudget, minRating, sortBy]);
+
+  const getCurrentFilters = (): SearchFilters => ({ selectedType, selectedDuration, selectedBudget, minRating, sortBy });
+  
+  const handleExecuteSearch = () => {
+    const next = searchUtils.addHistory('activity', searchQuery, getCurrentFilters());
+    setHistory(next);
+  };
+  
+  const applyHistory = (query: string, filters: SearchFilters) => {
+    setSearchQuery(query);
+    const f: any = filters;
+    if (typeof f.selectedType === 'string') setSelectedType(f.selectedType);
+    if (typeof f.selectedDuration === 'string') setSelectedDuration(f.selectedDuration);
+    if (typeof f.selectedBudget === 'string') setSelectedBudget(f.selectedBudget);
+    if (typeof f.minRating === 'number') setMinRating(f.minRating);
+    if (typeof f.sortBy === 'string') setSortBy(f.sortBy as any);
+  };
+  
+  const handleClearHistory = () => {
+    searchUtils.clearHistory('activity');
+    setHistory([]);
+  };
 
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty) {
@@ -191,6 +277,54 @@ const ActivitySearch: React.FC<ActivitySearchProps> = ({ onNavigate }) => {
             ))}
           </select>
         </div>
+        
+        {/* Advanced Filters */}
+        <div className="mt-6 pt-6 border-t border-gray-200">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Min Rating: {minRating.toFixed(1)}</label>
+              <input 
+                type="range" 
+                min={0} 
+                max={5} 
+                step={0.1} 
+                value={minRating} 
+                onChange={(e) => setMinRating(Number(e.target.value))} 
+                className="w-full" 
+              />
+            </div>
+            <div className="md:col-span-2 flex items-end justify-end gap-3">
+              <button 
+                onClick={handleExecuteSearch}
+                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-medium"
+              >
+                Search
+              </button>
+            </div>
+          </div>
+          
+          {/* Search History */}
+          {history.length > 0 && (
+            <div className="mt-4">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-sm font-semibold text-gray-700">Recent Searches</h3>
+                <button onClick={handleClearHistory} className="text-xs text-gray-500 hover:text-gray-700">Clear All</button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {history.slice(0, 6).map((h) => (
+                  <button
+                    key={h.id}
+                    onClick={() => applyHistory(h.query, h.filters)}
+                    className="px-3 py-1 rounded-full text-xs bg-gray-100 hover:bg-gray-200 text-gray-700"
+                    title={h.query}
+                  >
+                    {h.query || 'Untitled'}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Results */}
@@ -198,12 +332,16 @@ const ActivitySearch: React.FC<ActivitySearchProps> = ({ onNavigate }) => {
         <p className="text-gray-600">
           {filteredActivities.length} activities found
         </p>
-        <select className="px-3 py-2 border border-gray-200 rounded-lg text-sm">
-          <option>Sort by Relevance</option>
-          <option>Sort by Price: Low to High</option>
-          <option>Sort by Price: High to Low</option>
-          <option>Sort by Rating</option>
-          <option>Sort by Duration</option>
+        <select 
+          value={sortBy} 
+          onChange={(e) => setSortBy(e.target.value as typeof sortBy)} 
+          className="px-3 py-2 border border-gray-200 rounded-lg text-sm"
+        >
+          <option value="relevance">Sort by Relevance</option>
+          <option value="priceAsc">Sort by Price: Low to High</option>
+          <option value="priceDesc">Sort by Price: High to Low</option>
+          <option value="rating">Sort by Rating</option>
+          <option value="duration">Sort by Duration</option>
         </select>
       </div>
 
