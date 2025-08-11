@@ -1,14 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { User, Settings, Globe, Bell, Shield, CreditCard, MapPin, Calendar, Save, Edit, Trash2 } from 'lucide-react';
 import ConfirmationModal from './ConfirmationModal';
 import ChangePasswordModal from './ChangePasswordModal';
-import { getUserProfile, updateUserProfile, UserProfile as UserProfileType } from '../../utils/api';
-
-
-type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'city-search' | 'activity-search' | 'profile' | 'admin';
+import { getUserProfile, updateUserProfile, UserProfile as UserProfileType, getTrips, Trip } from '../../utils/api';
+import { ROUTES } from '../../utils/navigation';
 
 interface UserProfileProps {
-  onNavigate: (screen: Screen) => void;
+  onNavigate: (screen: any) => void;
 }
 
 const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
@@ -21,6 +20,7 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
   
   const [profileData, setProfileData] = useState({
     firstName: '',
@@ -37,18 +37,99 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
     profilePictureUrl: ''
   });
 
-  // Fetch user profile data on component mount
+  const [userTrips, setUserTrips] = useState<Trip[]>([]);
+
+  // Calculate travel stats from actual user trips (same as TripsList)
+  const calculateTravelStats = () => {
+    if (userTrips.length === 0) {
+      return {
+        totalTrips: 0,
+        totalCities: 0,
+        totalCountries: 0,
+        totalDays: 0,
+        publicTrips: 0,
+        totalBudget: 0
+      };
+    }
+
+    // Calculate unique cities and countries
+    const cities = new Set<string>();
+    const countries = new Set<string>();
+    let totalDays = 0;
+    let totalBudget = 0;
+    let publicTrips = 0;
+
+    userTrips.forEach(trip => {
+      // Extract city and country from destinations
+      if (trip.destinations) {
+        const parts = trip.destinations.split(', ');
+        if (parts.length >= 2) {
+          cities.add(parts[0].trim());
+          countries.add(parts[1].trim());
+        }
+      }
+
+      // Calculate trip duration
+      if (trip.start_date && trip.end_date) {
+        const start = new Date(trip.start_date);
+        const end = new Date(trip.end_date);
+        const diffTime = Math.abs(end.getTime() - start.getTime());
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        totalDays += diffDays;
+      }
+
+      // Sum budget
+      if (trip.estimated_budget) {
+        totalBudget += trip.estimated_budget;
+      }
+
+      // Count public trips
+      if (trip.is_public) {
+        publicTrips++;
+      }
+    });
+
+    return {
+      totalTrips: userTrips.length,
+      totalCities: cities.size,
+      totalCountries: countries.size,
+      totalDays: totalDays,
+      publicTrips: publicTrips,
+      totalBudget: totalBudget
+    };
+  };
+
+  // Fetch user profile data and trips on component mount
   useEffect(() => {
-    fetchUserProfile();
+    fetchUserData();
   }, []);
 
-  const fetchUserProfile = async () => {
+  // Function to refresh data (same as TripsList)
+  const refreshData = () => {
+    fetchUserData();
+  };
+
+  // Debug function to show current data (same as TripsList)
+  const logCurrentData = () => {
+    console.log('UserProfile: Current User Trips:', userTrips);
+    console.log('UserProfile: Calculated Travel Stats:', calculateTravelStats());
+    console.log('UserProfile: Profile Data:', profileData);
+  };
+
+  const fetchUserData = async () => {
     try {
       setIsLoading(true);
       setError(null);
-      const userData = await getUserProfile();
       
-      // Split full_name into first and last name
+      // Fetch both profile and user trips in parallel (same as TripsList)
+      const [userData, tripsData] = await Promise.all([
+        getUserProfile(),
+        getTrips() // Get actual user trips using the same function as TripsList
+      ]);
+      
+      console.log('UserProfile: Fetched trips data:', tripsData); // Debug log
+      
+      // Set profile data
       const nameParts = userData.full_name.split(' ');
       const firstName = nameParts[0] || '';
       const lastName = nameParts.slice(1).join(' ') || '';
@@ -67,9 +148,13 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
         twoFactorAuth: userData.two_factor_auth || false,
         profilePictureUrl: userData.avatar || ''
       });
+
+      // Set user trips (same as TripsList)
+      setUserTrips(tripsData);
+      
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load profile data');
-      console.error('Error fetching user profile:', err);
+      setError(err instanceof Error ? err.message : 'Failed to load user data');
+      console.error('Error fetching user data:', err);
     } finally {
       setIsLoading(false);
     }
@@ -158,7 +243,7 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
     // In a real-world application, you would make an API call to your backend here
     // to handle the account deletion process.
     setDeleteModalOpen(false);
-    onNavigate('login'); // Navigate back to the login screen
+    navigate(ROUTES.LOGIN); // Navigate back to the login screen
   };
 
   const handleChangePassword = (currentPassword: string, newPassword: string) => {
@@ -176,6 +261,10 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
     console.log('Toggling Two-Factor Authentication status.');
     handleInputChange('twoFactorAuth', !profileData.twoFactorAuth);
     set2FAModalOpen(false);
+  };
+
+  const handleExploreDestinations = () => {
+    navigate(ROUTES.CITY_SEARCH);
   };
 
   const savedDestinations = [
@@ -202,11 +291,11 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
     }
   ];
 
-  const travelStats = [
-    { label: 'Countries Visited', value: '12', icon: Globe },
-    { label: 'Cities Explored', value: '28', icon: MapPin },
-    { label: 'Total Trips', value: '15', icon: Calendar },
-    { label: 'Days Traveling', value: '156', icon: User }
+  const travelStatsDisplay = [
+    { label: 'Countries Visited', value: calculateTravelStats().totalCountries.toString(), icon: Globe },
+    { label: 'Cities Explored', value: calculateTravelStats().totalCities.toString(), icon: MapPin },
+    { label: 'Total Trips', value: calculateTravelStats().totalTrips.toString(), icon: Calendar },
+    { label: 'Days Traveling', value: calculateTravelStats().totalDays.toString(), icon: User }
   ];
 
   const menuItems = [
@@ -316,21 +405,61 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
 
           {/* Travel Stats */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mt-6">
-            <h3 className="font-semibold text-gray-900 mb-4">Travel Stats</h3>
-            <div className="space-y-4">
-              {travelStats.map((stat, index) => {
-                const Icon = stat.icon;
-                return (
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-semibold text-gray-900">Travel Stats</h3>
+              <button
+                onClick={logCurrentData}
+                className="text-xs text-blue-600 hover:text-blue-700"
+                title="Debug: Log current data to console"
+              >
+                Debug
+              </button>
+            </div>
+            {isLoading ? (
+              <div className="space-y-4">
+                {[1, 2, 3, 4].map((index) => (
                   <div key={index} className="flex items-center justify-between">
                     <div className="flex items-center space-x-2">
-                      <Icon className="w-4 h-4 text-gray-500" />
-                      <span className="text-sm text-gray-600">{stat.label}</span>
+                      <div className="w-4 h-4 bg-gray-200 rounded animate-pulse"></div>
+                      <div className="w-20 h-4 bg-gray-200 rounded animate-pulse"></div>
                     </div>
-                    <span className="font-bold text-blue-600">{stat.value}</span>
+                    <div className="w-8 h-4 bg-gray-200 rounded animate-pulse"></div>
                   </div>
-                );
-              })}
-            </div>
+                ))}
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {travelStatsDisplay.map((stat, index) => {
+                  const Icon = stat.icon;
+                  return (
+                    <div key={index} className="flex items-center justify-between">
+                      <div className="flex items-center space-x-2">
+                        <Icon className="w-4 h-4 text-gray-500" />
+                        <span className="text-sm text-gray-600">{stat.label}</span>
+                      </div>
+                      <span className="font-bold text-blue-600">{stat.value}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            
+            {/* Debug info - same format as TripsList */}
+            {process.env.NODE_ENV === 'development' && (
+              <div className="mt-4 pt-4 border-t border-gray-200">
+                <details className="text-xs text-gray-500">
+                  <summary className="cursor-pointer hover:text-gray-700">Debug Info</summary>
+                  <div className="mt-2 space-y-1">
+                    <div>Total Trips: {calculateTravelStats().totalTrips}</div>
+                    <div>Total Cities: {calculateTravelStats().totalCities}</div>
+                    <div>Total Countries: {calculateTravelStats().totalCountries}</div>
+                    <div>Total Days: {calculateTravelStats().totalDays}</div>
+                    <div>Public Trips: {calculateTravelStats().publicTrips}</div>
+                    <div>Total Budget: ${calculateTravelStats().totalBudget.toLocaleString()}</div>
+                  </div>
+                </details>
+              </div>
+            )}
           </div>
         </div>
 
@@ -583,7 +712,7 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
 
                 <div className="text-center mt-8">
                   <button
-                    onClick={() => onNavigate('city-search')}
+                    onClick={handleExploreDestinations}
                     className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-3 rounded-xl font-medium transition-colors"
                   >
                     Explore More Destinations

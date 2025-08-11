@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Search, Filter, MapPin, Star, DollarSign, Users, Thermometer, ArrowRight } from 'lucide-react';
 import { searchUtils, type SearchFilters, type SearchHistoryItem } from '../../utils/search';
-
-type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'profile' | 'admin';
+import { ROUTES } from '../../utils/navigation';
 
 interface CitySearchProps {
-  onNavigate: (screen: Screen) => void;
+  onNavigate: (screen: any) => void;
 }
 
 const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
@@ -17,6 +17,15 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
   const [minPopularity, setMinPopularity] = useState<number>(0);
   const [sortBy, setSortBy] = useState<'popularity' | 'rating' | 'cost' | 'name'>('popularity');
   const [history, setHistory] = useState<SearchHistoryItem[]>(searchUtils.getHistory('city'));
+  const navigate = useNavigate();
+
+  const handleAddToTrip = () => {
+    navigate(ROUTES.CREATE_TRIP);
+  };
+
+  const handleViewActivities = () => {
+    navigate(ROUTES.ACTIVITY_SEARCH);
+  };
 
   const regions = ['All', 'Europe', 'Asia', 'North America', 'South America', 'Africa', 'Oceania'];
   const budgetRanges = ['All', '$0-50/day', '$50-100/day', '$100-200/day', '$200+/day'];
@@ -615,7 +624,7 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pt-3 sm:pt-4 border-t border-gray-100 gap-3 sm:gap-0">
                 
                 <button
-                  onClick={() => onNavigate('itinerary-builder')}
+                  onClick={handleAddToTrip}
                   className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center justify-center space-x-1 transition-colors w-full sm:w-auto"
                 >
                   <span>Add to Trip</span>

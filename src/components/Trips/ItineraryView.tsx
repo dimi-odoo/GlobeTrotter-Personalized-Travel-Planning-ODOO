@@ -21,7 +21,7 @@ interface Trip {
 }
 
 const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
-  const [viewMode, setViewMode] = useState<'timeline' | 'calendar' | 'list'>('timeline');
+  const [viewMode, setViewMode] = useState<'timeline'>('timeline');
   const [isDragging, setIsDragging] = useState(false);
   const [draggedActivity, setDraggedActivity] = useState<number | null>(null);
   const [showDetails, setShowDetails] = useState<{[key: number]: boolean}>({});
@@ -198,23 +198,7 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
     // You could add a toast notification here
   };
 
-  const generateCalendarDays = () => {
-    if (!trip) return [];
-    
-    const startDate = new Date(trip.start_date);
-    const endDate = new Date(trip.end_date);
-    const days = [];
-    
-    for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
-      days.push(new Date(d));
-    }
-    return days;
-  };
 
-  const getActivitiesForDate = (date: Date) => {
-    const dateStr = date.toISOString().split('T')[0];
-    return itinerary.find(day => day.date === dateStr)?.activities || [];
-  };
 
   if (isLoading) {
     return (
@@ -314,41 +298,8 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        {/* View Toggle */}
+        {/* Trip Info */}
         <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center space-x-1 bg-gray-100 rounded-xl p-1">
-            <button
-              onClick={() => setViewMode('timeline')}
-              className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
-                viewMode === 'timeline'
-                  ? 'bg-white text-blue-600 shadow-sm'
-                  : 'text-gray-600 hover:text-gray-900'
-              }`}
-            >
-              Timeline View
-            </button>
-            <button
-              onClick={() => setViewMode('calendar')}
-              className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
-                viewMode === 'calendar'
-                  ? 'bg-white text-blue-600 shadow-sm'
-                  : 'text-gray-600 hover:text-gray-900'
-              }`}
-            >
-              Calendar View
-            </button>
-            <button
-              onClick={() => setViewMode('list')}
-              className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
-                viewMode === 'list'
-                  ? 'bg-white text-blue-600 shadow-sm'
-                  : 'text-gray-600 hover:text-gray-900'
-              }`}
-            >
-              List View
-            </button>
-          </div>
-
           {trip.is_public && (
             <div className="flex items-center space-x-2">
               <span className="px-3 py-1 bg-green-100 text-green-800 text-sm rounded-full font-medium">Public Trip</span>
@@ -475,92 +426,10 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
         </div>
       )}
 
-      {/* Calendar View */}
-      {viewMode === 'calendar' && (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <div className="grid grid-cols-7 gap-1 mb-4">
-            {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
-              <div key={day} className="text-center py-2 text-sm font-medium text-gray-600">
-                {day}
-              </div>
-            ))}
-          </div>
-          
-          <div className="grid grid-cols-7 gap-1">
-            {generateCalendarDays().map((date, index) => {
-              const activities = getActivitiesForDate(date);
-              const isToday = date.toDateString() === new Date().toDateString();
-              const isTripDay = activities.length > 0;
-              
-              return (
-                <div 
-                  key={index} 
-                  className={`min-h-32 p-2 border border-gray-200 rounded-lg ${
-                    isToday ? 'bg-blue-50 border-blue-300' : ''
-                  } ${isTripDay ? 'bg-green-50' : ''}`}
-                >
-                  <div className="text-sm font-medium text-gray-900 mb-2">
-                    {date.getDate()}
-                  </div>
-                  
-                  {activities.map((activity, actIndex) => {
-                    const activityStyle = activityTypes[activity.type as keyof typeof activityTypes];
-                    return (
-                      <div 
-                        key={actIndex}
-                        className={`text-xs p-1 rounded mb-1 cursor-pointer hover:bg-white transition-colors ${
-                          activityStyle.color
-                        }`}
-                        title={`${activity.time} - ${activity.title}`}
-                      >
-                        <div className="font-medium truncate">{activity.time}</div>
-                        <div className="truncate">{activity.title}</div>
-                      </div>
-                    );
-                  })}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
 
-      {/* List View */}
-      {viewMode === 'list' && (
-        <div className="space-y-4">
-          {itinerary.map((day, dayIndex) => (
-            <div key={dayIndex} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-              <div className="bg-gradient-to-r from-blue-50 to-teal-50 p-4 border-b border-gray-100">
-                <h3 className="text-lg font-semibold text-gray-900">{day.day} - {day.city}</h3>
-                <p className="text-sm text-gray-600">{new Date(day.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</p>
-              </div>
-              
-              <div className="divide-y divide-gray-100">
-                {day.activities.map((activity, activityIndex) => {
-                  const activityStyle = activityTypes[activity.type as keyof typeof activityTypes];
-                  return (
-                    <div key={activity.id} className="p-4 hover:bg-gray-50 transition-colors">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-3">
-                          <span className="text-lg">{activityStyle.icon}</span>
-                          <div>
-                            <h4 className="font-medium text-gray-900">{activity.title}</h4>
-                            <p className="text-sm text-gray-600">{activity.location}</p>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-sm text-gray-600">{activity.time}</div>
-                          <div className="font-medium text-green-600">{activity.cost}</div>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+
+
+
     </div>
   );
 };

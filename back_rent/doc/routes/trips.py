@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from typing import List
 from doc.database import get_db
 from doc.models.trip import Trip
-from doc.schemas.trip_schema import TripCreate, TripOut
+from doc.schemas.trip_schema import TripCreate, TripUpdate, TripOut
 from doc.utils.security import get_current_user
 
 router = APIRouter(prefix="/trips", tags=["Trips"])
@@ -38,13 +38,14 @@ def get_trip(trip_id: int, db: Session = Depends(get_db), current_user=Depends(g
     return trip
 
 @router.put("/{trip_id}", response_model=TripOut)
-def update_trip(trip_id: int, trip_update: TripCreate, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
+def update_trip(trip_id: int, trip_update: TripUpdate, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
     trip = db.query(Trip).filter(Trip.id == trip_id, Trip.user_id == current_user.id).first()
     if not trip:
         raise HTTPException(status_code=404, detail="Trip not found")
     
-    # Update trip fields
-    for field, value in trip_update.dict().items():
+    # Update trip fields (only non-None values)
+    update_data = trip_update.dict(exclude_unset=True)
+    for field, value in update_data.items():
         setattr(trip, field, value)
     
     db.commit()

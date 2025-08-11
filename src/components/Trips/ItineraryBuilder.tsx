@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Plus, Calendar, MapPin, Clock, GripVertical, Trash2, Edit, Save, Loader2 } from 'lucide-react';
+import { ArrowLeft, Plus, Calendar, MapPin, Clock, GripVertical, Trash2, Edit, Save, Loader2, RefreshCw } from 'lucide-react';
 import { ROUTES } from '../../utils/navigation';
 import { 
   Trip, 
@@ -47,19 +47,33 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
         
         const tripData = localStorage.getItem('currentTrip');
         if (!tripData) {
+          console.error('No trip data in localStorage');
           navigate(ROUTES.TRIPS);
           return;
         }
 
+        console.log('Raw trip data from localStorage:', tripData);
+        
         const parsedTrip = JSON.parse(tripData);
+        console.log('Parsed trip data:', parsedTrip);
+        
         const tripId = parsedTrip.id;
+        if (!tripId) {
+          console.error('No trip ID in parsed trip data:', parsedTrip);
+          setError('Invalid trip data. Please try refreshing the page.');
+          return;
+        }
+        
+        console.log('Loading trip with ID:', tripId);
         
         // Load trip from database
         const tripFromDb = await getTrip(tripId);
+        console.log('Loaded trip from DB:', tripFromDb);
         setTrip(tripFromDb);
         
         // Load itineraries from database
         const itineraries = await getItineraries(tripId);
+        console.log('Loaded itineraries:', itineraries);
         
         // Generate days based on trip dates and existing itineraries
         const startDate = new Date(tripFromDb.start_date);
@@ -90,6 +104,7 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
         }
         
         setItinerary(days);
+        console.log('Generated days:', days);
       } catch (error) {
         console.error('Error loading trip data:', error);
         setError('Failed to load trip data. Please try again.');
@@ -136,65 +151,40 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
     return activityTypes.find(t => t.type === type) || activityTypes[0];
   };
 
-  const addNewDay = async () => {
-    if (!trip) return;
-
-    try {
-      // Calculate the next date after the last day
-      const lastDay = itinerary[itinerary.length - 1];
-      const lastDate = new Date(lastDay.date);
-      const nextDate = new Date(lastDate);
-      nextDate.setDate(nextDate.getDate() + 1);
-      
-      const newDateStr = nextDate.toISOString().split('T')[0];
-      
-      // Create new itinerary in database
-      const newItinerary = await createItinerary({
-        trip_id: trip.id,
-        date: newDateStr,
-        city: 'New City'
-      });
-
-      const newDay: Day = {
-        id: newItinerary.id,
-        date: newDateStr,
-        city: 'New City',
-        activities: []
-      };
-
-      setItinerary([...itinerary, newDay]);
-      
-      // Update trip end date
-      await updateTrip(trip.id, {
-        ...trip,
-        end_date: newDateStr
-      });
-      
-      // Update local trip state
-      setTrip(prev => prev ? { ...prev, end_date: newDateStr } : null);
-      
-    } catch (error) {
-      console.error('Error adding new day:', error);
-      setError('Failed to add new day. Please try again.');
-    }
-  };
-
   const saveItinerary = async () => {
-    if (!trip) return;
+    console.log('saveItinerary called, trip object:', trip);
+    
+    if (!trip) {
+      console.error('No trip data available');
+      setError('No trip data available. Please try refreshing the page.');
+      return;
+    }
+
+    if (!trip.id) {
+      console.error('Trip object has no ID:', trip);
+      setError('Trip data is incomplete. Please try refreshing the page.');
+      return;
+    }
 
     try {
       setIsSaving(true);
       setError(null);
 
+      console.log('Saving itinerary for trip:', trip.id, trip.title);
+
       // Save all new itineraries and update existing ones
       for (const day of itinerary) {
         if (day.isNew && !day.id) {
+          console.log('Creating new itinerary for day:', day.date, 'trip_id:', trip.id);
           // Create new itinerary
-          await createItinerary({
+          const itineraryData = {
             trip_id: trip.id,
             date: day.date,
             city: day.city
-          });
+          };
+          console.log('Sending itinerary data:', itineraryData);
+          
+          await createItinerary(itineraryData);
         } else if (day.id) {
           // Update existing itinerary
           await updateItinerary(day.id, {
@@ -222,6 +212,67 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
       setError('Failed to save itinerary. Please try again.');
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const addNewDay = async () => {
+    console.log('addNewDay called, trip object:', trip);
+    
+    if (!trip) {
+      console.error('No trip data available in addNewDay');
+      setError('No trip data available. Please try refreshing the page.');
+      return;
+    }
+
+    if (!trip.id) {
+      console.error('Trip object has no ID in addNewDay:', trip);
+      setError('Trip data is incomplete. Please try refreshing the page.');
+      return;
+    }
+
+    try {
+      console.log('Adding new day for trip:', trip.id, trip.title);
+      
+      // Calculate the next date after the last day
+      const lastDay = itinerary[itinerary.length - 1];
+      const lastDate = new Date(lastDay.date);
+      const nextDate = new Date(lastDate);
+      nextDate.setDate(nextDate.getDate() + 1);
+      
+      const newDateStr = nextDate.toISOString().split('T')[0];
+      
+      const itineraryData = {
+        trip_id: trip.id,
+        date: newDateStr,
+        city: 'New City'
+      };
+      
+      console.log('Creating new itinerary with data:', itineraryData);
+      
+      // Create new itinerary in database
+      const newItinerary = await createItinerary(itineraryData);
+
+      const newDay: Day = {
+        id: newItinerary.id,
+        date: newDateStr,
+        city: 'New City',
+        activities: []
+      };
+
+      setItinerary([...itinerary, newDay]);
+      
+      // Update trip end date
+      await updateTrip(trip.id, {
+        ...trip,
+        end_date: newDateStr
+      });
+      
+      // Update local trip state
+      setTrip(prev => prev ? { ...prev, end_date: newDateStr } : null);
+      
+    } catch (error) {
+      console.error('Error adding new day:', error);
+      setError('Failed to add new day. Please try again.');
     }
   };
 
@@ -256,10 +307,36 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
     }
   };
 
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', { 
+      weekday: 'long', 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    });
+  };
+
+  const getTotalDayCost = (activities: Activity[]) => {
+    return activities.reduce((total, activity) => {
+      return total + (activity.cost_amount || 0);
+    }, 0);
+  };
+
   const removeActivity = async (dayIndex: number, activityId: number) => {
     try {
       // Delete from database
-      await deleteActivity(activityId);
+      try {
+        await deleteActivity(activityId);
+      } catch (deleteError: any) {
+        // If the activity doesn't exist in the database, just continue
+        // This can happen if the frontend state is out of sync
+        if (deleteError.message?.includes('404') || deleteError.message?.includes('not found')) {
+          console.warn(`Activity ${activityId} not found in database, removing from local state only`);
+        } else {
+          throw deleteError;
+        }
+      }
 
       // Update local state
       const updatedItinerary = [...itinerary];
@@ -281,7 +358,17 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
     try {
       // Delete from database if it exists
       if (day.id) {
-        await deleteItinerary(day.id);
+        try {
+          await deleteItinerary(day.id);
+        } catch (deleteError: any) {
+          // If the itinerary doesn't exist in the database, just continue
+          // This can happen if the frontend state is out of sync
+          if (deleteError.message?.includes('404') || deleteError.message?.includes('not found')) {
+            console.warn(`Itinerary ${day.id} not found in database, removing from local state only`);
+          } else {
+            throw deleteError;
+          }
+        }
       }
 
       // Update local state
@@ -292,22 +379,6 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
       console.error('Error removing day:', error);
       setError('Failed to remove day. Please try again.');
     }
-  };
-
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { 
-      weekday: 'long', 
-      year: 'numeric', 
-      month: 'long', 
-      day: 'numeric' 
-    });
-  };
-
-  const getTotalDayCost = (activities: Activity[]) => {
-    return activities.reduce((total, activity) => {
-      return total + (activity.cost_amount || 0);
-    }, 0);
   };
 
   const handleBackToTrips = () => {
@@ -323,6 +394,55 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
     localStorage.setItem('selectedDayIndex', dayIndex.toString());
     onNavigate(ROUTES.ACTIVITY_SEARCH);
   };
+
+  const refreshItineraryData = async () => {
+    if (!trip) return;
+    
+    try {
+      setIsLoading(true);
+      setError(null);
+      
+      // Reload itineraries from database
+      const itineraries = await getItineraries(trip.id);
+      
+      // Generate days based on trip dates and existing itineraries
+      const startDate = new Date(trip.start_date);
+      const endDate = new Date(trip.end_date);
+      const days: Day[] = [];
+      
+      for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
+        const dateStr = d.toISOString().split('T')[0];
+        const existingItinerary = itineraries.find(i => i.date === dateStr);
+        
+        if (existingItinerary) {
+          // Load activities for this itinerary
+          const activities = await getActivities(existingItinerary.id);
+          days.push({
+            id: existingItinerary.id,
+            date: dateStr,
+            city: existingItinerary.city || trip.destinations?.split(',')[0]?.trim() || 'Unknown City',
+            activities: activities
+          });
+        } else {
+          days.push({
+            date: dateStr,
+            city: trip.destinations?.split(',')[0]?.trim() || 'Unknown City',
+            activities: [],
+            isNew: true
+          });
+        }
+      }
+      
+      setItinerary(days);
+    } catch (error) {
+      console.error('Error refreshing itinerary data:', error);
+      setError('Failed to refresh data. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+
 
   // Show loading state
   if (isLoading) {
@@ -391,8 +511,9 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
         <div className="flex items-center space-x-3">
           <button
             onClick={saveItinerary}
-            disabled={isSaving}
+            disabled={isSaving || !trip}
             className="bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white px-4 py-2 rounded-xl font-medium flex items-center space-x-2 transition-colors"
+            title={!trip ? 'Trip data not loaded' : 'Save itinerary'}
           >
             {isSaving ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -402,18 +523,46 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
             <span>{isSaving ? 'Saving...' : 'Save'}</span>
           </button>
           <button
+            onClick={refreshItineraryData}
+            disabled={isLoading || !trip}
+            className="bg-gray-600 hover:bg-gray-700 disabled:bg-gray-400 text-white px-4 py-2 rounded-xl font-medium flex items-center space-x-2 transition-colors"
+            title={!trip ? 'Trip data not loaded' : 'Refresh data from database'}
+          >
+            {isLoading ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <RefreshCw className="w-4 h-4" />
+            )}
+            <span>Refresh</span>
+          </button>
+          <button
             onClick={handleViewItinerary}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-xl font-medium transition-colors"
+            disabled={!trip}
+            className={`px-6 py-2 rounded-xl font-medium transition-colors ${
+              !trip 
+                ? 'bg-gray-400 text-gray-200 cursor-not-allowed' 
+                : 'bg-blue-600 hover:bg-blue-700 text-white'
+            }`}
+            title={!trip ? 'Trip data not loaded' : 'Preview your itinerary'}
           >
             Preview
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        {/* Main Content */}
-        <div className="lg:col-span-3 space-y-6">
-          {itinerary.map((day, dayIndex) => (
+      {!trip ? (
+        <div className="flex items-center justify-center py-20">
+          <div className="text-center">
+            <Loader2 className="w-12 h-12 text-blue-600 animate-spin mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-gray-900 mb-2">Loading trip data...</h3>
+            <p className="text-gray-600">Please wait while we load your trip information.</p>
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+          {/* Main Content */}
+          <div className="lg:col-span-3 space-y-6">
+            {itinerary.map((day, dayIndex) => (
             <div key={dayIndex} className="bg-white rounded-xl shadow-sm border border-gray-100">
               {/* Day Header */}
               <div className="p-6 border-b border-gray-100 bg-gradient-to-r from-blue-50 to-teal-50">
@@ -438,10 +587,15 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
                     {itinerary.length > 1 && (
                       <button
                         onClick={() => removeDay(dayIndex)}
-                        className="p-2 hover:bg-red-100 rounded-lg transition-colors"
-                        title="Remove day"
+                        disabled={!trip}
+                        className={`p-2 rounded-lg transition-colors ${
+                          !trip 
+                            ? 'text-gray-400 cursor-not-allowed' 
+                            : 'hover:bg-red-100 text-red-600'
+                        }`}
+                        title={!trip ? 'Trip data not loaded' : 'Remove day'}
                       >
-                        <Trash2 className="w-4 h-4 text-red-600" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     )}
                   </div>
@@ -501,10 +655,15 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
                           <div className="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
                             <button 
                               onClick={() => removeActivity(dayIndex, activity.id!)}
-                              className="p-1 hover:bg-red-100 rounded"
-                              title="Remove activity"
+                              disabled={!trip}
+                              className={`p-1 rounded transition-opacity ${
+                                !trip 
+                                  ? 'text-gray-400 cursor-not-allowed' 
+                                  : 'hover:bg-red-100 text-red-600'
+                              }`}
+                              title={!trip ? 'Trip data not loaded' : 'Remove activity'}
                             >
-                              <Trash2 className="w-4 h-4 text-red-600" />
+                              <Trash2 className="w-4 h-4" />
                             </button>
                           </div>
                         </div>
@@ -516,7 +675,13 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
                 {/* Add Activity Button */}
                 <button
                   onClick={() => handleAddActivity(dayIndex)}
-                  className="w-full mt-4 border-2 border-dashed border-gray-300 rounded-xl p-4 text-gray-600 hover:border-blue-400 hover:text-blue-600 transition-colors flex items-center justify-center space-x-2"
+                  disabled={!trip}
+                  className={`w-full mt-4 border-2 border-dashed rounded-xl p-4 flex items-center justify-center space-x-2 transition-colors ${
+                    !trip 
+                      ? 'border-gray-200 text-gray-400 cursor-not-allowed' 
+                      : 'border-gray-300 text-gray-600 hover:border-blue-400 hover:text-blue-600'
+                  }`}
+                  title={!trip ? 'Trip data not loaded' : 'Add an activity to this day'}
                 >
                   <Plus className="w-5 h-5" />
                   <span>Add Activity</span>
@@ -528,7 +693,13 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
           {/* Add New Day */}
           <button
             onClick={addNewDay}
-            className="w-full border-2 border-dashed border-gray-300 rounded-xl p-8 text-gray-600 hover:border-blue-400 hover:text-blue-600 transition-colors flex items-center justify-center space-x-2"
+            disabled={!trip}
+            className={`w-full border-2 border-dashed rounded-xl p-8 flex items-center justify-center space-x-2 transition-colors ${
+              !trip 
+                ? 'border-gray-200 text-gray-400 cursor-not-allowed' 
+                : 'border-gray-300 text-gray-600 hover:border-blue-400 hover:text-blue-600'
+            }`}
+            title={!trip ? 'Trip data not loaded' : 'Add another day to your itinerary'}
           >
             <Plus className="w-6 h-6" />
             <span className="text-lg font-medium">Add Another Day</span>
@@ -570,14 +741,22 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
             <div className="space-y-3">
               <button
                 onClick={() => onNavigate(ROUTES.CITY_SEARCH)}
-                className="w-full text-left p-3 rounded-lg hover:bg-gray-50 transition-colors"
+                disabled={!trip}
+                className={`w-full text-left p-3 rounded-lg transition-colors ${
+                  !trip 
+                    ? 'text-gray-400 cursor-not-allowed' 
+                    : 'hover:bg-gray-50'
+                }`}
+                title={!trip ? 'Trip data not loaded' : 'Explore new destinations'}
               >
                 <div className="flex items-center space-x-3">
-                  <MapPin className="w-5 h-5 text-blue-600" />
+                  <MapPin className={`w-5 h-5 ${!trip ? 'text-gray-400' : 'text-blue-600'}`} />
                   <span className="font-medium">Add City</span>
                 </div>
                 <p className="text-sm text-gray-600 mt-1">Explore new destinations</p>
               </button>
+              
+
             </div>
           </div>
 
@@ -597,6 +776,7 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
           </div>
         </div>
       </div>
+        )}
     </div>
   );
 };

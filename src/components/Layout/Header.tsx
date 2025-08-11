@@ -146,7 +146,7 @@ const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, onLogout, us
                 </div>
                 <button
                   onClick={() => {
-                    onNavigate(ROUTES.SETTINGS);
+                    navigate(ROUTES.PROFILE);
                     setIsProfileDropdownOpen(false);
                   }}
                   className="flex items-center space-x-2 w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
@@ -230,7 +230,7 @@ const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, onLogout, us
             <div className="border-t border-gray-200/50 mt-4 pt-4">
               <button
                 onClick={() => {
-                  onNavigate(ROUTES.SETTINGS);
+                  navigate(ROUTES.PROFILE);
                   setIsMenuOpen(false);
                 }}
                 className="flex items-center space-x-3 w-full px-4 py-3 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"

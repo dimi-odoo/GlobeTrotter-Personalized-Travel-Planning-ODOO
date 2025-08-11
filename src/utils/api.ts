@@ -538,3 +538,145 @@ export async function deleteItinerary(itineraryId: number): Promise<void> {
     method: 'DELETE'
   });
 }
+
+// User Travel Statistics API Types
+export interface UserTravelStats {
+  total_trips: number;
+  total_cities: number;
+  total_countries: number;
+  total_days: number;
+  shared_trips: number;
+  completed_trips: number;
+  planning_trips: number;
+  total_budget: number;
+  average_trip_duration: number;
+  favorite_destinations: string[];
+  recent_activity: {
+    last_trip_date?: string;
+    last_activity_date?: string;
+    upcoming_trips: number;
+  };
+}
+
+export interface UserDashboardStats {
+  total_trips: number;
+  cities_visited: number;
+  travel_days: number;
+  shared_trips: number;
+  upcoming_trips: number;
+  completed_trips: number;
+  total_budget: number;
+  average_rating: number;
+}
+
+// User Travel Statistics API Functions
+export async function getUserTravelStats(): Promise<UserTravelStats> {
+  // TODO: Replace with actual API call when backend is ready
+  // return apiFetch<UserTravelStats>('/users/travel-stats');
+  
+  // For now, use mock data that calculates real statistics
+  const { mockGetUserTravelStats } = await import('./mockData');
+  return mockGetUserTravelStats();
+}
+
+export async function getUserDashboardStats(): Promise<UserDashboardStats> {
+  // TODO: Replace with actual API call when backend is ready
+  // return apiFetch<UserDashboardStats>('/users/dashboard-stats');
+  
+  // For now, use mock data that calculates real statistics
+  const { mockGetUserDashboardStats } = await import('./mockData');
+  return mockGetUserDashboardStats();
+}
+
+// TODO: When you have a real backend, use these functions instead:
+/*
+export async function getUserTravelStats(): Promise<UserTravelStats> {
+  // Option 1: Get pre-calculated stats from backend
+  return apiFetch<UserTravelStats>('/users/travel-stats');
+  
+  // Option 2: Calculate stats from user trips (more flexible)
+  const userTrips = await getTrips(); // Use existing getTrips function
+  return calculateTravelStatsFromTrips(userTrips);
+}
+
+export async function getUserDashboardStats(): Promise<UserDashboardStats> {
+  // Option 1: Get pre-calculated stats from backend
+  return apiFetch<UserDashboardStats>('/users/dashboard-stats');
+  
+  // Option 2: Calculate stats from user trips (more flexible)
+  const userTrips = await getTrips(); // Use existing getTrips function
+  return calculateDashboardStatsFromTrips(userTrips);
+}
+
+// Helper function to calculate stats from trips (for Option 2)
+function calculateTravelStatsFromTrips(trips: Trip[]): UserTravelStats {
+  if (trips.length === 0) {
+    return {
+      total_trips: 0,
+      total_cities: 0,
+      total_countries: 0,
+      total_days: 0,
+      shared_trips: 0,
+      completed_trips: 0,
+      planning_trips: 0,
+      total_budget: 0,
+      average_trip_duration: 0,
+      favorite_destinations: [],
+      recent_activity: { upcoming_trips: 0 }
+    };
+  }
+
+  const cities = new Set<string>();
+  const countries = new Set<string>();
+  let totalDays = 0;
+  let totalBudget = 0;
+  let completedTrips = 0;
+  let planningTrips = 0;
+  let sharedTrips = 0;
+
+  trips.forEach(trip => {
+    // Extract city and country from destinations
+    if (trip.destinations) {
+      const parts = trip.destinations.split(', ');
+      if (parts.length >= 2) {
+        cities.add(parts[0].trim());
+        countries.add(parts[1].trim());
+      }
+    }
+
+    // Calculate trip duration
+    if (trip.start_date && trip.end_date) {
+      const start = new Date(trip.start_date);
+      const end = new Date(trip.end_date);
+      const days = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+      totalDays += days;
+    }
+
+    // Sum budget
+    if (trip.estimated_budget) {
+      totalBudget += trip.estimated_budget;
+    }
+
+    // Count public trips
+    if (trip.is_public) {
+      sharedTrips++;
+    }
+  });
+
+  const averageTripDuration = totalDays / trips.length;
+
+  return {
+    total_trips: trips.length,
+    total_cities: cities.size,
+    total_countries: countries.size,
+    total_days: totalDays,
+    shared_trips: sharedTrips,
+    completed_trips: completedTrips,
+    planning_trips: planningTrips,
+    total_budget: totalBudget,
+    average_trip_duration: Math.round(averageTripDuration * 10) / 10,
+    favorite_destinations: Array.from(cities).slice(0, 5),
+    recent_activity: { upcoming_trips: planningTrips }
+  };
+}
+*/

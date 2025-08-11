@@ -15,7 +15,6 @@ import CitySearch from './components/Search/CitySearch';
 import ActivitySearch from './components/Search/ActivitySearch';
 
 import UserProfile from './components/Profile/UserProfile';
-import Settings from './components/Profile/Settings';
 import AdminDashboard from './components/Admin/AdminDashboard';
 import { authUtils } from './utils/auth';
 import { ROUTES } from './utils/navigation';
@@ -68,7 +67,6 @@ const AuthenticatedLayout = ({ children }: { children: React.ReactNode }) => {
       [ROUTES.CITY_SEARCH]: 'city-search',
       [ROUTES.ACTIVITY_SEARCH]: 'activity-search',
       [ROUTES.PROFILE]: 'profile',
-      [ROUTES.SETTINGS]: 'settings',
       [ROUTES.ADMIN]: 'admin'
     };
     return pathMap[pathname] || 'dashboard';
@@ -217,14 +215,6 @@ function App() {
             <ProtectedRoute userRole="user">
               <AuthenticatedLayout>
                 <UserProfile onNavigate={(screen) => {}} />
-              </AuthenticatedLayout>
-            </ProtectedRoute>
-          } />
-
-          <Route path="/settings" element={
-            <ProtectedRoute userRole="user">
-              <AuthenticatedLayout>
-                <Settings onNavigate={(screen) => {}} />
               </AuthenticatedLayout>
             </ProtectedRoute>
           } />

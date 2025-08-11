@@ -3,13 +3,16 @@ from sqlalchemy.orm import Session
 from typing import List
 from doc.database import get_db
 from doc.models.itinerary import Itinerary
-from doc.schemas.itinerary_schema import ItineraryCreate, ItineraryOut
+from doc.schemas.itinerary_schema import ItineraryCreate, ItineraryUpdate, ItineraryOut
 from doc.utils.security import get_current_user
 
 router = APIRouter(prefix="/itineraries", tags=["Itineraries"])
 
 @router.post("/", response_model=ItineraryOut)
 def create_itinerary(itinerary: ItineraryCreate, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
+    print(f"Received itinerary data: {itinerary.dict()}")
+    print(f"Trip ID: {itinerary.trip_id}, Date: {itinerary.date}, City: {itinerary.city}")
+    
     new_itinerary = Itinerary(**itinerary.dict())
     db.add(new_itinerary)
     db.commit()
@@ -28,13 +31,14 @@ def get_itinerary(itinerary_id: int, db: Session = Depends(get_db), current_user
     return itinerary
 
 @router.put("/{itinerary_id}", response_model=ItineraryOut)
-def update_itinerary(itinerary_id: int, itinerary_update: ItineraryCreate, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
+def update_itinerary(itinerary_id: int, itinerary_update: ItineraryUpdate, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
     itinerary = db.query(Itinerary).filter(Itinerary.id == itinerary_id).first()
     if not itinerary:
         raise HTTPException(status_code=404, detail="Itinerary not found")
     
-    # Update itinerary fields
-    for field, value in itinerary_update.dict().items():
+    # Update itinerary fields (only non-None values)
+    update_data = itinerary_update.dict(exclude_unset=True)
+    for field, value in update_data.items():
         setattr(itinerary, field, value)
     
     db.commit()

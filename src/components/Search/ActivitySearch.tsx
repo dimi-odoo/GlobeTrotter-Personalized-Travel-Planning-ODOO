@@ -1,11 +1,13 @@
 import React, { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Search, Filter, Clock, DollarSign, Star, Users, MapPin, Plus } from 'lucide-react';
 import { searchUtils, type SearchFilters, type SearchHistoryItem } from '../../utils/search';
+import { ROUTES } from '../../utils/navigation';
 
 type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'profile' | 'admin';
 
 interface ActivitySearchProps {
-  onNavigate: (screen: Screen) => void;
+  onNavigate: (screen: any) => void;
 }
 
 const ActivitySearch: React.FC<ActivitySearchProps> = ({ onNavigate }) => {
@@ -16,6 +18,15 @@ const ActivitySearch: React.FC<ActivitySearchProps> = ({ onNavigate }) => {
   const [minRating, setMinRating] = useState<number>(0);
   const [sortBy, setSortBy] = useState<'relevance' | 'priceAsc' | 'priceDesc' | 'rating' | 'duration'>('relevance');
   const [history, setHistory] = useState<SearchHistoryItem[]>(searchUtils.getHistory('activity'));
+  const navigate = useNavigate();
+
+  const handleAddToItinerary = () => {
+    navigate(ROUTES.ITINERARY_BUILDER);
+  };
+
+  const handleViewCities = () => {
+    navigate(ROUTES.CITY_SEARCH);
+  };
 
   const activityTypes = ['All', 'Sightseeing', 'Museums', 'Food & Dining', 'Adventure', 'Entertainment', 'Shopping', 'Culture'];
   const durations = ['All', '< 1 hour', '1-2 hours', '2-4 hours', '4-8 hours', 'Full Day'];
@@ -438,31 +449,7 @@ const ActivitySearch: React.FC<ActivitySearchProps> = ({ onNavigate }) => {
                       <Plus className="w-4 h-4" />
                     </button>
                                          <button
-                       onClick={() => {
-                         // Store the selected activity for the itinerary builder
-                         const selectedDayIndex = localStorage.getItem('selectedDayIndex');
-                         if (selectedDayIndex) {
-                           // Store activity data to be added to the specific day
-                           const activityData = {
-                             title: activity.title,
-                             description: activity.description,
-                             type: activity.type,
-                             city: activity.city,
-                             duration: activity.duration,
-                             price: activity.price,
-                             image: activity.image,
-                             rating: activity.rating,
-                             reviews: activity.reviews,
-                             highlights: activity.highlights,
-                             difficulty: activity.difficulty,
-                             groupSize: activity.groupSize,
-                             includes: activity.includes
-                           };
-                           localStorage.setItem('selectedActivity', JSON.stringify(activityData));
-                           localStorage.removeItem('selectedDayIndex'); // Clean up
-                         }
-                         onNavigate('itinerary-builder');
-                       }}
+                       onClick={handleAddToItinerary}
                        className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
                      >
                        Add to Trip

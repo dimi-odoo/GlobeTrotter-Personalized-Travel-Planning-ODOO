@@ -1,14 +1,28 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { BarChart3, Users, MapPin, TrendingUp, Calendar, Globe, DollarSign } from 'lucide-react';
-
-type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'profile' | 'admin';
+import { ROUTES } from '../../utils/navigation';
 
 interface AdminDashboardProps {
-  onNavigate: (screen: Screen) => void;
+  onNavigate: (screen: any) => void;
 }
 
 const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate }) => {
   const [timeFilter, setTimeFilter] = useState('30d');
+  const navigate = useNavigate();
+
+  const handleViewTrips = () => {
+    navigate(ROUTES.TRIPS);
+  };
+
+  const handleViewUsers = () => {
+    // In a real app, this would navigate to a users management page
+    console.log('Navigate to users management');
+  };
+
+  const handleViewCities = () => {
+    navigate(ROUTES.CITY_SEARCH);
+  };
 
   const stats = [
     { label: 'Total Users', value: '12,547', change: '+8.2%', color: 'text-blue-600', bg: 'bg-blue-100', icon: Users },
