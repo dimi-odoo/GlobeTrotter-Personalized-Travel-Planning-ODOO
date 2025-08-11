@@ -97,21 +97,8 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
     setError(null);
 
     try {
-      // If there's a cover image, upload it first
-      let coverImageUrl: string | undefined;
-      
-      if (coverImage) {
-        const formData = new FormData();
-        formData.append('file', coverImage);
-        
-        const uploadResponse = await apiFetch<{ url: string }>('/api/upload/cover-image', {
-          method: 'POST',
-          body: formData,
-          isFormData: true
-        });
-        
-        coverImageUrl = uploadResponse.url;
-      }
+      // If there's a cover image, send the preview data URL directly
+      let coverImageUrl: string | undefined = coverImagePreview || undefined;
 
       const payload = {
         title: tripData.title,
@@ -123,8 +110,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
         is_public: tripData.isPublic,
         cover_image: coverImageUrl
       };
-      
-              await apiFetch('/api/trips/', { method: 'POST', body: JSON.stringify(payload) });
+      await apiFetch('/trips/', { method: 'POST', body: JSON.stringify(payload) });
       onNavigate('itinerary-builder');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create trip');

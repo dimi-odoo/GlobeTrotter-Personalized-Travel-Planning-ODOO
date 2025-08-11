@@ -48,7 +48,7 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSignup, onSwitchToLogin }) =>
       }
 
       const res = await apiFetch<{ message: string; user_id: number; avatar_url?: string; otp?: string }>(
-        '/api/auth/signup',
+        '/auth/signup',
         { method: 'POST', body, isFormData: true }
       );
 
