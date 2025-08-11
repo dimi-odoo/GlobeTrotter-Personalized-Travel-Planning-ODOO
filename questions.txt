@@ -1,0 +1,278 @@
+# GlobeTrotter Frontend Application - Frequently Asked Questions (FAQ)
+
+## General Application Questions
+
+### Q1: What is GlobeTrotter?
+A: GlobeTrotter is a travel planning web application built with React and TypeScript that helps users plan trips, create itineraries, search for cities and activities, and manage their travel experiences.
+
+### Q2: What technologies are used in this frontend?
+A: The frontend uses:
+- React 18.3.1 with TypeScript
+- Vite as the build tool
+- Tailwind CSS for styling
+- Lucide React for icons
+- EmailJS for email functionality
+- Local storage for authentication persistence
+
+### Q3: What is the main purpose of this application?
+A: The application allows users to:
+- Create and manage travel trips
+- Build detailed itineraries
+- Search for cities and activities
+- Share trip plans with others
+- Manage user profiles and preferences
+- Access admin features (for admin users)
+
+## Authentication & User Management
+
+### Q4: How does user authentication work?
+A: The app uses JWT (JSON Web Token) based authentication:
+- Users can login with email/password
+- JWT tokens are stored in localStorage
+- Tokens are automatically included in API requests
+- Two user roles: 'user' and 'admin'
+- Authentication state persists across browser sessions
+
+### Q5: What are the default login credentials?
+A: The app comes with demo credentials:
+- Email: admin@demo.com
+- Password: password123
+- These are hardcoded for demonstration purposes
+
+### Q6: How is user role management handled?
+A: User roles are determined during login:
+- Admin users get access to admin dashboard
+- Regular users see standard features
+- Role information is stored in JWT payload
+- Navigation and features adapt based on user role
+
+## Application Structure & Navigation
+
+### Q7: How is the application navigation structured?
+A: The app uses a screen-based navigation system:
+- Main screens: login, signup, dashboard, trips, create-trip, itinerary-builder, itinerary-view, shared-itinerary, city-search, activity-search, profile, admin
+- Navigation is handled through state management in App.tsx
+- Header and MobileNav components provide navigation controls
+- Responsive design with mobile-first approach
+
+### Q8: What is the main component hierarchy?
+A: The main structure is:
+- App.tsx (root component with navigation logic)
+- Header (top navigation)
+- Main content area (renders current screen)
+- MobileNav (bottom mobile navigation)
+- Individual screen components (Dashboard, CreateTrip, etc.)
+
+### Q9: How does the mobile navigation work?
+A: Mobile navigation includes:
+- Bottom navigation bar for mobile devices
+- Responsive design that hides on larger screens
+- Quick access to main features
+- Role-based navigation items
+
+## Core Features
+
+### Q10: What is the Dashboard component?
+A: The Dashboard shows:
+- Welcome message with user stats
+- Upcoming trips overview
+- Popular cities recommendations
+- Quick action buttons
+- Travel statistics (total trips, cities visited, etc.)
+- Background with travel-themed imagery
+
+### Q11: How does trip creation work?
+A: CreateTrip component allows users to:
+- Enter trip details (title, description, dates, destinations, budget)
+- Upload cover images with drag-and-drop support
+- Set trip visibility (public/private)
+- Validate file types and sizes
+- Preview uploaded images before submission
+
+### Q12: What is the ItineraryBuilder for?
+A: ItineraryBuilder helps users:
+- Create detailed day-by-day trip plans
+- Add activities, venues, and time slots
+- Organize travel logistics
+- Plan travel routes and schedules
+
+### Q13: How does city search functionality work?
+A: CitySearch provides:
+- Search by city name
+- Filter by region and budget range
+- Sort by popularity, rating, cost, or name
+- Display city information (rating, cost, temperature, highlights)
+- Search history tracking
+- Responsive grid layout for results
+
+### Q14: What is ActivitySearch used for?
+A: ActivitySearch allows users to:
+- Find activities in specific cities
+- Filter by activity type and budget
+- View activity details and ratings
+- Plan activities for their itineraries
+
+## User Profile & Settings
+
+### Q15: What user profile features are available?
+A: UserProfile component includes:
+- Personal information editing
+- Profile picture management
+- Account settings (timezone, currency, language)
+- Privacy settings
+- Two-factor authentication toggle
+- Saved destinations list
+- Account deletion option
+
+### Q16: How is profile picture management handled?
+A: Profile pictures can be:
+- Uploaded via file input
+- Previewed before saving
+- Deleted and replaced
+- Stored as data URLs for demonstration
+- Validated for file type and size
+
+### Q17: What security features are implemented?
+A: Security features include:
+- Password change functionality
+- Two-factor authentication toggle
+- Account deletion confirmation
+- JWT token management
+- Secure API communication
+
+## Technical Implementation
+
+### Q18: How is state management handled?
+A: State management uses:
+- React useState hooks for local component state
+- Props for parent-child communication
+- LocalStorage for persistent data
+- No external state management library (Redux, Zustand, etc.)
+
+### Q19: How are API calls structured?
+A: API communication uses:
+- Custom apiFetch utility function
+- Automatic JWT token inclusion
+- Error handling and response parsing
+- Support for different HTTP methods
+- Form data and JSON body handling
+
+### Q20: What is the styling approach?
+A: Styling uses:
+- Tailwind CSS utility classes
+- Custom color palette (blue, teal, coral, orange)
+- Responsive design with mobile-first approach
+- Custom animations and transitions
+- Background images and patterns
+- Glassmorphism effects with backdrop-blur
+
+### Q21: How is responsive design implemented?
+A: Responsiveness is achieved through:
+- Tailwind CSS responsive prefixes (sm:, md:, lg:)
+- Mobile-first CSS approach
+- Flexible grid layouts
+- Adaptive component sizing
+- Mobile-specific navigation components
+
+## Data & Storage
+
+### Q22: What data is stored locally?
+A: Local storage includes:
+- JWT authentication tokens
+- User authentication state
+- Last visited screen
+- Search history
+- User preferences
+
+### Q23: How is search history managed?
+A: Search history features:
+- Separate tracking for city and activity searches
+- Persistent storage across sessions
+- Quick access to previous searches
+- Clear history functionality
+- Filter application from history
+
+### Q24: What mock data is included?
+A: The app includes mock data for:
+- Sample trips and itineraries
+- Popular cities with ratings and details
+- User profile information
+- Travel statistics
+- Destination highlights and descriptions
+
+## Development & Deployment
+
+### Q25: How to run the development server?
+A: Development setup:
+- Install dependencies: npm install
+- Start dev server: npm run dev
+- Build for production: npm run build
+- Preview build: npm run preview
+- Lint code: npm run lint
+
+### Q26: What build tools are used?
+A: Build configuration includes:
+- Vite for fast development and building
+- TypeScript for type safety
+- ESLint for code quality
+- PostCSS and Autoprefixer
+- Tailwind CSS compilation
+
+### Q27: How is TypeScript configured?
+A: TypeScript setup includes:
+- Strict type checking
+- React-specific types
+- Custom type definitions
+- Interface definitions for props
+- Generic types for API responses
+
+## Common Issues & Solutions
+
+### Q28: What if authentication fails?
+A: Authentication troubleshooting:
+- Check if JWT token is valid
+- Clear localStorage and re-login
+- Verify API endpoint availability
+- Check network connectivity
+- Ensure correct credentials
+
+### Q29: How to handle image upload issues?
+A: Image upload problems:
+- Verify file type (images only)
+- Check file size (10MB limit)
+- Ensure proper file input setup
+- Check browser compatibility
+- Verify drag-and-drop functionality
+
+### Q30: What if the app doesn't load properly?
+A: Loading issues:
+- Check browser console for errors
+- Verify all dependencies are installed
+- Clear browser cache
+- Check if Vite dev server is running
+- Ensure proper file paths and imports
+
+## Future Enhancements
+
+### Q31: What features could be added next?
+A: Potential improvements:
+- Real-time collaboration on itineraries
+- Integration with travel APIs
+- Offline functionality
+- Push notifications
+- Advanced filtering and search
+- Social features and sharing
+- Mobile app version
+- Payment integration for bookings
+
+### Q32: How to extend the application?
+A: Extension approaches:
+- Add new screen components
+- Implement additional search filters
+- Create new user roles
+- Add more travel planning tools
+- Integrate external services
+- Enhance mobile responsiveness
+- Add accessibility features
+
+This FAQ covers the essential aspects of the GlobeTrotter frontend application that a developer with low experience level would need to understand to work with and maintain the codebase effectively.
