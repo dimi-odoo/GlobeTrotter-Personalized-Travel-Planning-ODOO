@@ -33,6 +33,8 @@ const LoginForm: React.FC<LoginFormProps> = ({ onLogin, onSwitchToSignup }) => {
           body: form as unknown as BodyInit,
         }
       );
+      console.log(res);
+      
 
       setAccessToken(res.access_token);
       const payload = decodeJwtPayload<{ role?: 'user' | 'admin' }>(res.access_token);

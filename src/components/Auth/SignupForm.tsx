@@ -51,6 +51,8 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSignup, onSwitchToLogin }) =>
         '/auth/signup',
         { method: 'POST', body, isFormData: true }
       );
+      console.log(res);
+      
 
       setMessage(res.message || 'Account created. Please verify OTP sent to your email.');
       onSignup('user');
