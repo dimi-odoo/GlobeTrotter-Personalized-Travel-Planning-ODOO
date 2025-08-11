@@ -138,8 +138,7 @@ def search_activities(
     location: Optional[str] = Query(None, description="Location filter"),
     page: int = Query(1, ge=1, description="Page number"),
     limit: int = Query(20, ge=1, le=100, description="Items per page"),
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    db: Session = Depends(get_db)
 ):
     """Search and filter activities"""
     query_builder = db.query(Activity).filter(Activity.is_active == True)
@@ -215,7 +214,7 @@ def get_featured_activities(limit: int = Query(10, ge=1, le=50), db: Session = D
     return activities
 
 @router.get("/stats/", response_model=ActivityStats)
-def get_activity_stats(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def get_activity_stats(db: Session = Depends(get_db)):
     """Get activity statistics"""
     total_activities = db.query(func.count(Activity.id)).scalar()
     total_reviews = db.query(func.count(ActivityReview.id)).scalar()

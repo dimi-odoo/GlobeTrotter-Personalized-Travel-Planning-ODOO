@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Menu, User, LogOut, Settings, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { getUserProfile, UserProfile as UserProfileType } from '../../utils/api';
-
-type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'budget' | 'profile' | 'admin';
+import { ROUTES } from '../../utils/navigation';
 
 interface HeaderProps {
-  currentScreen: Screen;
-  onNavigate: (screen: Screen) => void;
+  currentScreen: string;
+  onNavigate: (screen: string) => void;
   onLogout: () => void;
   userRole: 'user' | 'admin';
 }
@@ -17,6 +17,7 @@ const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, onLogout, us
   const [userProfile, setUserProfile] = useState<UserProfileType | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const profileDropdownRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
 
   // Fetch user profile data on component mount
   useEffect(() => {
@@ -51,11 +52,11 @@ const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, onLogout, us
   };
 
   const navigationItems = [
-    { key: 'dashboard', label: 'Dashboard', show: true },
-    { key: 'trips', label: 'My Trips', show: true },
-    { key: 'city-search', label: 'Explore Cities', show: true },
-    { key: 'activity-search', label: 'Activities', show: true },
-    { key: 'admin', label: 'Analytics', show: userRole === 'admin' },
+    { key: 'dashboard', label: 'Dashboard', path: ROUTES.DASHBOARD, show: true },
+    { key: 'trips', label: 'My Trips', path: ROUTES.TRIPS, show: true },
+    { key: 'city-search', label: 'Explore Cities', path: ROUTES.CITY_SEARCH, show: true },
+    { key: 'activity-search', label: 'Activities', path: ROUTES.ACTIVITY_SEARCH, show: true },
+    { key: 'admin', label: 'Analytics', path: ROUTES.ADMIN, show: userRole === 'admin' },
   ];
 
   // Get user display name
@@ -66,6 +67,11 @@ const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, onLogout, us
     return nameParts[0] || 'Profile';
   };
 
+  const handleNavigation = (path: string) => {
+    navigate(path);
+    onNavigate(path);
+  };
+
   return (
     <header className="bg-white/95 backdrop-blur-sm shadow-lg border-b border-gray-200/50 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -73,7 +79,7 @@ const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, onLogout, us
           {/* Logo */}
           <div 
             className="flex items-center space-x-3 cursor-pointer hover:opacity-80 transition-opacity"
-            onClick={() => onNavigate('dashboard')}
+            onClick={() => handleNavigation(ROUTES.DASHBOARD)}
           >
             <img 
               src="/assests/logo.png" 
@@ -92,7 +98,7 @@ const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, onLogout, us
               .map((item) => (
                 <button
                   key={item.key}
-                  onClick={() => onNavigate(item.key as Screen)}
+                  onClick={() => handleNavigation(item.path)}
                   className={`px-3 py-2 text-sm font-medium rounded-md transition-all duration-200 ${
                     currentScreen === item.key
                       ? 'text-blue-600 bg-blue-50 shadow-sm'
@@ -139,10 +145,10 @@ const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, onLogout, us
                   </p>
                 </div>
                 <button
-                  onClick={() => {
-                    onNavigate('profile');
-                    setIsProfileDropdownOpen(false);
-                  }}
+                                      onClick={() => {
+                      onNavigate(ROUTES.PROFILE);
+                      setIsProfileDropdownOpen(false);
+                    }}
                   className="flex items-center space-x-2 w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                 >
                   <Settings className="w-4 h-4" />
@@ -207,7 +213,7 @@ const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, onLogout, us
                 <button
                   key={item.key}
                   onClick={() => {
-                    onNavigate(item.key as Screen);
+                    handleNavigation(item.path);
                     setIsMenuOpen(false);
                   }}
                   className={`block w-full text-left px-4 py-3 text-sm font-medium rounded-md transition-colors ${
@@ -223,10 +229,10 @@ const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, onLogout, us
             {/* Mobile Profile Actions */}
             <div className="border-t border-gray-200/50 mt-4 pt-4">
               <button
-                onClick={() => {
-                  onNavigate('profile');
-                  setIsMenuOpen(false);
-                }}
+                                  onClick={() => {
+                    onNavigate(ROUTES.PROFILE);
+                    setIsMenuOpen(false);
+                  }}
                 className="flex items-center space-x-3 w-full px-4 py-3 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
               >
                 <Settings className="w-4 h-4" />

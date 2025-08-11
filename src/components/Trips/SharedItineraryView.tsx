@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Share2, Copy, Heart, Download, MapPin, Calendar, Clock, DollarSign, Users, Star, Facebook, Twitter, Instagram, Mail, Link } from 'lucide-react';
-
-type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'profile' | 'admin';
+import { ROUTES } from '../../utils/navigation';
 
 interface SharedItineraryViewProps {
-  onNavigate: (screen: Screen) => void;
+  onNavigate: (screen: any) => void;
 }
 
 interface Trip {
@@ -26,6 +26,7 @@ const SharedItineraryView: React.FC<SharedItineraryViewProps> = ({ onNavigate })
   const [copied, setCopied] = useState(false);
   const [trip, setTrip] = useState<Trip | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const navigate = useNavigate();
 
   // Load trip data from localStorage
   useEffect(() => {
@@ -37,14 +38,14 @@ const SharedItineraryView: React.FC<SharedItineraryViewProps> = ({ onNavigate })
       } catch (error) {
         console.error('Error parsing trip data:', error);
         // Redirect back to trips list if there's an error
-        onNavigate('trips');
+        navigate(ROUTES.TRIPS);
       }
     } else {
       // No trip data found, redirect to trips list
-      onNavigate('trips');
+      navigate(ROUTES.TRIPS);
     }
     setIsLoading(false);
-  }, [onNavigate]);
+  }, [navigate]);
 
   // Sample trip data for display (in a real app, this would come from the backend)
   const tripData = {
@@ -161,7 +162,7 @@ const SharedItineraryView: React.FC<SharedItineraryViewProps> = ({ onNavigate })
         <div className="text-center py-16">
           <p className="text-gray-600">No trip data found. Please select a trip from your trips list.</p>
           <button
-            onClick={() => onNavigate('trips')}
+            onClick={() => onNavigate(ROUTES.TRIPS)}
             className="mt-4 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-xl font-medium"
           >
             Back to Trips
@@ -177,7 +178,7 @@ const SharedItineraryView: React.FC<SharedItineraryViewProps> = ({ onNavigate })
 
   const handleCopyTrip = () => {
     // Navigate to create trip with this itinerary data
-    onNavigate('create-trip');
+    onNavigate(ROUTES.CREATE_TRIP);
   };
 
   const handleShare = (platform: string) => {
@@ -228,13 +229,13 @@ const SharedItineraryView: React.FC<SharedItineraryViewProps> = ({ onNavigate })
             </div>
             <div className="flex items-center space-x-3">
               <button
-                onClick={() => onNavigate('login')}
+                onClick={() => onNavigate(ROUTES.LOGIN)}
                 className="text-gray-600 hover:text-gray-900 font-medium"
               >
                 Sign In
               </button>
               <button
-                onClick={() => onNavigate('signup')}
+                onClick={() => onNavigate(ROUTES.SIGNUP)}
                 className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-medium transition-colors"
               >
                 Join Free
@@ -450,13 +451,13 @@ const SharedItineraryView: React.FC<SharedItineraryViewProps> = ({ onNavigate })
           <p className="text-blue-100 mb-6">Start planning your next trip with GlobeTrotter</p>
           <div className="flex items-center justify-center space-x-4">
             <button
-              onClick={() => onNavigate('signup')}
+              onClick={() => onNavigate(ROUTES.SIGNUP)}
               className="bg-white text-blue-600 px-6 py-3 rounded-xl font-medium hover:bg-gray-100 transition-colors"
             >
               Get Started Free
             </button>
             <button
-              onClick={() => onNavigate('city-search')}
+              onClick={() => onNavigate(ROUTES.CITY_SEARCH)}
               className="border border-white text-white px-6 py-3 rounded-xl font-medium hover:bg-white hover:text-blue-600 transition-colors"
             >
               Explore Destinations

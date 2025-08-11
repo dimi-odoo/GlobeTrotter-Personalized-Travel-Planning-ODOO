@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Share, Copy, Calendar, MapPin, Clock, Download, Edit, GripVertical, MoreVertical, Eye, EyeOff } from 'lucide-react';
-
-type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'profile' | 'admin';
+import { ROUTES } from '../../utils/navigation';
 
 interface ItineraryViewProps {
-  onNavigate: (screen: Screen) => void;
+  onNavigate: (screen: any) => void;
 }
 
 interface Trip {
@@ -27,6 +27,7 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
   const [showDetails, setShowDetails] = useState<{[key: number]: boolean}>({});
   const [trip, setTrip] = useState<Trip | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const navigate = useNavigate();
 
   // Load trip data from localStorage
   useEffect(() => {
@@ -38,14 +39,30 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
       } catch (error) {
         console.error('Error parsing trip data:', error);
         // Redirect back to trips list if there's an error
-        onNavigate('trips');
+        navigate(ROUTES.TRIPS);
       }
     } else {
       // No trip data found, redirect to trips list
-      onNavigate('trips');
+      navigate(ROUTES.TRIPS);
     }
     setIsLoading(false);
-  }, [onNavigate]);
+  }, [navigate]);
+
+  const handleBackToTrips = () => {
+    navigate(ROUTES.TRIPS);
+  };
+
+  const handleEditItinerary = () => {
+    navigate(ROUTES.ITINERARY_BUILDER);
+  };
+
+  const handleShareItinerary = () => {
+    if (trip?.is_public) {
+      navigate(ROUTES.SHARED_ITINERARY);
+    } else {
+      alert('Make your trip public to share it with others');
+    }
+  };
 
   // Sample itinerary data (in a real app, this would come from the backend)
   const itinerary = [
@@ -218,7 +235,7 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
         <div className="text-center">
           <p className="text-gray-600">No trip data found. Please select a trip from your trips list.</p>
           <button
-            onClick={() => onNavigate('trips')}
+            onClick={() => onNavigate(ROUTES.TRIPS)}
             className="mt-4 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-xl font-medium"
           >
             Back to Trips
@@ -234,7 +251,7 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
       <div className="mb-8">
         <div className="flex items-center space-x-4 mb-6">
           <button
-            onClick={() => onNavigate('trips')}
+            onClick={handleBackToTrips}
             className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
             <ArrowLeft className="w-5 h-5 text-gray-600" />
@@ -249,7 +266,7 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
               <span>Export</span>
             </button>
             <button 
-              onClick={() => onNavigate('shared-itinerary')}
+              onClick={handleShareItinerary}
               className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl font-medium flex items-center space-x-2 transition-colors"
             >
               <Share className="w-4 h-4" />
@@ -263,7 +280,7 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
               <span>Share</span>
             </button>
             <button
-              onClick={() => onNavigate('itinerary-builder')}
+              onClick={handleEditItinerary}
               className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-medium flex items-center space-x-2 transition-colors"
             >
               <Edit className="w-4 h-4" />

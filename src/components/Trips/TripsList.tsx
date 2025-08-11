@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { apiFetch } from '../../utils/api';
 import { MapPin, Calendar, Image as ImageIcon, Plus, Eye, Edit, Share, MoreVertical, Clock, DollarSign, Users } from 'lucide-react';
+import { ROUTES } from '../../utils/navigation';
 
 interface TripsListProps {
   onNavigate: (screen: any) => void;
@@ -22,6 +24,7 @@ const TripsList: React.FC<TripsListProps> = ({ onNavigate }) => {
   const [trips, setTrips] = useState<Trip[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchTrips();
@@ -60,27 +63,37 @@ const TripsList: React.FC<TripsListProps> = ({ onNavigate }) => {
     // Store the selected trip in localStorage for other components to access
     localStorage.setItem('currentTrip', JSON.stringify(trip));
     // Navigate to itinerary view for the specific trip
-    onNavigate('itinerary-view');
+    navigate(ROUTES.ITINERARY_VIEW);
   };
 
   const handleEditTrip = (trip: Trip, e: React.MouseEvent) => {
     e.stopPropagation();
-    onNavigate('itinerary-builder');
+    // Store the selected trip in localStorage for the itinerary builder
+    localStorage.setItem('currentTrip', JSON.stringify(trip));
+    navigate(ROUTES.ITINERARY_BUILDER);
   };
 
   const handleViewTrip = (trip: Trip, e: React.MouseEvent) => {
     e.stopPropagation();
-    onNavigate('itinerary-view');
+    // Store the selected trip in localStorage for the itinerary view
+    localStorage.setItem('currentTrip', JSON.stringify(trip));
+    navigate(ROUTES.ITINERARY_VIEW);
   };
 
   const handleShareTrip = (trip: Trip, e: React.MouseEvent) => {
     e.stopPropagation();
     if (trip.is_public) {
-      onNavigate('shared-itinerary');
+      // Store the selected trip in localStorage for the shared itinerary view
+      localStorage.setItem('currentTrip', JSON.stringify(trip));
+      navigate(ROUTES.SHARED_ITINERARY);
     } else {
       // Show a message that the trip needs to be public to share
       alert('Make your trip public to share it with others');
     }
+  };
+
+  const handleCreateTrip = () => {
+    navigate(ROUTES.CREATE_TRIP);
   };
 
   if (isLoading) {
@@ -105,7 +118,7 @@ const TripsList: React.FC<TripsListProps> = ({ onNavigate }) => {
           <p className="text-gray-600 mt-1">Plan, organize, and share your adventures</p>
         </div>
         <button
-          onClick={() => onNavigate('create-trip')}
+          onClick={handleCreateTrip}
           className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-medium flex items-center space-x-2 transition-colors"
         >
           <Plus className="w-5 h-5" />
@@ -129,7 +142,7 @@ const TripsList: React.FC<TripsListProps> = ({ onNavigate }) => {
             Start planning your next adventure by creating your first trip. You can add destinations, activities, and share your itinerary with friends.
           </p>
           <button
-            onClick={() => onNavigate('create-trip')}
+            onClick={handleCreateTrip}
             className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-medium flex items-center space-x-2 mx-auto"
           >
             <Plus className="w-5 h-5" />

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import Header from './components/Layout/Header';
 import MobileNav from './components/Layout/MobileNav';
 
@@ -16,115 +17,223 @@ import ActivitySearch from './components/Search/ActivitySearch';
 import UserProfile from './components/Profile/UserProfile';
 import AdminDashboard from './components/Admin/AdminDashboard';
 import { authUtils } from './utils/auth';
+import { ROUTES } from './utils/navigation';
 
-type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'profile' | 'admin';
+// Protected Route Component
+const ProtectedRoute = ({ children, userRole }: { children: React.ReactNode; userRole: 'user' | 'admin' }) => {
+  const authData = authUtils.getAuth();
+  if (!authData) {
+    return <Navigate to="/login" replace />;
+  }
+  return <>{children}</>;
+};
 
-function App() {
-  const [currentScreen, setCurrentScreen] = useState<Screen>('login');
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [userRole, setUserRole] = useState<'user' | 'admin'>('user');
+// Admin Route Component
+const AdminRoute = ({ children }: { children: React.ReactNode }) => {
+  const authData = authUtils.getAuth();
+  if (!authData || authData.role !== 'admin') {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return <>{children}</>;
+};
 
-  // Check for existing authentication on app startup
-  useEffect(() => {
-    const authData = authUtils.getAuth();
-    if (authData) {
-      setIsAuthenticated(true);
-      setUserRole(authData.role);
-      setCurrentScreen(authData.lastScreen as Screen);
-    }
-  }, []);
-
-  const handleLogin = (role: 'user' | 'admin' = 'user') => {
-    setIsAuthenticated(true);
-    setUserRole(role);
-    setCurrentScreen('dashboard');
-    
-    // Save authentication state using auth utility
-    authUtils.saveAuth(role, 'dashboard');
-  };
+// Layout Component for authenticated pages
+const AuthenticatedLayout = ({ children }: { children: React.ReactNode }) => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const authData = authUtils.getAuth();
+  const [userRole, setUserRole] = useState<'user' | 'admin'>(authData?.role || 'user');
 
   const handleLogout = () => {
-    setIsAuthenticated(false);
-    setUserRole('user');
-    setCurrentScreen('login');
-    
-    // Clear authentication state using auth utility
     authUtils.clearAuth();
+    navigate(ROUTES.LOGIN);
   };
 
-  const handleNavigation = (screen: Screen) => {
-    setCurrentScreen(screen);
-    
-    // Update last screen and refresh timestamp if user is authenticated
-    if (isAuthenticated) {
-      authUtils.updateAuth(screen);
+  const handleNavigation = (path: string) => {
+    // Update last screen in auth data
+    if (authData) {
+      authUtils.updateAuth(path);
     }
   };
 
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-teal-50">
-        {currentScreen === 'login' ? (
-          <LoginForm 
-            onLogin={handleLogin}
-            onSwitchToSignup={() => setCurrentScreen('signup')}
-          />
-        ) : (
-          <SignupForm 
-            onSignup={handleLogin}
-            onSwitchToLogin={() => setCurrentScreen('login')}
-          />
-        )}
-      </div>
-    );
-  }
-
-  const renderCurrentScreen = () => {
-    switch (currentScreen) {
-      case 'dashboard':
-        return <Dashboard onNavigate={handleNavigation} />;
-      case 'trips':
-        return <TripsList onNavigate={handleNavigation} />;
-      case 'create-trip':
-        return <CreateTrip onNavigate={handleNavigation} />;
-      case 'itinerary-builder':
-        return <ItineraryBuilder onNavigate={handleNavigation} />;
-      case 'itinerary-view':
-        return <ItineraryView onNavigate={handleNavigation} />;
-      case 'shared-itinerary':
-        return <SharedItineraryView onNavigate={handleNavigation} />;
-      case 'city-search':
-        return <CitySearch onNavigate={handleNavigation} />;
-      case 'activity-search':
-        return <ActivitySearch onNavigate={handleNavigation} />;
-      case 'profile':
-        return <UserProfile onNavigate={handleNavigation} />;
-      case 'admin':
-        return userRole === 'admin' ? <AdminDashboard onNavigate={handleNavigation} /> : <Dashboard onNavigate={handleNavigation} />;
-      default:
-        return <Dashboard onNavigate={handleNavigation} />;
-    }
+  const getCurrentScreen = (pathname: string): string => {
+    const pathMap: { [key: string]: string } = {
+      [ROUTES.DASHBOARD]: 'dashboard',
+      [ROUTES.TRIPS]: 'trips',
+      [ROUTES.CREATE_TRIP]: 'create-trip',
+      [ROUTES.ITINERARY_BUILDER]: 'itinerary-builder',
+      [ROUTES.ITINERARY_VIEW]: 'itinerary-view',
+      [ROUTES.SHARED_ITINERARY]: 'shared-itinerary',
+      [ROUTES.CITY_SEARCH]: 'city-search',
+      [ROUTES.ACTIVITY_SEARCH]: 'activity-search',
+      [ROUTES.PROFILE]: 'profile',
+      [ROUTES.ADMIN]: 'admin'
+    };
+    return pathMap[pathname] || 'dashboard';
   };
 
   return (
     <div className="min-h-screen bg-gray-50">
       <Header 
-        currentScreen={currentScreen}
+        currentScreen={getCurrentScreen(location.pathname)}
         onNavigate={handleNavigation}
         onLogout={handleLogout}
         userRole={userRole}
       />
       
       <main className="pb-20 md:pb-0">
-        {renderCurrentScreen()}
+        {children}
       </main>
 
       <MobileNav 
-        currentScreen={currentScreen}
+        currentScreen={getCurrentScreen(location.pathname)}
         onNavigate={handleNavigation}
         userRole={userRole}
       />
     </div>
+  );
+};
+
+// Auth Forms with Router Navigation
+const LoginFormWithRouter = () => {
+  const navigate = useNavigate();
+  const authData = authUtils.getAuth();
+  
+  if (authData) {
+    return <Navigate to={ROUTES.DASHBOARD} replace />;
+  }
+
+  const handleLogin = (role: 'user' | 'admin' = 'user') => {
+    authUtils.saveAuth(role, 'dashboard');
+    navigate(ROUTES.DASHBOARD);
+  };
+
+  return (
+    <LoginForm 
+      onLogin={handleLogin}
+      onSwitchToSignup={() => navigate(ROUTES.SIGNUP)}
+    />
+  );
+};
+
+const SignupFormWithRouter = () => {
+  const navigate = useNavigate();
+  const authData = authUtils.getAuth();
+  
+  if (authData) {
+    return <Navigate to={ROUTES.DASHBOARD} replace />;
+  }
+
+  const handleSignup = (role: 'user' | 'admin' = 'user') => {
+    authUtils.saveAuth(role, 'dashboard');
+    navigate(ROUTES.DASHBOARD);
+  };
+
+  return (
+    <SignupForm 
+      onSignup={handleSignup}
+      onSwitchToLogin={() => navigate(ROUTES.LOGIN)}
+    />
+  );
+};
+
+function App() {
+  return (
+    <Router>
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-teal-50">
+        <Routes>
+          {/* Public Routes */}
+          <Route path="/login" element={<LoginFormWithRouter />} />
+          <Route path="/signup" element={<SignupFormWithRouter />} />
+
+          {/* Protected Routes */}
+          <Route path="/dashboard" element={
+            <ProtectedRoute userRole="user">
+              <AuthenticatedLayout>
+                <Dashboard onNavigate={(screen) => {}} />
+              </AuthenticatedLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/trips" element={
+            <ProtectedRoute userRole="user">
+              <AuthenticatedLayout>
+                <TripsList onNavigate={(screen) => {}} />
+              </AuthenticatedLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/create-trip" element={
+            <ProtectedRoute userRole="user">
+              <AuthenticatedLayout>
+                <CreateTrip onNavigate={(screen) => {}} />
+              </AuthenticatedLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/itinerary-builder" element={
+            <ProtectedRoute userRole="user">
+              <AuthenticatedLayout>
+                <ItineraryBuilder onNavigate={(screen) => {}} />
+              </AuthenticatedLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/itinerary-view" element={
+            <ProtectedRoute userRole="user">
+              <AuthenticatedLayout>
+                <ItineraryView onNavigate={(screen) => {}} />
+              </AuthenticatedLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/shared-itinerary" element={
+            <ProtectedRoute userRole="user">
+              <AuthenticatedLayout>
+                <SharedItineraryView onNavigate={(screen) => {}} />
+              </AuthenticatedLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/city-search" element={
+            <ProtectedRoute userRole="user">
+              <AuthenticatedLayout>
+                <CitySearch onNavigate={(screen) => {}} />
+              </AuthenticatedLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/activity-search" element={
+            <ProtectedRoute userRole="user">
+              <AuthenticatedLayout>
+                <ActivitySearch onNavigate={(screen) => {}} />
+              </AuthenticatedLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/profile" element={
+            <ProtectedRoute userRole="user">
+              <AuthenticatedLayout>
+                <UserProfile onNavigate={(screen) => {}} />
+              </AuthenticatedLayout>
+            </ProtectedRoute>
+          } />
+
+          {/* Admin Routes */}
+          <Route path="/admin" element={
+            <AdminRoute>
+              <AuthenticatedLayout>
+                <AdminDashboard onNavigate={(screen) => {}} />
+              </AuthenticatedLayout>
+            </AdminRoute>
+          } />
+
+          {/* Default redirects */}
+          <Route path="/" element={<Navigate to={ROUTES.DASHBOARD} replace />} />
+          <Route path="*" element={<Navigate to={ROUTES.DASHBOARD} replace />} />
+        </Routes>
+      </div>
+    </Router>
   );
 }
 

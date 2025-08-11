@@ -1,11 +1,11 @@
 import React, { useState, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Calendar, MapPin, Upload, Save, X, Image as ImageIcon } from 'lucide-react';
 import { apiFetch } from '../../utils/api';
-
-type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'profile' | 'admin';
+import { ROUTES } from '../../utils/navigation';
 
 interface CreateTripProps {
-  onNavigate: (screen: Screen) => void;
+  onNavigate: (screen: any) => void;
 }
 
 const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
@@ -23,6 +23,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
   const [isDragOver, setIsDragOver] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   const availableDestinations = ['Paris', 'Rome', 'Barcelona', 'London', 'Amsterdam', 'Berlin', 'Vienna',
     'Tokyo', 'Bangkok', 'Singapore', 'Seoul', 'Hong Kong', 'Mumbai', 'Bali',
@@ -156,12 +157,16 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
       // Store the created trip data in localStorage so the itinerary builder can access it
       localStorage.setItem('currentTrip', JSON.stringify(response));
       
-      onNavigate('itinerary-builder');
+      navigate(ROUTES.ITINERARY_BUILDER);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create trip');
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleBackToTrips = () => {
+    navigate(ROUTES.TRIPS);
   };
 
   const inspirationImages = [
@@ -176,7 +181,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
       {/* Header */}
       <div className="flex items-center space-x-4 mb-8">
         <button
-          onClick={() => onNavigate('trips')}
+          onClick={handleBackToTrips}
           className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
         >
           <ArrowLeft className="w-5 h-5 text-gray-600" />
@@ -384,7 +389,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
               </button>
               <button
                 type="button"
-                onClick={() => onNavigate('trips')}
+                onClick={handleBackToTrips}
                 className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-3 rounded-xl font-medium transition-colors"
               >
                 Cancel
@@ -436,7 +441,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
               ))}
             </div>
             <button
-              onClick={() => onNavigate('city-search')}
+              onClick={() => onNavigate(ROUTES.CITY_SEARCH)}
               className="w-full mt-4 text-blue-600 hover:text-blue-700 text-sm font-medium"
             >
               Explore Destinations →

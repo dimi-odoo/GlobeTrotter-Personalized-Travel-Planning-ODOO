@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Plus, Calendar, MapPin, Clock, GripVertical, Trash2, Edit } from 'lucide-react';
-
-type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'profile' | 'admin';
+import { ROUTES } from '../../utils/navigation';
 
 interface ItineraryBuilderProps {
-  onNavigate: (screen: Screen) => void;
+  onNavigate: (screen: any) => void;
 }
 
 interface Trip {
@@ -41,6 +41,7 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
   const [itinerary, setItinerary] = useState<Day[]>([]);
   const [isAddingActivity, setIsAddingActivity] = useState(false);
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
+  const navigate = useNavigate();
 
   // Load trip data from localStorage
   useEffect(() => {
@@ -67,13 +68,13 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
       } catch (error) {
         console.error('Error parsing trip data:', error);
         // Redirect back to trips list if there's an error
-        onNavigate('trips');
+        navigate(ROUTES.TRIPS);
       }
     } else {
       // No trip data found, redirect to trips list
-      onNavigate('trips');
+      navigate(ROUTES.TRIPS);
     }
-  }, [onNavigate]);
+  }, [navigate]);
 
   const activityTypes = [
     { type: 'sightseeing', color: 'bg-blue-100 text-blue-800', icon: '🏛️' },
@@ -114,6 +115,14 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
     }, 0);
   };
 
+  const handleBackToTrips = () => {
+    navigate(ROUTES.TRIPS);
+  };
+
+  const handleViewItinerary = () => {
+    navigate(ROUTES.ITINERARY_VIEW);
+  };
+
   // Show loading state if trip data is not loaded
   if (!trip) {
     return (
@@ -134,7 +143,7 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
       <div className="flex items-center justify-between mb-8">
         <div className="flex items-center space-x-4">
           <button
-            onClick={() => onNavigate('trips')}
+            onClick={handleBackToTrips}
             className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
             <ArrowLeft className="w-5 h-5 text-gray-600" />
@@ -146,14 +155,14 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
         </div>
         <div className="flex items-center space-x-3">
           <button
-            onClick={() => onNavigate('activity-search')}
+            onClick={() => onNavigate(ROUTES.ACTIVITY_SEARCH)}
             className="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-xl font-medium flex items-center space-x-2 transition-colors"
           >
             <Plus className="w-4 h-4" />
             <span>Add Activity</span>
           </button>
           <button
-            onClick={() => onNavigate('itinerary-view')}
+            onClick={handleViewItinerary}
             className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-xl font-medium transition-colors"
           >
             Preview
@@ -195,7 +204,7 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
                     <Calendar className="w-12 h-12 text-gray-300 mx-auto mb-3" />
                     <p className="text-gray-500">No activities planned for this day</p>
                     <button
-                      onClick={() => onNavigate('activity-search')}
+                      onClick={() => onNavigate(ROUTES.ACTIVITY_SEARCH)}
                       className="mt-3 text-blue-600 hover:text-blue-700 font-medium text-sm"
                     >
                       Add your first activity
@@ -254,7 +263,7 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
 
                 {/* Add Activity Button */}
                 <button
-                  onClick={() => onNavigate('activity-search')}
+                  onClick={() => onNavigate(ROUTES.ACTIVITY_SEARCH)}
                   className="w-full mt-4 border-2 border-dashed border-gray-300 rounded-xl p-4 text-gray-600 hover:border-blue-400 hover:text-blue-600 transition-colors flex items-center justify-center space-x-2"
                 >
                   <Plus className="w-5 h-5" />
@@ -308,7 +317,7 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
             <h3 className="font-semibold text-gray-900 mb-4">Quick Actions</h3>
             <div className="space-y-3">
               <button
-                onClick={() => onNavigate('city-search')}
+                onClick={() => onNavigate(ROUTES.CITY_SEARCH)}
                 className="w-full text-left p-3 rounded-lg hover:bg-gray-50 transition-colors"
               >
                 <div className="flex items-center space-x-3">
