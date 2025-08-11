@@ -107,20 +107,8 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
     try {
       let coverImageUrl: string | undefined = undefined;
 
-      // If there's a cover image, upload it to Cloudinary first
+            // If there's a cover image, upload it to Cloudinary first
       if (coverImage) {
-<<<<<<< HEAD
-        const formData = new FormData();
-        formData.append('file', coverImage);
-
-        const uploadResponse = await apiFetch<{ url: string }>('/upload/cover-image', {
-          method: 'POST',
-          body: formData,
-          isFormData: true
-        });
-
-        coverImageUrl = uploadResponse.url;
-=======
         try {
           const formData = new FormData();
           formData.append('file', coverImage);
@@ -136,7 +124,6 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
           console.warn('Failed to upload cover image, continuing without it:', uploadError);
           // Continue without the cover image
         }
->>>>>>> 08c2dfe1a35beabc1bebe673b8ef275e21b94914
       }
 
       const payload = {
