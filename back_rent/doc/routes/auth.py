@@ -5,7 +5,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from doc.database import get_db
 from doc.models.user import User
 from doc.utils.security import hash_password, verify_password
-from doc.utils.otp_handler import generate_otp
+# from doc.utils.otp_handler import generate_otp
 from doc.utils.cloudinary_handler import upload_avatar
 from doc.utils.jwt_handler import create_access_token
 import traceback
@@ -33,19 +33,19 @@ async def signup(
             traceback.print_exc()
             raise HTTPException(status_code=500, detail=f"Avatar upload failed: {str(e)}")
 
-        # Hash password & generate OTP
+        # Hash password & (OTP disabled)
         hashed_pw = hash_password(password)
-        otp = generate_otp()
+        # otp = generate_otp()
 
-        # Create new user
+        # Create new user (mark verified, no OTP)
         user = User(
             full_name=full_name,
             email=email,
             password=hashed_pw,
             role=role,
             avatar=avatar_url,
-            is_verified=False,
-            otp=otp
+            is_verified=True,
+            otp=None
         )
 
         db.add(user)
@@ -55,8 +55,8 @@ async def signup(
         return {
             "message": "User created successfully",
             "user_id": user.id,
-            "avatar_url": avatar_url,
-            "otp": otp
+            "avatar_url": avatar_url
+            # , "otp": otp  # OTP disabled
         }
 
     except HTTPException:
@@ -71,23 +71,23 @@ async def signup(
         raise HTTPException(status_code=500, detail=f"Unexpected error: {str(e)}")
 
 
-@router.post("/verify-otp")
-def verify_otp(
-    email: str = Form(...),
-    otp: str = Form(...),
-    db: Session = Depends(get_db)
-):
-    user = db.query(User).filter(User.email == email).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
-    if user.otp != otp:
-        raise HTTPException(status_code=400, detail="Invalid OTP")
-
-    user.is_verified = True
-    user.otp = None
-    db.commit()
-
-    return {"message": "Account verified successfully"}
+# @router.post("/verify-otp")
+# def verify_otp(
+#     email: str = Form(...),
+#     otp: str = Form(...),
+#     db: Session = Depends(get_db)
+# ):
+#     user = db.query(User).filter(User.email == email).first()
+#     if not user:
+#         raise HTTPException(status_code=404, detail="User not found")
+#     if user.otp != otp:
+#         raise HTTPException(status_code=400, detail="Invalid OTP")
+#
+#     user.is_verified = True
+#     user.otp = None
+#     db.commit()
+#
+#     return {"message": "Account verified successfully"}
 
 
 @router.post("/login")
@@ -100,8 +100,8 @@ def login(
 
         if not user or not verify_password(form_data.password, user.password):
             raise HTTPException(status_code=401, detail="Invalid credentials")
-        if not user.is_verified:
-            raise HTTPException(status_code=403, detail="Account not verified")
+        # if not user.is_verified:
+        #     raise HTTPException(status_code=403, detail="Account not verified")
 
         token = create_access_token({"email": user.email, "role": user.role})
 
