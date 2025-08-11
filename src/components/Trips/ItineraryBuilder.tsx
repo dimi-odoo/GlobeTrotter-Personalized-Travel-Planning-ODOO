@@ -1,10 +1,23 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Plus, Calendar, MapPin, Clock, GripVertical, Trash2, Edit } from 'lucide-react';
 
 type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'profile' | 'admin';
 
 interface ItineraryBuilderProps {
   onNavigate: (screen: Screen) => void;
+}
+
+interface Trip {
+  id: number;
+  title: string;
+  description?: string;
+  start_date: string;
+  end_date: string;
+  destinations?: string;
+  estimated_budget?: number;
+  is_public: boolean;
+  cover_image?: string;
+  user_id: number;
 }
 
 interface Activity {
@@ -24,68 +37,43 @@ interface Day {
 }
 
 const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
-  const [itinerary, setItinerary] = useState<Day[]>([
-    {
-      date: '2024-03-15',
-      city: 'Paris',
-      activities: [
-        {
-          id: 1,
-          title: 'Arrival & Check-in',
-          type: 'accommodation',
-          duration: '2 hours',
-          cost: '$150',
-          location: 'Hotel Le Marais',
-          time: '14:00'
-        },
-        {
-          id: 2,
-          title: 'Eiffel Tower Visit',
-          type: 'sightseeing',
-          duration: '3 hours',
-          cost: '$25',
-          location: 'Champ de Mars',
-          time: '16:30'
-        },
-        {
-          id: 3,
-          title: 'Seine River Cruise',
-          type: 'activity',
-          duration: '1.5 hours',
-          cost: '$18',
-          location: 'Pont Neuf',
-          time: '20:00'
-        }
-      ]
-    },
-    {
-      date: '2024-03-16',
-      city: 'Paris',
-      activities: [
-        {
-          id: 4,
-          title: 'Louvre Museum',
-          type: 'museum',
-          duration: '4 hours',
-          cost: '$20',
-          location: 'Rue de Rivoli',
-          time: '09:00'
-        },
-        {
-          id: 5,
-          title: 'Lunch at Café de Flore',
-          type: 'dining',
-          duration: '1.5 hours',
-          cost: '$45',
-          location: 'Saint-Germain',
-          time: '13:00'
-        }
-      ]
-    }
-  ]);
-
+  const [trip, setTrip] = useState<Trip | null>(null);
+  const [itinerary, setItinerary] = useState<Day[]>([]);
   const [isAddingActivity, setIsAddingActivity] = useState(false);
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
+
+  // Load trip data from localStorage
+  useEffect(() => {
+    const tripData = localStorage.getItem('currentTrip');
+    if (tripData) {
+      try {
+        const parsedTrip = JSON.parse(tripData);
+        setTrip(parsedTrip);
+        
+        // Generate itinerary days based on trip dates
+        const startDate = new Date(parsedTrip.start_date);
+        const endDate = new Date(parsedTrip.end_date);
+        const days: Day[] = [];
+        
+        for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
+          days.push({
+            date: d.toISOString().split('T')[0],
+            city: parsedTrip.destinations?.split(',')[0]?.trim() || 'Unknown City',
+            activities: []
+          });
+        }
+        
+        setItinerary(days);
+      } catch (error) {
+        console.error('Error parsing trip data:', error);
+        // Redirect back to trips list if there's an error
+        onNavigate('trips');
+      }
+    } else {
+      // No trip data found, redirect to trips list
+      onNavigate('trips');
+    }
+  }, [onNavigate]);
 
   const activityTypes = [
     { type: 'sightseeing', color: 'bg-blue-100 text-blue-800', icon: '🏛️' },
@@ -126,6 +114,20 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
     }, 0);
   };
 
+  // Show loading state if trip data is not loaded
+  if (!trip) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p className="text-gray-600">Loading trip data...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Header */}
@@ -138,8 +140,8 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
             <ArrowLeft className="w-5 h-5 text-gray-600" />
           </button>
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">European Adventure</h1>
-            <p className="text-gray-600 mt-1">Build your perfect itinerary</p>
+            <h1 className="text-3xl font-bold text-gray-900">{trip?.title || 'Loading...'}</h1>
+            <p className="text-gray-600 mt-1">{trip?.description || 'Build your perfect itinerary'}</p>
           </div>
         </div>
         <div className="flex items-center space-x-3">

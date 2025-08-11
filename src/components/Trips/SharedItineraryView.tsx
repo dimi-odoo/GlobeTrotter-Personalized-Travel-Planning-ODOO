@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Share2, Copy, Heart, Download, MapPin, Calendar, Clock, DollarSign, Users, Star, Facebook, Twitter, Instagram, Mail, Link } from 'lucide-react';
 
 type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'profile' | 'admin';
@@ -7,20 +7,55 @@ interface SharedItineraryViewProps {
   onNavigate: (screen: Screen) => void;
 }
 
+interface Trip {
+  id: number;
+  title: string;
+  description?: string;
+  start_date: string;
+  end_date: string;
+  destinations?: string;
+  estimated_budget?: number;
+  is_public: boolean;
+  cover_image?: string;
+  user_id: number;
+}
+
 const SharedItineraryView: React.FC<SharedItineraryViewProps> = ({ onNavigate }) => {
   const [isLiked, setIsLiked] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [trip, setTrip] = useState<Trip | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
+  // Load trip data from localStorage
+  useEffect(() => {
+    const tripData = localStorage.getItem('currentTrip');
+    if (tripData) {
+      try {
+        const parsedTrip = JSON.parse(tripData);
+        setTrip(parsedTrip);
+      } catch (error) {
+        console.error('Error parsing trip data:', error);
+        // Redirect back to trips list if there's an error
+        onNavigate('trips');
+      }
+    } else {
+      // No trip data found, redirect to trips list
+      onNavigate('trips');
+    }
+    setIsLoading(false);
+  }, [onNavigate]);
+
+  // Sample trip data for display (in a real app, this would come from the backend)
   const tripData = {
     id: 'european-adventure-2024',
-    title: 'European Adventure',
-    description: 'A 10-day journey through historic cities and cultural landmarks',
-    dates: 'March 15-25, 2024',
-    duration: '10 days',
-    budget: '$3,200',
-    cities: ['Paris', 'Rome', 'Barcelona'],
-    coverImage: 'https://images.pexels.com/photos/1194713/pexels-photo-1194713.jpeg?auto=compress&cs=tinysrgb&w=800',
+    title: trip?.title || 'Amazing Trip',
+    description: trip?.description || 'A fantastic journey through beautiful destinations',
+    dates: trip ? `${new Date(trip.start_date).toLocaleDateString()} - ${new Date(trip.end_date).toLocaleDateString()}` : 'TBD',
+    duration: trip ? `${Math.ceil((new Date(trip.end_date).getTime() - new Date(trip.start_date).getTime()) / (1000 * 60 * 60 * 24))} days` : 'TBD',
+    budget: trip?.estimated_budget ? `$${trip.estimated_budget.toLocaleString()}` : 'TBD',
+    cities: trip?.destinations ? trip.destinations.split(',').map(city => city.trim()) : ['Multiple destinations'],
+    coverImage: trip?.cover_image || 'https://images.pexels.com/photos/1194713/pexels-photo-1194713.jpeg?auto=compress&cs=tinysrgb&w=800',
     creator: {
       name: 'John Doe',
       avatar: 'https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=100',
@@ -32,8 +67,8 @@ const SharedItineraryView: React.FC<SharedItineraryViewProps> = ({ onNavigate })
       views: 456,
       copies: 12
     },
-    shareUrl: 'https://globetrotter.app/trip/european-adventure-2024',
-    tags: ['Europe', 'Culture', 'History', 'Food', 'Adventure']
+    shareUrl: `https://globetrotter.app/trip/${trip?.id || 'trip'}`,
+    tags: ['Travel', 'Adventure', 'Culture', 'Food', 'Exploration']
   };
 
   const itinerary = [
@@ -106,6 +141,35 @@ const SharedItineraryView: React.FC<SharedItineraryViewProps> = ({ onNavigate })
       total + day.activities.reduce((dayTotal, activity) => 
         dayTotal + parseFloat(activity.cost.replace('$', '')), 0), 0);
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <div className="flex items-center justify-center min-h-96">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p className="text-gray-600">Loading trip data...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!trip) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <div className="text-center py-16">
+          <p className="text-gray-600">No trip data found. Please select a trip from your trips list.</p>
+          <button
+            onClick={() => onNavigate('trips')}
+            className="mt-4 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-xl font-medium"
+          >
+            Back to Trips
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const handleLike = () => {
     setIsLiked(!isLiked);

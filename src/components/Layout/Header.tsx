@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Menu, User, LogOut, Settings, X } from 'lucide-react';
+import { getUserProfile, UserProfile as UserProfileType } from '../../utils/api';
 
 type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'budget' | 'profile' | 'admin';
 
@@ -13,6 +14,41 @@ interface HeaderProps {
 const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, onLogout, userRole }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
+  const [userProfile, setUserProfile] = useState<UserProfileType | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const profileDropdownRef = useRef<HTMLDivElement>(null);
+
+  // Fetch user profile data on component mount
+  useEffect(() => {
+    fetchUserProfile();
+  }, []);
+
+  // Handle click outside to close dropdown
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (profileDropdownRef.current && !profileDropdownRef.current.contains(event.target as Node)) {
+        setIsProfileDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  const fetchUserProfile = async () => {
+    try {
+      setIsLoading(true);
+      const userData = await getUserProfile();
+      setUserProfile(userData);
+    } catch (err) {
+      console.error('Error fetching user profile:', err);
+      // Don't show error in header, just use default values
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const navigationItems = [
     { key: 'dashboard', label: 'Dashboard', show: true },
@@ -21,6 +57,14 @@ const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, onLogout, us
     { key: 'activity-search', label: 'Activities', show: true },
     { key: 'admin', label: 'Analytics', show: userRole === 'admin' },
   ];
+
+  // Get user display name
+  const getUserDisplayName = () => {
+    if (!userProfile) return 'Profile';
+    
+    const nameParts = userProfile.full_name.split(' ');
+    return nameParts[0] || 'Profile';
+  };
 
   return (
     <header className="bg-white/95 backdrop-blur-sm shadow-lg border-b border-gray-200/50 sticky top-0 z-50">
@@ -61,19 +105,39 @@ const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, onLogout, us
           </nav>
 
           {/* Profile Dropdown */}
-          <div className="relative hidden md:block">
+          <div className="relative hidden md:block" ref={profileDropdownRef}>
             <button
               onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
               className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 transition-colors"
             >
-              <div className="w-8 h-8 bg-gradient-to-br from-coral-500 to-coral-400 rounded-full flex items-center justify-center shadow-sm">
-                <User className="w-4 h-4 text-white" />
+              <div className="w-8 h-8 rounded-full flex items-center justify-center shadow-sm overflow-hidden">
+                {userProfile?.avatar ? (
+                  <img 
+                    src={userProfile.avatar} 
+                    alt={userProfile.full_name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-blue-600 to-teal-500 flex items-center justify-center">
+                    <User className="w-4 h-4 text-white" />
+                  </div>
+                )}
               </div>
-              <span className="text-sm font-medium">Profile</span>
+              <span className="text-sm font-medium">
+                {isLoading ? 'Loading...' : getUserDisplayName()}
+              </span>
             </button>
 
             {isProfileDropdownOpen && (
               <div className="absolute right-0 mt-2 w-48 bg-white/95 backdrop-blur-sm rounded-lg shadow-xl border border-gray-200/50 py-1 z-50">
+                <div className="px-4 py-2 border-b border-gray-100">
+                  <p className="text-sm font-medium text-gray-900">
+                    {userProfile?.full_name || 'User'}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    {userProfile?.email || 'user@example.com'}
+                  </p>
+                </div>
                 <button
                   onClick={() => {
                     onNavigate('profile');
@@ -110,6 +174,33 @@ const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, onLogout, us
         {/* Mobile Navigation */}
         {isMenuOpen && (
           <div className="md:hidden border-t border-gray-200/50 py-4 bg-white/95 backdrop-blur-sm">
+            {/* Mobile User Info */}
+            <div className="px-4 py-3 border-b border-gray-200/50 mb-4">
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 rounded-full flex items-center justify-center shadow-sm overflow-hidden">
+                  {userProfile?.avatar ? (
+                    <img 
+                      src={userProfile.avatar} 
+                      alt={userProfile.full_name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-blue-600 to-teal-500 flex items-center justify-center">
+                      <User className="w-5 h-5 text-white" />
+                    </div>
+                  )}
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-900">
+                    {isLoading ? 'Loading...' : (userProfile?.full_name || 'User')}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    {userProfile?.email || 'user@example.com'}
+                  </p>
+                </div>
+              </div>
+            </div>
+
             {navigationItems
               .filter(item => item.show)
               .map((item) => (

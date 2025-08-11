@@ -109,6 +109,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
 
       // If there's a cover image, upload it to Cloudinary first
       if (coverImage) {
+<<<<<<< HEAD
         const formData = new FormData();
         formData.append('file', coverImage);
 
@@ -119,6 +120,23 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
         });
 
         coverImageUrl = uploadResponse.url;
+=======
+        try {
+          const formData = new FormData();
+          formData.append('file', coverImage);
+          
+          const uploadResponse = await apiFetch<{ url: string }>('/upload/cover-image', {
+            method: 'POST',
+            body: formData,
+            isFormData: true
+          });
+          
+          coverImageUrl = uploadResponse.url;
+        } catch (uploadError) {
+          console.warn('Failed to upload cover image, continuing without it:', uploadError);
+          // Continue without the cover image
+        }
+>>>>>>> 08c2dfe1a35beabc1bebe673b8ef275e21b94914
       }
 
       const payload = {
@@ -131,7 +149,26 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
         is_public: tripData.isPublic,
         cover_image: coverImageUrl
       };
-      await apiFetch('/trips/', { method: 'POST', body: JSON.stringify(payload) });
+      
+      // Validate required fields
+      if (!tripData.title.trim()) {
+        throw new Error('Trip title is required');
+      }
+      if (!tripData.startDate) {
+        throw new Error('Start date is required');
+      }
+      if (!tripData.endDate) {
+        throw new Error('End date is required');
+      }
+      if (new Date(tripData.startDate) >= new Date(tripData.endDate)) {
+        throw new Error('End date must be after start date');
+      }
+      
+      const response = await apiFetch('/trips/', { method: 'POST', body: JSON.stringify(payload) });
+      
+      // Store the created trip data in localStorage so the itinerary builder can access it
+      localStorage.setItem('currentTrip', JSON.stringify(response));
+      
       onNavigate('itinerary-builder');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create trip');
