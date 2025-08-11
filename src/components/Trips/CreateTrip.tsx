@@ -97,22 +97,31 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
     setError(null);
 
     try {
+      // Check authentication
+      const token = localStorage.getItem('globeTrotterToken');
+      console.log('Authentication token present:', !!token);
+      
       let coverImageUrl: string | undefined = undefined;
 
       // If there's a cover image, upload it to Cloudinary first
       if (coverImage) {
         console.log('Uploading cover image to Cloudinary...');
-        const formData = new FormData();
-        formData.append('file', coverImage);
-        
-        const uploadResponse = await apiFetch<{ url: string }>('/upload/cover-image', {
-          method: 'POST',
-          body: formData,
-          isFormData: true
-        });
-        
-        coverImageUrl = uploadResponse.url;
-        console.log('Cover image uploaded successfully:', coverImageUrl);
+        try {
+          const formData = new FormData();
+          formData.append('file', coverImage);
+          
+          const uploadResponse = await apiFetch<{ url: string }>('/upload/cover-image', {
+            method: 'POST',
+            body: formData,
+            isFormData: true
+          });
+          
+          coverImageUrl = uploadResponse.url;
+          console.log('Cover image uploaded successfully:', coverImageUrl);
+        } catch (uploadError) {
+          console.warn('Failed to upload cover image, continuing without it:', uploadError);
+          // Continue without the cover image
+        }
       }
 
       const payload = {
@@ -125,6 +134,20 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
         is_public: tripData.isPublic,
         cover_image: coverImageUrl
       };
+      
+      // Validate required fields
+      if (!tripData.title.trim()) {
+        throw new Error('Trip title is required');
+      }
+      if (!tripData.startDate) {
+        throw new Error('Start date is required');
+      }
+      if (!tripData.endDate) {
+        throw new Error('End date is required');
+      }
+      if (new Date(tripData.startDate) >= new Date(tripData.endDate)) {
+        throw new Error('End date must be after start date');
+      }
       
       console.log('Creating trip with payload:', payload);
       const response = await apiFetch('/trips/', { method: 'POST', body: JSON.stringify(payload) });
