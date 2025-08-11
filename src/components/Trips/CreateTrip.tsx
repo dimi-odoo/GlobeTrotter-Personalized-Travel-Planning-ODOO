@@ -1,0 +1,271 @@
+import React, { useState } from 'react';
+import { ArrowLeft, Calendar, MapPin, Upload, Save } from 'lucide-react';
+
+type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'city-search' | 'activity-search' | 'budget' | 'profile' | 'admin';
+
+interface CreateTripProps {
+  onNavigate: (screen: Screen) => void;
+}
+
+const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
+  const [tripData, setTripData] = useState({
+    title: '',
+    description: '',
+    startDate: '',
+    endDate: '',
+    destinations: '',
+    budget: '',
+    isPublic: false
+  });
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleInputChange = (field: string, value: string | boolean) => {
+    setTripData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    
+    // Simulate API call
+    setTimeout(() => {
+      setIsLoading(false);
+      onNavigate('itinerary-builder');
+    }, 1000);
+  };
+
+  const inspirationImages = [
+    'https://images.pexels.com/photos/1194713/pexels-photo-1194713.jpeg?auto=compress&cs=tinysrgb&w=200',
+    'https://images.pexels.com/photos/161401/fushimi-inari-taisha-shrine-kyoto-japan-temple-161401.jpeg?auto=compress&cs=tinysrgb&w=200',
+    'https://images.pexels.com/photos/290595/pexels-photo-290595.jpeg?auto=compress&cs=tinysrgb&w=200',
+    'https://images.pexels.com/photos/460672/pexels-photo-460672.jpeg?auto=compress&cs=tinysrgb&w=200',
+  ];
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* Header */}
+      <div className="flex items-center space-x-4 mb-8">
+        <button
+          onClick={() => onNavigate('trips')}
+          className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+        >
+          <ArrowLeft className="w-5 h-5 text-gray-600" />
+        </button>
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Create New Trip</h1>
+          <p className="text-gray-600 mt-1">Plan your next adventure</p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Main Form */}
+        <div className="lg:col-span-2">
+          <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-6">
+            {/* Trip Title */}
+            <div>
+              <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-2">
+                Trip Title *
+              </label>
+              <input
+                id="title"
+                type="text"
+                value={tripData.title}
+                onChange={(e) => handleInputChange('title', e.target.value)}
+                required
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                placeholder="e.g., European Summer Adventure"
+              />
+            </div>
+
+            {/* Description */}
+            <div>
+              <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-2">
+                Description
+              </label>
+              <textarea
+                id="description"
+                value={tripData.description}
+                onChange={(e) => handleInputChange('description', e.target.value)}
+                rows={4}
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-none"
+                placeholder="Describe your trip plans, goals, or any special notes..."
+              />
+            </div>
+
+            {/* Date Range */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="startDate" className="block text-sm font-medium text-gray-700 mb-2">
+                  Start Date *
+                </label>
+                <div className="relative">
+                  <Calendar className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
+                  <input
+                    id="startDate"
+                    type="date"
+                    value={tripData.startDate}
+                    onChange={(e) => handleInputChange('startDate', e.target.value)}
+                    required
+                    className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="endDate" className="block text-sm font-medium text-gray-700 mb-2">
+                  End Date *
+                </label>
+                <div className="relative">
+                  <Calendar className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
+                  <input
+                    id="endDate"
+                    type="date"
+                    value={tripData.endDate}
+                    onChange={(e) => handleInputChange('endDate', e.target.value)}
+                    required
+                    className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Destinations */}
+            <div>
+              <label htmlFor="destinations" className="block text-sm font-medium text-gray-700 mb-2">
+                Destinations
+              </label>
+              <div className="relative">
+                <MapPin className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
+                <input
+                  id="destinations"
+                  type="text"
+                  value={tripData.destinations}
+                  onChange={(e) => handleInputChange('destinations', e.target.value)}
+                  className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  placeholder="e.g., Paris, Rome, Barcelona (separate with commas)"
+                />
+              </div>
+            </div>
+
+            {/* Budget */}
+            <div>
+              <label htmlFor="budget" className="block text-sm font-medium text-gray-700 mb-2">
+                Estimated Budget
+              </label>
+              <input
+                id="budget"
+                type="text"
+                value={tripData.budget}
+                onChange={(e) => handleInputChange('budget', e.target.value)}
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                placeholder="e.g., $3000"
+              />
+            </div>
+
+            {/* Cover Photo */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Cover Photo
+              </label>
+              <div className="border-2 border-dashed border-gray-200 rounded-xl p-8 text-center hover:border-gray-300 transition-colors">
+                <Upload className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+                <p className="text-sm text-gray-600">
+                  Click to upload or drag and drop
+                </p>
+                <p className="text-xs text-gray-500 mt-1">
+                  PNG, JPG up to 10MB
+                </p>
+              </div>
+            </div>
+
+            {/* Privacy Settings */}
+            <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+              <div>
+                <h4 className="font-medium text-gray-900">Make trip public</h4>
+                <p className="text-sm text-gray-600">Allow others to view and copy your itinerary</p>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={tripData.isPublic}
+                  onChange={(e) => handleInputChange('isPublic', e.target.checked)}
+                  className="sr-only peer"
+                />
+                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+              </label>
+            </div>
+
+            {/* Form Actions */}
+            <div className="flex items-center space-x-4 pt-4">
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-medium flex items-center space-x-2 disabled:opacity-50 transition-colors"
+              >
+                <Save className="w-5 h-5" />
+                <span>{isLoading ? 'Creating...' : 'Create Trip'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('trips')}
+                className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-3 rounded-xl font-medium transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+
+        {/* Sidebar */}
+        <div className="space-y-6">
+          {/* Travel Tips */}
+          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+            <h3 className="font-semibold text-gray-900 mb-4">Planning Tips</h3>
+            <ul className="space-y-3 text-sm text-gray-600">
+              <li className="flex items-start space-x-2">
+                <div className="w-1.5 h-1.5 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
+                <span>Research visa requirements early</span>
+              </li>
+              <li className="flex items-start space-x-2">
+                <div className="w-1.5 h-1.5 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
+                <span>Book accommodations 2-3 months ahead</span>
+              </li>
+              <li className="flex items-start space-x-2">
+                <div className="w-1.5 h-1.5 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
+                <span>Add 20% buffer to your budget</span>
+              </li>
+              <li className="flex items-start space-x-2">
+                <div className="w-1.5 h-1.5 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
+                <span>Check local weather patterns</span>
+              </li>
+            </ul>
+          </div>
+
+          {/* Inspiration */}
+          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+            <h3 className="font-semibold text-gray-900 mb-4">Get Inspired</h3>
+            <div className="grid grid-cols-2 gap-3">
+              {inspirationImages.map((image, index) => (
+                <div key={index} className="relative group cursor-pointer">
+                  <img
+                    src={image}
+                    alt={`Inspiration ${index + 1}`}
+                    className="w-full h-20 object-cover rounded-lg group-hover:scale-105 transition-transform"
+                  />
+                  <div className="absolute inset-0 bg-black bg-opacity-20 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                </div>
+              ))}
+            </div>
+            <button
+              onClick={() => onNavigate('city-search')}
+              className="w-full mt-4 text-blue-600 hover:text-blue-700 text-sm font-medium"
+            >
+              Explore Destinations →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default CreateTrip;

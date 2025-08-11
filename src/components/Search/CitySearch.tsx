@@ -1,0 +1,334 @@
+import React, { useState } from 'react';
+import { Search, Filter, MapPin, Star, DollarSign, Users, Thermometer, ArrowRight } from 'lucide-react';
+
+type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'city-search' | 'activity-search' | 'budget' | 'profile' | 'admin';
+
+interface CitySearchProps {
+  onNavigate: (screen: Screen) => void;
+}
+
+const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedRegion, setSelectedRegion] = useState('All');
+  const [selectedBudget, setSelectedBudget] = useState('All');
+  const [showFilters, setShowFilters] = useState(false);
+
+  const regions = ['All', 'Europe', 'Asia', 'North America', 'South America', 'Africa', 'Oceania'];
+  const budgetRanges = ['All', '$0-50/day', '$50-100/day', '$100-200/day', '$200+/day'];
+
+  const cities = [
+    {
+      id: 1,
+      name: 'Paris',
+      country: 'France',
+      region: 'Europe',
+      rating: 4.8,
+      popularity: 95,
+      costIndex: 120,
+      dailyBudget: '$80-150',
+      temperature: '15°C',
+      bestTime: 'Apr-Jun, Sep-Oct',
+      highlights: ['Eiffel Tower', 'Louvre Museum', 'Notre-Dame'],
+      image: 'https://images.pexels.com/photos/1194713/pexels-photo-1194713.jpeg?auto=compress&cs=tinysrgb&w=400',
+      description: 'The City of Light offers romance, culture, and world-class cuisine'
+    },
+    {
+      id: 2,
+      name: 'Tokyo',
+      country: 'Japan',
+      region: 'Asia',
+      rating: 4.7,
+      popularity: 92,
+      costIndex: 135,
+      dailyBudget: '$90-180',
+      temperature: '18°C',
+      bestTime: 'Mar-May, Sep-Nov',
+      highlights: ['Shibuya Crossing', 'Mount Fuji', 'Imperial Palace'],
+      image: 'https://images.pexels.com/photos/161401/fushimi-inari-taisha-shrine-kyoto-japan-temple-161401.jpeg?auto=compress&cs=tinysrgb&w=400',
+      description: 'Modern metropolis blending traditional culture with cutting-edge technology'
+    },
+    {
+      id: 3,
+      name: 'New York',
+      country: 'United States',
+      region: 'North America',
+      rating: 4.6,
+      popularity: 90,
+      costIndex: 140,
+      dailyBudget: '$100-200',
+      temperature: '12°C',
+      bestTime: 'Apr-Jun, Sep-Nov',
+      highlights: ['Central Park', 'Statue of Liberty', 'Times Square'],
+      image: 'https://images.pexels.com/photos/290595/pexels-photo-290595.jpeg?auto=compress&cs=tinysrgb&w=400',
+      description: 'The Big Apple - iconic skyline, Broadway shows, and endless energy'
+    },
+    {
+      id: 4,
+      name: 'London',
+      country: 'United Kingdom',
+      region: 'Europe',
+      rating: 4.5,
+      popularity: 88,
+      costIndex: 125,
+      dailyBudget: '$85-160',
+      temperature: '10°C',
+      bestTime: 'May-Sep',
+      highlights: ['Big Ben', 'British Museum', 'Tower Bridge'],
+      image: 'https://images.pexels.com/photos/460672/pexels-photo-460672.jpeg?auto=compress&cs=tinysrgb&w=400',
+      description: 'Historic charm meets modern innovation in this royal capital'
+    },
+    {
+      id: 5,
+      name: 'Barcelona',
+      country: 'Spain',
+      region: 'Europe',
+      rating: 4.7,
+      popularity: 85,
+      costIndex: 95,
+      dailyBudget: '$60-120',
+      temperature: '20°C',
+      bestTime: 'Apr-Jun, Sep-Oct',
+      highlights: ['Sagrada Familia', 'Park Güell', 'Gothic Quarter'],
+      image: 'https://images.pexels.com/photos/1388030/pexels-photo-1388030.jpeg?auto=compress&cs=tinysrgb&w=400',
+      description: 'Gaudí architecture, Mediterranean beaches, and vibrant culture'
+    },
+    {
+      id: 6,
+      name: 'Rome',
+      country: 'Italy',
+      region: 'Europe',
+      rating: 4.6,
+      popularity: 87,
+      costIndex: 110,
+      dailyBudget: '$70-140',
+      temperature: '16°C',
+      bestTime: 'Apr-Jun, Sep-Oct',
+      highlights: ['Colosseum', 'Vatican City', 'Trevi Fountain'],
+      image: 'https://images.pexels.com/photos/1701595/pexels-photo-1701595.jpeg?auto=compress&cs=tinysrgb&w=400',
+      description: 'Eternal City with ancient history at every corner'
+    }
+  ];
+
+  const filteredCities = cities.filter(city => {
+    const matchesSearch = city.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         city.country.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesRegion = selectedRegion === 'All' || city.region === selectedRegion;
+    const matchesBudget = selectedBudget === 'All' || true; // Simplified budget filtering
+    
+    return matchesSearch && matchesRegion && matchesBudget;
+  });
+
+  const getCostColor = (costIndex: number) => {
+    if (costIndex < 100) return 'text-green-600';
+    if (costIndex < 120) return 'text-yellow-600';
+    return 'text-red-600';
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* Header */}
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-gray-900 mb-2">Explore Cities</h1>
+        <p className="text-gray-600">Discover amazing destinations around the world</p>
+      </div>
+
+      {/* Search and Filters */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-8">
+        <div className="flex flex-col md:flex-row gap-4">
+          {/* Search Bar */}
+          <div className="flex-1 relative">
+            <Search className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search cities or countries..."
+              className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+            />
+          </div>
+
+          {/* Region Filter */}
+          <select
+            value={selectedRegion}
+            onChange={(e) => setSelectedRegion(e.target.value)}
+            className="px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+          >
+            {regions.map(region => (
+              <option key={region} value={region}>{region}</option>
+            ))}
+          </select>
+
+          {/* Budget Filter */}
+          <select
+            value={selectedBudget}
+            onChange={(e) => setSelectedBudget(e.target.value)}
+            className="px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+          >
+            {budgetRanges.map(range => (
+              <option key={range} value={range}>{range}</option>
+            ))}
+          </select>
+
+          {/* Filter Toggle */}
+          <button
+            onClick={() => setShowFilters(!showFilters)}
+            className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-3 rounded-xl flex items-center space-x-2 transition-colors"
+          >
+            <Filter className="w-4 h-4" />
+            <span>Filters</span>
+          </button>
+        </div>
+
+        {/* Advanced Filters */}
+        {showFilters && (
+          <div className="mt-6 pt-6 border-t border-gray-200">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Min Rating</label>
+                <input
+                  type="range"
+                  min="1"
+                  max="5"
+                  step="0.1"
+                  className="w-full"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Climate</label>
+                <select className="w-full px-3 py-2 border border-gray-200 rounded-lg">
+                  <option>Any</option>
+                  <option>Warm</option>
+                  <option>Mild</option>
+                  <option>Cool</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Language</label>
+                <select className="w-full px-3 py-2 border border-gray-200 rounded-lg">
+                  <option>Any</option>
+                  <option>English</option>
+                  <option>Spanish</option>
+                  <option>French</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Time Zone</label>
+                <select className="w-full px-3 py-2 border border-gray-200 rounded-lg">
+                  <option>Any</option>
+                  <option>GMT-5 to GMT+1</option>
+                  <option>GMT+1 to GMT+8</option>
+                  <option>GMT+8 to GMT+12</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Results Count */}
+      <div className="flex justify-between items-center mb-6">
+        <p className="text-gray-600">
+          {filteredCities.length} cities found
+        </p>
+        <select className="px-3 py-2 border border-gray-200 rounded-lg text-sm">
+          <option>Sort by Popularity</option>
+          <option>Sort by Rating</option>
+          <option>Sort by Cost</option>
+          <option>Sort by Name</option>
+        </select>
+      </div>
+
+      {/* Cities Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {filteredCities.map((city) => (
+          <div key={city.id} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow group">
+            {/* City Image */}
+            <div className="relative h-48 overflow-hidden">
+              <img
+                src={city.image}
+                alt={city.name}
+                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+              <div className="absolute top-4 right-4">
+                <span className="bg-white/90 backdrop-blur-sm px-2 py-1 rounded-full text-sm font-medium">
+                  {city.region}
+                </span>
+              </div>
+              <div className="absolute bottom-4 left-4 text-white">
+                <h3 className="text-xl font-bold">{city.name}</h3>
+                <p className="text-sm opacity-90">{city.country}</p>
+              </div>
+            </div>
+
+            {/* City Info */}
+            <div className="p-6">
+              <p className="text-gray-600 text-sm mb-4 line-clamp-2">{city.description}</p>
+
+              {/* Stats */}
+              <div className="grid grid-cols-2 gap-4 mb-4">
+                <div className="flex items-center space-x-2">
+                  <Star className="w-4 h-4 text-yellow-500" />
+                  <span className="text-sm font-medium">{city.rating}</span>
+                  <span className="text-xs text-gray-500">({city.popularity}% popularity)</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <DollarSign className={`w-4 h-4 ${getCostColor(city.costIndex)}`} />
+                  <span className="text-sm font-medium">{city.dailyBudget}</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Thermometer className="w-4 h-4 text-blue-500" />
+                  <span className="text-sm">{city.temperature}</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Users className="w-4 h-4 text-gray-500" />
+                  <span className="text-sm text-gray-600">{city.bestTime}</span>
+                </div>
+              </div>
+
+              {/* Highlights */}
+              <div className="mb-4">
+                <p className="text-xs font-medium text-gray-700 mb-2">Top Attractions:</p>
+                <div className="flex flex-wrap gap-1">
+                  {city.highlights.slice(0, 2).map((highlight, index) => (
+                    <span key={index} className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-md">
+                      {highlight}
+                    </span>
+                  ))}
+                  {city.highlights.length > 2 && (
+                    <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-md">
+                      +{city.highlights.length - 2} more
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Actions */}
+              <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+                <button className="text-blue-600 hover:text-blue-700 text-sm font-medium">
+                  View Details
+                </button>
+                <button
+                  onClick={() => onNavigate('itinerary-builder')}
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center space-x-1 transition-colors"
+                >
+                  <span>Add to Trip</span>
+                  <ArrowRight className="w-3 h-3" />
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Load More */}
+      <div className="text-center mt-12">
+        <button className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-8 py-3 rounded-xl font-medium transition-colors">
+          Load More Cities
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default CitySearch;
