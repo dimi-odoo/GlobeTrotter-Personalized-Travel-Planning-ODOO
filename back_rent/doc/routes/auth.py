@@ -6,7 +6,7 @@ from typing import Optional
 from doc.database import get_db
 from doc.models.user import User
 from doc.utils.security import hash_password, verify_password
-from doc.utils.otp_handler import generate_otp
+# from doc.utils.otp_handler import generate_otp
 from doc.utils.cloudinary_handler import upload_avatar
 from doc.utils.jwt_handler import create_access_token
 from doc.config import settings
@@ -45,22 +45,31 @@ async def signup(
         # ... (rest of the function remains the same)
 
 
-        # Hash password & generate OTP
+        # Hash password & (OTP disabled)
         hashed_pw = hash_password(password)
-        otp = generate_otp()
+        # otp = generate_otp()
 
+<<<<<<< HEAD
         # In local/dev, auto-verify to simplify workflow
         is_verified = settings.ENVIRONMENT.lower() == "local"
 
         # Create new user
+=======
+        # Create new user (mark verified, no OTP)
+>>>>>>> d7cfa9d205545a9d0de8fe830dfa70171adf79db
         user = User(
             full_name=full_name,
             email=email,
             password=hashed_pw,
             role=role,
             avatar=avatar_url,
+<<<<<<< HEAD
             is_verified=is_verified,
             otp=None if is_verified else otp
+=======
+            is_verified=True,
+            otp=None
+>>>>>>> d7cfa9d205545a9d0de8fe830dfa70171adf79db
         )
 
         db.add(user)
@@ -70,8 +79,13 @@ async def signup(
         return {
             "message": "User created successfully",
             "user_id": user.id,
+<<<<<<< HEAD
             "avatar_url": avatar_url,
             "otp": None if is_verified else otp
+=======
+            "avatar_url": avatar_url
+            # , "otp": otp  # OTP disabled
+>>>>>>> d7cfa9d205545a9d0de8fe830dfa70171adf79db
         }
 
     except HTTPException:
@@ -86,23 +100,23 @@ async def signup(
         raise HTTPException(status_code=500, detail=f"Unexpected error: {str(e)}")
 
 
-@router.post("/verify-otp")
-def verify_otp(
-    email: str = Form(...),
-    otp: str = Form(...),
-    db: Session = Depends(get_db)
-):
-    user = db.query(User).filter(User.email == email).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
-    if user.otp != otp:
-        raise HTTPException(status_code=400, detail="Invalid OTP")
-
-    user.is_verified = True
-    user.otp = None
-    db.commit()
-
-    return {"message": "Account verified successfully"}
+# @router.post("/verify-otp")
+# def verify_otp(
+#     email: str = Form(...),
+#     otp: str = Form(...),
+#     db: Session = Depends(get_db)
+# ):
+#     user = db.query(User).filter(User.email == email).first()
+#     if not user:
+#         raise HTTPException(status_code=404, detail="User not found")
+#     if user.otp != otp:
+#         raise HTTPException(status_code=400, detail="Invalid OTP")
+#
+#     user.is_verified = True
+#     user.otp = None
+#     db.commit()
+#
+#     return {"message": "Account verified successfully"}
 
 
 @router.post("/login")
@@ -115,10 +129,15 @@ def login(
 
         if not user or not verify_password(form_data.password, user.password):
             raise HTTPException(status_code=401, detail="Invalid credentials")
+<<<<<<< HEAD
 
         # In local/dev, skip verification enforcement
         if not user.is_verified and settings.ENVIRONMENT.lower() != "local":
             raise HTTPException(status_code=403, detail="Account not verified")
+=======
+        # if not user.is_verified:
+        #     raise HTTPException(status_code=403, detail="Account not verified")
+>>>>>>> d7cfa9d205545a9d0de8fe830dfa70171adf79db
 
         token = create_access_token({"email": user.email, "role": user.role})
 
