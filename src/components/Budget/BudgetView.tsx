@@ -109,10 +109,10 @@ const BudgetView: React.FC<BudgetViewProps> = ({ onNavigate }) => {
       {/* Header */}
       <div className="mb-6 sm:mb-8">
         <div className="flex items-center justify-between">
-          <div>
+        <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Budget Management</h1>
             <p className="text-gray-600">Track your travel expenses and income</p>
-          </div>
+        </div>
           <button
             onClick={() => setShowAddForm(true)}
             className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-medium flex items-center space-x-2"
@@ -168,7 +168,7 @@ const BudgetView: React.FC<BudgetViewProps> = ({ onNavigate }) => {
       <div className="mb-6">
         <div className="flex flex-wrap gap-2">
           {categories.map((category) => (
-            <button
+        <button
               key={category}
               onClick={() => setSelectedCategory(category)}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
@@ -178,7 +178,7 @@ const BudgetView: React.FC<BudgetViewProps> = ({ onNavigate }) => {
               }`}
             >
               {category}
-            </button>
+        </button>
           ))}
         </div>
       </div>
@@ -187,12 +187,12 @@ const BudgetView: React.FC<BudgetViewProps> = ({ onNavigate }) => {
       <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
         <div className="p-6 border-b border-gray-100">
           <h2 className="text-lg font-semibold text-gray-900">Budget Items</h2>
-        </div>
-        
+            </div>
+            
         <div className="divide-y divide-gray-100">
           {filteredItems.map((item) => (
             <div key={item.id} className="p-6 hover:bg-gray-50 transition-colors">
-              <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-4">
                   <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
                     {item.icon ? (
@@ -204,7 +204,7 @@ const BudgetView: React.FC<BudgetViewProps> = ({ onNavigate }) => {
                     ) : (
                       <DollarSign className="w-6 h-6 text-gray-600" />
                     )}
-                  </div>
+                      </div>
                   <div>
                     <h3 className="font-medium text-gray-900">{item.name}</h3>
                     <div className="flex items-center space-x-4 text-sm text-gray-600 mt-1">
@@ -215,18 +215,18 @@ const BudgetView: React.FC<BudgetViewProps> = ({ onNavigate }) => {
                       <div className="flex items-center space-x-1">
                         <Calendar className="w-4 h-4" />
                         <span>{new Date(item.date).toLocaleDateString()}</span>
-                      </div>
                     </div>
                   </div>
-                </div>
-                
+            </div>
+          </div>
+
                 <div className="flex items-center space-x-4">
                   <div className="text-right">
                     <p className={`text-lg font-semibold ${item.type === 'expense' ? 'text-red-600' : 'text-green-600'}`}>
                       {item.type === 'expense' ? '-' : '+'}${item.amount.toFixed(2)}
                     </p>
                     <p className="text-sm text-gray-500">{item.category}</p>
-                  </div>
+                    </div>
                   <div className="flex items-center space-x-2">
                     <button className="p-2 text-gray-400 hover:text-gray-600 transition-colors">
                       <Edit className="w-4 h-4" />
@@ -234,13 +234,13 @@ const BudgetView: React.FC<BudgetViewProps> = ({ onNavigate }) => {
                     <button className="p-2 text-gray-400 hover:text-red-600 transition-colors">
                       <Trash2 className="w-4 h-4" />
                     </button>
-                  </div>
+            </div>
+          </div>
+        </div>
+                    </div>
+                  ))}
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
-      </div>
 
       {/* Add Item Modal */}
       {showAddForm && (
@@ -271,7 +271,7 @@ const BudgetView: React.FC<BudgetViewProps> = ({ onNavigate }) => {
                   className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   placeholder="0.00"
                 />
-              </div>
+          </div>
               <div className="flex space-x-3">
                 <button
                   type="button"
@@ -285,7 +285,7 @@ const BudgetView: React.FC<BudgetViewProps> = ({ onNavigate }) => {
                   className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                 >
                   Add Item
-                </button>
+            </button>
               </div>
             </form>
           </div>

@@ -66,7 +66,7 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSignup, onSwitchToLogin }) =>
         <div 
           className="absolute inset-0 opacity-20"
           style={{
-            backgroundImage: `url('/assests/geometric travel pattern wallpaper.jpg')`,
+            backgroundImage: `url('/assests/..')`,
             backgroundSize: '200px 200px',
             backgroundRepeat: 'repeat',
           }}

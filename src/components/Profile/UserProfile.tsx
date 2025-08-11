@@ -3,7 +3,7 @@ import { User, Settings, Globe, Bell, Shield, CreditCard, MapPin, Calendar, Save
 import ConfirmationModal from './ConfirmationModal';
 import ChangePasswordModal from './ChangePasswordModal';
 
-type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'city-search' | 'activity-search' | 'budget' | 'profile' | 'admin';
+type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'city-search' | 'activity-search' | 'profile' | 'admin';
 
 interface UserProfileProps {
   onNavigate: (screen: Screen) => void;
