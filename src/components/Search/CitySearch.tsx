@@ -125,64 +125,67 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Explore Cities</h1>
-        <p className="text-gray-600">Discover amazing destinations around the world</p>
+      <div className="mb-6 sm:mb-8">
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1 sm:mb-2">Explore Cities</h1>
+        <p className="text-sm sm:text-base text-gray-600">Discover amazing destinations around the world</p>
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-8">
-        <div className="flex flex-col md:flex-row gap-4">
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6 mb-6 sm:mb-8">
+        <div className="flex flex-col gap-3 sm:gap-4">
           {/* Search Bar */}
-          <div className="flex-1 relative">
-            <Search className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
+          <div className="relative">
+            <Search className="absolute left-3 top-3 w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search cities or countries..."
-              className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+              className="w-full pl-10 pr-4 py-2.5 sm:py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-sm sm:text-base"
             />
           </div>
 
-          {/* Region Filter */}
-          <select
-            value={selectedRegion}
-            onChange={(e) => setSelectedRegion(e.target.value)}
-            className="px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-          >
-            {regions.map(region => (
-              <option key={region} value={region}>{region}</option>
-            ))}
-          </select>
+          {/* Filters Row */}
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+            {/* Region Filter */}
+            <select
+              value={selectedRegion}
+              onChange={(e) => setSelectedRegion(e.target.value)}
+              className="px-4 py-2.5 sm:py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-sm sm:text-base"
+            >
+              {regions.map(region => (
+                <option key={region} value={region}>{region}</option>
+              ))}
+            </select>
 
-          {/* Budget Filter */}
-          <select
-            value={selectedBudget}
-            onChange={(e) => setSelectedBudget(e.target.value)}
-            className="px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-          >
-            {budgetRanges.map(range => (
-              <option key={range} value={range}>{range}</option>
-            ))}
-          </select>
+            {/* Budget Filter */}
+            <select
+              value={selectedBudget}
+              onChange={(e) => setSelectedBudget(e.target.value)}
+              className="px-4 py-2.5 sm:py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-sm sm:text-base"
+            >
+              {budgetRanges.map(range => (
+                <option key={range} value={range}>{range}</option>
+              ))}
+            </select>
 
-          {/* Filter Toggle */}
-          <button
-            onClick={() => setShowFilters(!showFilters)}
-            className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-3 rounded-xl flex items-center space-x-2 transition-colors"
-          >
-            <Filter className="w-4 h-4" />
-            <span>Filters</span>
-          </button>
+            {/* Filter Toggle */}
+            <button
+              onClick={() => setShowFilters(!showFilters)}
+              className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2.5 sm:py-3 rounded-xl flex items-center justify-center sm:justify-start space-x-2 transition-colors text-sm sm:text-base"
+            >
+              <Filter className="w-4 h-4" />
+              <span>Filters</span>
+            </button>
+          </div>
         </div>
 
         {/* Advanced Filters */}
         {showFilters && (
-          <div className="mt-6 pt-6 border-t border-gray-200">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="mt-4 sm:mt-6 pt-4 sm:pt-6 border-t border-gray-200">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Min Rating</label>
                 <input
@@ -195,7 +198,7 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Climate</label>
-                <select className="w-full px-3 py-2 border border-gray-200 rounded-lg">
+                <select className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm">
                   <option>Any</option>
                   <option>Warm</option>
                   <option>Mild</option>
@@ -204,7 +207,7 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Language</label>
-                <select className="w-full px-3 py-2 border border-gray-200 rounded-lg">
+                <select className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm">
                   <option>Any</option>
                   <option>English</option>
                   <option>Spanish</option>
@@ -213,7 +216,7 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Time Zone</label>
-                <select className="w-full px-3 py-2 border border-gray-200 rounded-lg">
+                <select className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm">
                   <option>Any</option>
                   <option>GMT-5 to GMT+1</option>
                   <option>GMT+1 to GMT+8</option>
@@ -226,11 +229,11 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
       </div>
 
       {/* Results Count */}
-      <div className="flex justify-between items-center mb-6">
-        <p className="text-gray-600">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 sm:mb-6 gap-3 sm:gap-0">
+        <p className="text-sm sm:text-base text-gray-600">
           {filteredCities.length} cities found
         </p>
-        <select className="px-3 py-2 border border-gray-200 rounded-lg text-sm">
+        <select className="px-3 py-2 border border-gray-200 rounded-lg text-sm w-full sm:w-auto">
           <option>Sort by Popularity</option>
           <option>Sort by Rating</option>
           <option>Sort by Cost</option>
@@ -239,55 +242,55 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
       </div>
 
       {/* Cities Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
         {filteredCities.map((city) => (
           <div key={city.id} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow group">
             {/* City Image */}
-            <div className="relative h-48 overflow-hidden">
+            <div className="relative h-40 sm:h-48 overflow-hidden">
               <img
                 src={city.image}
                 alt={city.name}
                 className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
-              <div className="absolute top-4 right-4">
-                <span className="bg-white/90 backdrop-blur-sm px-2 py-1 rounded-full text-sm font-medium">
+              <div className="absolute top-3 sm:top-4 right-3 sm:right-4">
+                <span className="bg-white/90 backdrop-blur-sm px-2 py-1 rounded-full text-xs sm:text-sm font-medium">
                   {city.region}
                 </span>
               </div>
-              <div className="absolute bottom-4 left-4 text-white">
-                <h3 className="text-xl font-bold">{city.name}</h3>
-                <p className="text-sm opacity-90">{city.country}</p>
+              <div className="absolute bottom-3 sm:bottom-4 left-3 sm:left-4 text-white">
+                <h3 className="text-lg sm:text-xl font-bold">{city.name}</h3>
+                <p className="text-xs sm:text-sm opacity-90">{city.country}</p>
               </div>
             </div>
 
             {/* City Info */}
-            <div className="p-6">
-              <p className="text-gray-600 text-sm mb-4 line-clamp-2">{city.description}</p>
+            <div className="p-4 sm:p-6">
+              <p className="text-gray-600 text-sm mb-3 sm:mb-4 line-clamp-2">{city.description}</p>
 
               {/* Stats */}
-              <div className="grid grid-cols-2 gap-4 mb-4">
-                <div className="flex items-center space-x-2">
-                  <Star className="w-4 h-4 text-yellow-500" />
-                  <span className="text-sm font-medium">{city.rating}</span>
-                  <span className="text-xs text-gray-500">({city.popularity}% popularity)</span>
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-3 sm:mb-4">
+                <div className="flex items-center space-x-1 sm:space-x-2">
+                  <Star className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-500" />
+                  <span className="text-xs sm:text-sm font-medium">{city.rating}</span>
+                  <span className="text-xs text-gray-500 hidden sm:inline">({city.popularity}% popularity)</span>
                 </div>
-                <div className="flex items-center space-x-2">
-                  <DollarSign className={`w-4 h-4 ${getCostColor(city.costIndex)}`} />
-                  <span className="text-sm font-medium">{city.dailyBudget}</span>
+                <div className="flex items-center space-x-1 sm:space-x-2">
+                  <DollarSign className={`w-3 h-3 sm:w-4 sm:h-4 ${getCostColor(city.costIndex)}`} />
+                  <span className="text-xs sm:text-sm font-medium">{city.dailyBudget}</span>
                 </div>
-                <div className="flex items-center space-x-2">
-                  <Thermometer className="w-4 h-4 text-blue-500" />
-                  <span className="text-sm">{city.temperature}</span>
+                <div className="flex items-center space-x-1 sm:space-x-2">
+                  <Thermometer className="w-3 h-3 sm:w-4 sm:h-4 text-blue-500" />
+                  <span className="text-xs sm:text-sm">{city.temperature}</span>
                 </div>
-                <div className="flex items-center space-x-2">
-                  <Users className="w-4 h-4 text-gray-500" />
-                  <span className="text-sm text-gray-600">{city.bestTime}</span>
+                <div className="flex items-center space-x-1 sm:space-x-2">
+                  <Users className="w-3 h-3 sm:w-4 sm:h-4 text-gray-500" />
+                  <span className="text-xs sm:text-sm text-gray-600">{city.bestTime}</span>
                 </div>
               </div>
 
               {/* Highlights */}
-              <div className="mb-4">
+              <div className="mb-3 sm:mb-4">
                 <p className="text-xs font-medium text-gray-700 mb-2">Top Attractions:</p>
                 <div className="flex flex-wrap gap-1">
                   {city.highlights.slice(0, 2).map((highlight, index) => (
@@ -304,13 +307,13 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
               </div>
 
               {/* Actions */}
-              <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pt-3 sm:pt-4 border-t border-gray-100 gap-3 sm:gap-0">
                 <button className="text-blue-600 hover:text-blue-700 text-sm font-medium">
                   View Details
                 </button>
                 <button
                   onClick={() => onNavigate('itinerary-builder')}
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center space-x-1 transition-colors"
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center justify-center space-x-1 transition-colors w-full sm:w-auto"
                 >
                   <span>Add to Trip</span>
                   <ArrowRight className="w-3 h-3" />
@@ -322,8 +325,8 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
       </div>
 
       {/* Load More */}
-      <div className="text-center mt-12">
-        <button className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-8 py-3 rounded-xl font-medium transition-colors">
+      <div className="text-center mt-8 sm:mt-12">
+        <button className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 sm:px-8 py-2.5 sm:py-3 rounded-xl font-medium transition-colors text-sm sm:text-base">
           Load More Cities
         </button>
       </div>

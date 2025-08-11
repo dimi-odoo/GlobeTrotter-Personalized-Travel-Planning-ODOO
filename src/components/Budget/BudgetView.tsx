@@ -47,24 +47,24 @@ const BudgetView: React.FC<BudgetViewProps> = ({ onNavigate }) => {
   const budgetStatus = getBudgetStatus();
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 sm:mb-8 gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Trip Budget</h1>
-          <p className="text-gray-600">Track and manage your travel expenses</p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1 sm:mb-2">Trip Budget</h1>
+          <p className="text-sm sm:text-base text-gray-600">Track and manage your travel expenses</p>
         </div>
-        <div className="flex items-center space-x-3">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center space-y-3 sm:space-y-0 sm:space-x-3">
           <select
             value={selectedTrip}
             onChange={(e) => setSelectedTrip(e.target.value)}
-            className="px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="px-4 py-2.5 sm:py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
           >
             {trips.map(trip => (
               <option key={trip.name} value={trip.name}>{trip.name}</option>
             ))}
           </select>
-          <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-medium flex items-center space-x-2 transition-colors">
+          <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 sm:py-2 rounded-xl font-medium flex items-center justify-center space-x-2 transition-colors text-sm sm:text-base">
             <Plus className="w-4 h-4" />
             <span>Add Expense</span>
           </button>
@@ -72,65 +72,65 @@ const BudgetView: React.FC<BudgetViewProps> = ({ onNavigate }) => {
       </div>
 
       {/* Budget Overview Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Total Budget</p>
-              <p className="text-2xl font-bold text-gray-900">${currentTrip.budget.toLocaleString()}</p>
+              <p className="text-xs sm:text-sm font-medium text-gray-600">Total Budget</p>
+              <p className="text-lg sm:text-2xl font-bold text-gray-900">${currentTrip.budget.toLocaleString()}</p>
             </div>
-            <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-              <DollarSign className="w-6 h-6 text-blue-600" />
+            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+              <DollarSign className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Total Spent</p>
-              <p className="text-2xl font-bold text-gray-900">${totalSpent.toLocaleString()}</p>
-              <p className="text-sm text-gray-500">{budgetPercentage.toFixed(1)}% of budget</p>
+              <p className="text-xs sm:text-sm font-medium text-gray-600">Total Spent</p>
+              <p className="text-lg sm:text-2xl font-bold text-gray-900">${totalSpent.toLocaleString()}</p>
+              <p className="text-xs sm:text-sm text-gray-500">{budgetPercentage.toFixed(1)}% of budget</p>
             </div>
-            <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
-              <TrendingUp className="w-6 h-6 text-red-600" />
+            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-red-100 rounded-lg flex items-center justify-center">
+              <TrendingUp className="w-5 h-5 sm:w-6 sm:h-6 text-red-600" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Remaining</p>
-              <p className={`text-2xl font-bold ${remainingBudget >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+              <p className="text-xs sm:text-sm font-medium text-gray-600">Remaining</p>
+              <p className={`text-lg sm:text-2xl font-bold ${remainingBudget >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                 ${Math.abs(remainingBudget).toLocaleString()}
               </p>
-              <p className="text-sm text-gray-500">
+              <p className="text-xs sm:text-sm text-gray-500">
                 {remainingBudget >= 0 ? 'Under budget' : 'Over budget'}
               </p>
             </div>
-            <div className={`w-12 h-12 ${remainingBudget >= 0 ? 'bg-green-100' : 'bg-red-100'} rounded-lg flex items-center justify-center`}>
+            <div className={`w-10 h-10 sm:w-12 sm:h-12 ${remainingBudget >= 0 ? 'bg-green-100' : 'bg-red-100'} rounded-lg flex items-center justify-center`}>
               {remainingBudget >= 0 ? 
-                <TrendingDown className="w-6 h-6 text-green-600" /> :
-                <AlertTriangle className="w-6 h-6 text-red-600" />
+                <TrendingDown className="w-5 h-5 sm:w-6 sm:h-6 text-green-600" /> :
+                <AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6 text-red-600" />
               }
             </div>
           </div>
         </div>
 
-        <div className={`bg-white rounded-xl shadow-sm border border-gray-100 p-6 ${budgetStatus.bgColor}`}>
+        <div className={`bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6 ${budgetStatus.bgColor} sm:col-span-2 lg:col-span-1`}>
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Budget Status</p>
-              <p className={`text-2xl font-bold ${budgetStatus.color} capitalize`}>
+              <p className="text-xs sm:text-sm font-medium text-gray-600">Budget Status</p>
+              <p className={`text-lg sm:text-2xl font-bold ${budgetStatus.color} capitalize`}>
                 {budgetStatus.status}
               </p>
-              <p className="text-sm text-gray-500">Current standing</p>
+              <p className="text-xs sm:text-sm text-gray-500">Current standing</p>
             </div>
-            <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-white rounded-lg flex items-center justify-center">
               {budgetStatus.status === 'danger' ? 
-                <AlertTriangle className="w-6 h-6 text-red-600" /> :
-                <TrendingUp className="w-6 h-6 text-blue-600" />
+                <AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6 text-red-600" /> :
+                <TrendingUp className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
               }
             </div>
           </div>
@@ -138,10 +138,10 @@ const BudgetView: React.FC<BudgetViewProps> = ({ onNavigate }) => {
       </div>
 
       {/* View Toggle */}
-      <div className="flex items-center space-x-1 bg-gray-100 rounded-xl p-1 mb-8 w-fit">
+      <div className="flex items-center space-x-1 bg-gray-100 rounded-xl p-1 mb-6 sm:mb-8 w-full sm:w-fit">
         <button
           onClick={() => setViewMode('overview')}
-          className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
+          className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
             viewMode === 'overview'
               ? 'bg-white text-blue-600 shadow-sm'
               : 'text-gray-600 hover:text-gray-900'
@@ -151,7 +151,7 @@ const BudgetView: React.FC<BudgetViewProps> = ({ onNavigate }) => {
         </button>
         <button
           onClick={() => setViewMode('detailed')}
-          className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
+          className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
             viewMode === 'detailed'
               ? 'bg-white text-blue-600 shadow-sm'
               : 'text-gray-600 hover:text-gray-900'
@@ -163,15 +163,15 @@ const BudgetView: React.FC<BudgetViewProps> = ({ onNavigate }) => {
 
       {/* Overview Mode */}
       {viewMode === 'overview' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
           {/* Category Breakdown */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-semibold text-gray-900">Budget by Category</h2>
-              <PieChart className="w-5 h-5 text-gray-600" />
+          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
+            <div className="flex items-center justify-between mb-4 sm:mb-6">
+              <h2 className="text-lg sm:text-xl font-semibold text-gray-900">Budget by Category</h2>
+              <PieChart className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600" />
             </div>
             
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
               {budgetCategories.map((category, index) => {
                 const percentage = (category.spent / category.budgeted) * 100;
                 const isOverBudget = category.spent > category.budgeted;
@@ -181,13 +181,13 @@ const BudgetView: React.FC<BudgetViewProps> = ({ onNavigate }) => {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-2">
                         <div className={`w-3 h-3 rounded-full ${category.color}`}></div>
-                        <span className="font-medium text-gray-900">{category.name}</span>
+                        <span className="font-medium text-gray-900 text-sm sm:text-base">{category.name}</span>
                       </div>
                       <div className="text-right">
-                        <span className={`font-medium ${isOverBudget ? 'text-red-600' : 'text-gray-900'}`}>
+                        <span className={`font-medium text-sm sm:text-base ${isOverBudget ? 'text-red-600' : 'text-gray-900'}`}>
                           ${category.spent}
                         </span>
-                        <span className="text-gray-500"> / ${category.budgeted}</span>
+                        <span className="text-gray-500 text-sm"> / ${category.budgeted}</span>
                       </div>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2">
@@ -196,7 +196,7 @@ const BudgetView: React.FC<BudgetViewProps> = ({ onNavigate }) => {
                         style={{ width: `${Math.min(percentage, 100)}%` }}
                       ></div>
                     </div>
-                    <div className="flex justify-between text-sm text-gray-500">
+                    <div className="flex justify-between text-xs sm:text-sm text-gray-500">
                       <span>{percentage.toFixed(1)}% used</span>
                       <span>{isOverBudget ? `$${category.spent - category.budgeted} over` : `$${category.budgeted - category.spent} remaining`}</span>
                     </div>
@@ -207,30 +207,30 @@ const BudgetView: React.FC<BudgetViewProps> = ({ onNavigate }) => {
           </div>
 
           {/* Budget Alerts */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-semibold text-gray-900">Budget Alerts</h2>
-              <AlertTriangle className="w-5 h-5 text-yellow-600" />
+          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
+            <div className="flex items-center justify-between mb-4 sm:mb-6">
+              <h2 className="text-lg sm:text-xl font-semibold text-gray-900">Budget Alerts</h2>
+              <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-600" />
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
               {budgetCategories
                 .filter(cat => (cat.spent / cat.budgeted) > 0.75)
                 .map((category, index) => {
-                  const percentage = (category.spent / category.budgeted) * 100;
+                  const percentage = (category.spent / cat.budgeted) * 100;
                   const isOverBudget = category.spent > category.budgeted;
                   
                   return (
-                    <div key={index} className={`p-4 rounded-lg border-l-4 ${
+                    <div key={index} className={`p-3 sm:p-4 rounded-lg border-l-4 ${
                       isOverBudget ? 'bg-red-50 border-red-500' : 'bg-yellow-50 border-yellow-500'
                     }`}>
                       <div className="flex items-center space-x-2 mb-1">
-                        <AlertTriangle className={`w-4 h-4 ${isOverBudget ? 'text-red-600' : 'text-yellow-600'}`} />
-                        <span className={`font-medium ${isOverBudget ? 'text-red-800' : 'text-yellow-800'}`}>
+                        <AlertTriangle className={`w-3 h-3 sm:w-4 sm:h-4 ${isOverBudget ? 'text-red-600' : 'text-yellow-600'}`} />
+                        <span className={`font-medium text-sm ${isOverBudget ? 'text-red-800' : 'text-yellow-800'}`}>
                           {category.name} {isOverBudget ? 'Over Budget' : 'Alert'}
                         </span>
                       </div>
-                      <p className={`text-sm ${isOverBudget ? 'text-red-700' : 'text-yellow-700'}`}>
+                      <p className={`text-xs sm:text-sm ${isOverBudget ? 'text-red-700' : 'text-yellow-700'}`}>
                         {isOverBudget 
                           ? `Exceeded budget by $${category.spent - category.budgeted}`
                           : `${percentage.toFixed(0)}% of budget used - approaching limit`
@@ -241,12 +241,12 @@ const BudgetView: React.FC<BudgetViewProps> = ({ onNavigate }) => {
                 })}
 
               {budgetCategories.filter(cat => (cat.spent / cat.budgeted) > 0.75).length === 0 && (
-                <div className="text-center py-8">
-                  <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                    <TrendingDown className="w-8 h-8 text-green-600" />
+                <div className="text-center py-6 sm:py-8">
+                  <div className="w-12 h-12 sm:w-16 sm:h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <TrendingDown className="w-6 h-6 sm:w-8 sm:h-8 text-green-600" />
                   </div>
-                  <p className="text-gray-600">All categories are within budget</p>
-                  <p className="text-sm text-gray-500">Keep up the good spending habits!</p>
+                  <p className="text-sm sm:text-base text-gray-600">All categories are within budget</p>
+                  <p className="text-xs sm:text-sm text-gray-500">Keep up the good spending habits!</p>
                 </div>
               )}
             </div>
@@ -256,34 +256,34 @@ const BudgetView: React.FC<BudgetViewProps> = ({ onNavigate }) => {
 
       {/* Detailed Mode */}
       {viewMode === 'detailed' && (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-semibold text-gray-900">Daily Expenses</h2>
-            <BarChart3 className="w-5 h-5 text-gray-600" />
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
+          <div className="flex items-center justify-between mb-4 sm:mb-6">
+            <h2 className="text-lg sm:text-xl font-semibold text-gray-900">Daily Expenses</h2>
+            <BarChart3 className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600" />
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-3 sm:space-y-4">
             {dailyExpenses.map((day, index) => (
-              <div key={index} className="border border-gray-200 rounded-lg p-4">
-                <div className="flex items-center justify-between mb-3">
+              <div key={index} className="border border-gray-200 rounded-lg p-3 sm:p-4">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-3 gap-2 sm:gap-0">
                   <div className="flex items-center space-x-3">
-                    <Calendar className="w-5 h-5 text-blue-600" />
+                    <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" />
                     <div>
-                      <h3 className="font-medium text-gray-900">{day.day}</h3>
-                      <p className="text-sm text-gray-600">{new Date(day.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</p>
+                      <h3 className="font-medium text-gray-900 text-sm sm:text-base">{day.day}</h3>
+                      <p className="text-xs sm:text-sm text-gray-600">{new Date(day.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-xl font-bold text-gray-900">${day.total}</p>
-                    <p className="text-sm text-gray-500">total spent</p>
+                    <p className="text-lg sm:text-xl font-bold text-gray-900">${day.total}</p>
+                    <p className="text-xs sm:text-sm text-gray-500">total spent</p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
                   {Object.entries(day.categories).map(([category, amount]) => (
-                    <div key={category} className="text-center p-3 bg-gray-50 rounded-lg">
-                      <p className="text-sm font-medium text-gray-700 capitalize">{category}</p>
-                      <p className="text-lg font-bold text-blue-600">${amount}</p>
+                    <div key={category} className="text-center p-2 sm:p-3 bg-gray-50 rounded-lg">
+                      <p className="text-xs sm:text-sm font-medium text-gray-700 capitalize">{category}</p>
+                      <p className="text-sm sm:text-lg font-bold text-blue-600">${amount}</p>
                     </div>
                   ))}
                 </div>
@@ -292,7 +292,7 @@ const BudgetView: React.FC<BudgetViewProps> = ({ onNavigate }) => {
           </div>
 
           <div className="mt-6 text-center">
-            <button className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-3 rounded-xl font-medium transition-colors">
+            <button className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl font-medium transition-colors text-sm sm:text-base">
               Load More Days
             </button>
           </div>
