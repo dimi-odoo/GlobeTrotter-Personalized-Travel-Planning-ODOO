@@ -44,32 +44,22 @@ async def signup(
         avatar_url = None
         # ... (rest of the function remains the same)
 
-
         # Hash password & (OTP disabled)
         hashed_pw = hash_password(password)
         # otp = generate_otp()
 
-<<<<<<< HEAD
         # In local/dev, auto-verify to simplify workflow
         is_verified = settings.ENVIRONMENT.lower() == "local"
 
         # Create new user
-=======
-        # Create new user (mark verified, no OTP)
->>>>>>> d7cfa9d205545a9d0de8fe830dfa70171adf79db
         user = User(
             full_name=full_name,
             email=email,
             password=hashed_pw,
             role=role,
             avatar=avatar_url,
-<<<<<<< HEAD
             is_verified=is_verified,
-            otp=None if is_verified else otp
-=======
-            is_verified=True,
             otp=None
->>>>>>> d7cfa9d205545a9d0de8fe830dfa70171adf79db
         )
 
         db.add(user)
@@ -79,13 +69,7 @@ async def signup(
         return {
             "message": "User created successfully",
             "user_id": user.id,
-<<<<<<< HEAD
-            "avatar_url": avatar_url,
-            "otp": None if is_verified else otp
-=======
             "avatar_url": avatar_url
-            # , "otp": otp  # OTP disabled
->>>>>>> d7cfa9d205545a9d0de8fe830dfa70171adf79db
         }
 
     except HTTPException:
@@ -129,15 +113,10 @@ def login(
 
         if not user or not verify_password(form_data.password, user.password):
             raise HTTPException(status_code=401, detail="Invalid credentials")
-<<<<<<< HEAD
 
         # In local/dev, skip verification enforcement
         if not user.is_verified and settings.ENVIRONMENT.lower() != "local":
             raise HTTPException(status_code=403, detail="Account not verified")
-=======
-        # if not user.is_verified:
-        #     raise HTTPException(status_code=403, detail="Account not verified")
->>>>>>> d7cfa9d205545a9d0de8fe830dfa70171adf79db
 
         token = create_access_token({"email": user.email, "role": user.role})
 
