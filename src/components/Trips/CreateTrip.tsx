@@ -118,7 +118,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
         description: tripData.description || undefined,
         start_date: tripData.startDate,
         end_date: tripData.endDate,
-        destinations: tripData.destinations || undefined,
+        destinations: tripData.destinations,
         estimated_budget: tripData.budget ? Number(String(tripData.budget).replace(/[^0-9.]/g, '')) : undefined,
         is_public: tripData.isPublic,
         cover_image: coverImageUrl
@@ -229,7 +229,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
             {/* Destinations */}
             <div>
               <label htmlFor="destinations" className="block text-sm font-medium text-gray-700 mb-2">
-                Destinations
+                Destinations *
               </label>
               <div className="relative">
                 <MapPin className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
@@ -237,6 +237,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
                   id="destinations"
                   type="text"
                   value={tripData.destinations}
+                  required
                   onChange={(e) => handleInputChange('destinations', e.target.value)}
                   className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                   placeholder="e.g., Paris, Rome, Barcelona (separate with commas)"
