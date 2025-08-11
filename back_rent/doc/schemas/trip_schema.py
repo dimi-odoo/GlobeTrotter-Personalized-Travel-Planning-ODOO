@@ -20,4 +20,6 @@ class TripOut(TripBase):
     user_id: int
 
     class Config:
+        # Support both Pydantic v2 and v1 environments
         from_attributes = True
+        orm_mode = True
