@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
-import { User, Settings, Globe, Bell, Shield, CreditCard, MapPin, Calendar, Save } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { User, Settings, Globe, Bell, Shield, CreditCard, MapPin, Calendar, Save, Edit, Trash2 } from 'lucide-react';
+import ConfirmationModal from './ConfirmationModal';
+import ChangePasswordModal from './ChangePasswordModal';
 
-type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'budget' | 'profile' | 'admin';
+type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'city-search' | 'activity-search' | 'budget' | 'profile' | 'admin';
 
 interface UserProfileProps {
   onNavigate: (screen: Screen) => void;
@@ -9,6 +11,10 @@ interface UserProfileProps {
 
 const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
   const [activeSection, setActiveSection] = useState('profile');
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isDeleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [isChangePasswordModalOpen, setChangePasswordModalOpen] = useState(false);
+  const [is2FAModalOpen, set2FAModalOpen] = useState(false);
   const [profileData, setProfileData] = useState({
     firstName: 'John',
     lastName: 'Doe',
@@ -22,11 +28,53 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
     emailNotifications: true,
     pushNotifications: true,
     publicProfile: false,
-    twoFactorAuth: false
+    twoFactorAuth: false,
+    profilePictureUrl: 'https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=128'
   });
 
   const handleInputChange = (field: string, value: string | boolean) => {
     setProfileData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleProfilePictureChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      // Using FileReader to get a data URL for the image
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        handleInputChange('profilePictureUrl', reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleDeleteProfilePicture = () => {
+    handleInputChange('profilePictureUrl', '');
+  };
+
+  const handleDeleteProfile = () => {
+    console.log('Account deletion requested for:', profileData.email);
+    // In a real-world application, you would make an API call to your backend here
+    // to handle the account deletion process.
+    setDeleteModalOpen(false);
+    onNavigate('login'); // Navigate back to the login screen
+  };
+
+  const handleChangePassword = (currentPassword: string, newPassword: string) => {
+    // In a real-world application, you would make an API call to your backend here
+    // to verify the current password and update it to the new one.
+    console.log('Password change requested.');
+    console.log('Current Password:', currentPassword); // For demo; don't log in production
+    console.log('New Password:', newPassword); // For demo; don't log in production
+    setChangePasswordModalOpen(false);
+  };
+
+  const handleToggleTwoFactorAuth = () => {
+    // In a real app, enabling 2FA would involve more steps like QR code scanning and verification.
+    // Disabling would also require confirmation, possibly with a password.
+    console.log('Toggling Two-Factor Authentication status.');
+    handleInputChange('twoFactorAuth', !profileData.twoFactorAuth);
+    set2FAModalOpen(false);
   };
 
   const savedDestinations = [
@@ -82,8 +130,45 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
             {/* Profile Summary */}
             <div className="text-center mb-6 pb-6 border-b border-gray-200">
-              <div className="w-20 h-20 bg-gradient-to-br from-blue-600 to-teal-500 rounded-full flex items-center justify-center mx-auto mb-3">
-                <User className="w-10 h-10 text-white" />
+              <div className="relative group w-20 h-20 rounded-full mx-auto mb-3">
+                <div className="w-full h-full rounded-full overflow-hidden border-2 border-white shadow-md">
+                  {profileData.profilePictureUrl ? (
+                    <img
+                      src={profileData.profilePictureUrl}
+                      alt={`${profileData.firstName} ${profileData.lastName}`}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-blue-600 to-teal-500 flex items-center justify-center">
+                      <User className="w-10 h-10 text-white" />
+                    </div>
+                  )}
+                </div>
+                <div className="absolute inset-0 bg-black bg-opacity-40 rounded-full flex items-center justify-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
+                    className="text-white hover:text-blue-300 p-1 rounded-full bg-black bg-opacity-50"
+                    title="Change picture"
+                  >
+                    <Edit className="w-5 h-5" />
+                  </button>
+                  {profileData.profilePictureUrl && (
+                    <button
+                      onClick={handleDeleteProfilePicture}
+                      className="text-white hover:text-red-400 p-1 rounded-full bg-black bg-opacity-50"
+                      title="Remove picture"
+                    >
+                      <Trash2 className="w-5 h-5" />
+                    </button>
+                  )}
+                </div>
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleProfilePictureChange}
+                  className="hidden"
+                  accept="image/png, image/jpeg"
+                />
               </div>
               <h3 className="font-semibold text-gray-900">{profileData.firstName} {profileData.lastName}</h3>
               <p className="text-sm text-gray-600">{profileData.email}</p>
@@ -334,7 +419,10 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
                       <span className="text-sm text-gray-500">
                         {profileData.twoFactorAuth ? 'Enabled' : 'Disabled'}
                       </span>
-                      <button className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded-lg text-sm font-medium transition-colors">
+                      <button
+                        onClick={() => set2FAModalOpen(true)}
+                        className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded-lg text-sm font-medium transition-colors"
+                      >
                         {profileData.twoFactorAuth ? 'Disable' : 'Enable'}
                       </button>
                     </div>
@@ -343,8 +431,22 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
                   <div className="p-4 bg-gray-50 rounded-xl">
                     <h4 className="font-medium text-gray-900 mb-2">Change Password</h4>
                     <p className="text-sm text-gray-600 mb-4">Update your password to keep your account secure</p>
-                    <button className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                    <button
+                      onClick={() => setChangePasswordModalOpen(true)}
+                      className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+                    >
                       Change Password
+                    </button>
+                  </div>
+
+                  <div className="p-4 bg-red-50 border border-red-200 rounded-xl">
+                    <h4 className="font-medium text-red-800 mb-2">Delete Account</h4>
+                    <p className="text-sm text-red-700 mb-4">Permanently delete your account and all of your data. This action is irreversible.</p>
+                    <button
+                      onClick={() => setDeleteModalOpen(true)}
+                      className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+                    >
+                      Delete My Account
                     </button>
                   </div>
                 </div>
@@ -391,6 +493,42 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
           </div>
         </div>
       </div>
+
+      <ConfirmationModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setDeleteModalOpen(false)}
+        onConfirm={handleDeleteProfile}
+        title="Confirm Account Deletion"
+        confirmText="Yes, Delete Account"
+        confirmButtonClass="bg-red-600 hover:bg-red-700"
+      >
+        <p>Are you absolutely sure you want to delete your account?</p>
+        <p className="mt-2 font-semibold">This action is irreversible and cannot be undone.</p>
+      </ConfirmationModal>
+
+      <ChangePasswordModal
+        isOpen={isChangePasswordModalOpen}
+        onClose={() => setChangePasswordModalOpen(false)}
+        onSubmit={handleChangePassword}
+      />
+
+      <ConfirmationModal
+        isOpen={is2FAModalOpen}
+        onClose={() => set2FAModalOpen(false)}
+        onConfirm={handleToggleTwoFactorAuth}
+        title={profileData.twoFactorAuth ? 'Disable Two-Factor Authentication' : 'Enable Two-Factor Authentication'}
+        confirmText={profileData.twoFactorAuth ? 'Yes, Disable' : 'Yes, Enable'}
+        confirmButtonClass={profileData.twoFactorAuth ? 'bg-red-600 hover:bg-red-700' : 'bg-blue-600 hover:bg-blue-700'}
+      >
+        {profileData.twoFactorAuth ? (
+          <p>Disabling Two-Factor Authentication will reduce your account's security. Are you sure you want to proceed?</p>
+        ) : (
+          <div>
+            <p>Enabling Two-Factor Authentication adds an extra layer of security to your account.</p>
+            <p className="mt-2 text-xs text-gray-500">In a real application, you would be prompted to scan a QR code with an authenticator app to complete this process.</p>
+          </div>
+        )}
+      </ConfirmationModal>
     </div>
   );
 };
