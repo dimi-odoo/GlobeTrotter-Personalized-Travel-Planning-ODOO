@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Share, Copy, Calendar, MapPin, Clock, Download, Edit, GripVertical, MoreVertical, Eye, EyeOff } from 'lucide-react';
 
 type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'profile' | 'admin';
@@ -7,24 +7,47 @@ interface ItineraryViewProps {
   onNavigate: (screen: Screen) => void;
 }
 
+interface Trip {
+  id: number;
+  title: string;
+  description?: string;
+  start_date: string;
+  end_date: string;
+  destinations?: string;
+  estimated_budget?: number;
+  is_public: boolean;
+  cover_image?: string;
+  user_id: number;
+}
+
 const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
   const [viewMode, setViewMode] = useState<'timeline' | 'calendar' | 'list'>('timeline');
   const [isDragging, setIsDragging] = useState(false);
   const [draggedActivity, setDraggedActivity] = useState<number | null>(null);
   const [showDetails, setShowDetails] = useState<{[key: number]: boolean}>({});
+  const [trip, setTrip] = useState<Trip | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const tripData = {
-    title: 'European Adventure',
-    description: 'A 10-day journey through historic cities and cultural landmarks',
-    dates: 'March 15-25, 2024',
-    duration: '10 days',
-    budget: '$3,200',
-    cities: ['Paris', 'Rome', 'Barcelona'],
-    coverImage: 'https://images.pexels.com/photos/1194713/pexels-photo-1194713.jpeg?auto=compress&cs=tinysrgb&w=800',
-    isPublic: true,
-    shareUrl: 'https://globetrotter.app/trip/european-adventure-2024'
-  };
+  // Load trip data from localStorage
+  useEffect(() => {
+    const tripData = localStorage.getItem('currentTrip');
+    if (tripData) {
+      try {
+        const parsedTrip = JSON.parse(tripData);
+        setTrip(parsedTrip);
+      } catch (error) {
+        console.error('Error parsing trip data:', error);
+        // Redirect back to trips list if there's an error
+        onNavigate('trips');
+      }
+    } else {
+      // No trip data found, redirect to trips list
+      onNavigate('trips');
+    }
+    setIsLoading(false);
+  }, [onNavigate]);
 
+  // Sample itinerary data (in a real app, this would come from the backend)
   const itinerary = [
     {
       date: '2024-03-15',
@@ -154,13 +177,15 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
   };
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(tripData.shareUrl);
+    navigator.clipboard.writeText(trip?.title || 'Trip URL');
     // You could add a toast notification here
   };
 
   const generateCalendarDays = () => {
-    const startDate = new Date('2024-03-15');
-    const endDate = new Date('2024-03-25');
+    if (!trip) return [];
+    
+    const startDate = new Date(trip.start_date);
+    const endDate = new Date(trip.end_date);
     const days = [];
     
     for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
@@ -174,6 +199,35 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
     return itinerary.find(day => day.date === dateStr)?.activities || [];
   };
 
+  if (isLoading) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="flex items-center justify-center min-h-96">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p className="text-gray-600">Loading trip data...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!trip) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="text-center">
+          <p className="text-gray-600">No trip data found. Please select a trip from your trips list.</p>
+          <button
+            onClick={() => onNavigate('trips')}
+            className="mt-4 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-xl font-medium"
+          >
+            Back to Trips
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Header */}
@@ -186,8 +240,8 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
             <ArrowLeft className="w-5 h-5 text-gray-600" />
           </button>
           <div className="flex-1">
-            <h1 className="text-3xl font-bold text-gray-900">{tripData.title}</h1>
-            <p className="text-gray-600 mt-1">{tripData.description}</p>
+            <h1 className="text-3xl font-bold text-gray-900">{trip.title}</h1>
+            <p className="text-gray-600 mt-1">{trip.description || 'Your amazing adventure'}</p>
           </div>
           <div className="flex items-center space-x-3">
             <button className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-xl font-medium flex items-center space-x-2 transition-colors">
@@ -221,8 +275,8 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
         {/* Trip Hero */}
         <div className="relative h-64 rounded-2xl overflow-hidden mb-8">
           <img
-            src={tripData.coverImage}
-            alt={tripData.title}
+            src={trip.cover_image || 'https://images.pexels.com/photos/1194713/pexels-photo-1194713.jpeg?auto=compress&cs=tinysrgb&w=800'}
+            alt={trip.title}
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
@@ -230,14 +284,16 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
             <div className="flex items-center space-x-4 mb-2">
               <div className="flex items-center space-x-2">
                 <Calendar className="w-5 h-5" />
-                <span className="font-medium">{tripData.dates}</span>
+                <span className="font-medium">
+                  {new Date(trip.start_date).toLocaleDateString()} - {new Date(trip.end_date).toLocaleDateString()}
+                </span>
               </div>
               <div className="flex items-center space-x-2">
                 <MapPin className="w-5 h-5" />
-                <span className="font-medium">{tripData.cities.join(', ')}</span>
+                <span className="font-medium">{trip.destinations || 'Multiple destinations'}</span>
               </div>
             </div>
-            <p className="text-2xl font-bold">${getTotalCost().toLocaleString()} Total Budget</p>
+            <p className="text-2xl font-bold">${trip.estimated_budget?.toLocaleString() || getTotalCost().toLocaleString()} Total Budget</p>
           </div>
         </div>
 
@@ -276,7 +332,7 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
             </button>
           </div>
 
-          {tripData.isPublic && (
+          {trip.is_public && (
             <div className="flex items-center space-x-2">
               <span className="px-3 py-1 bg-green-100 text-green-800 text-sm rounded-full font-medium">Public Trip</span>
               <button 

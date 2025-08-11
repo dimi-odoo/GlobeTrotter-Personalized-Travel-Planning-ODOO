@@ -97,15 +97,10 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
     setError(null);
 
     try {
-      // Check authentication
-      const token = localStorage.getItem('globeTrotterToken');
-      console.log('Authentication token present:', !!token);
-      
       let coverImageUrl: string | undefined = undefined;
 
       // If there's a cover image, upload it to Cloudinary first
       if (coverImage) {
-        console.log('Uploading cover image to Cloudinary...');
         try {
           const formData = new FormData();
           formData.append('file', coverImage);
@@ -117,7 +112,6 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
           });
           
           coverImageUrl = uploadResponse.url;
-          console.log('Cover image uploaded successfully:', coverImageUrl);
         } catch (uploadError) {
           console.warn('Failed to upload cover image, continuing without it:', uploadError);
           // Continue without the cover image
@@ -149,12 +143,13 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
         throw new Error('End date must be after start date');
       }
       
-      console.log('Creating trip with payload:', payload);
       const response = await apiFetch('/trips/', { method: 'POST', body: JSON.stringify(payload) });
-      console.log('Trip created successfully:', response);
+      
+      // Store the created trip data in localStorage so the itinerary builder can access it
+      localStorage.setItem('currentTrip', JSON.stringify(response));
+      
       onNavigate('itinerary-builder');
     } catch (err) {
-      console.error('Error creating trip:', err);
       setError(err instanceof Error ? err.message : 'Failed to create trip');
     } finally {
       setIsLoading(false);
