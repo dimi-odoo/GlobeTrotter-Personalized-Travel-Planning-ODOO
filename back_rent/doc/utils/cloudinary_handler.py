@@ -34,9 +34,9 @@ async def upload_cover_image(file_like):
     # Upload to Cloudinary with trip cover image preset
     upload_result = cloudinary.uploader.unsigned_upload(
         file_bytes,
-        upload_preset="trip_covers",  # You'll need to create this preset in Cloudinary
+        upload_preset="cover-image",  # You'll need to create this preset in Cloudinary
         resource_type="auto",
-        folder="trip_covers"  # Organize images in a folder
+        folder="cover-image"  # Organize images in a folder
     )
     
     return upload_result.get("secure_url")

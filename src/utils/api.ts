@@ -58,3 +58,61 @@ export async function apiFetch<T>(path: string, options: {
   }
   return (await res.text()) as unknown as T;
 }
+
+// User Profile API Types
+export interface UserProfile {
+  id: number;
+  full_name: string;
+  email: string;
+  role: string;
+  avatar?: string;
+  is_verified: boolean;
+  phone?: string;
+  bio?: string;
+  location?: string;
+  timezone?: string;
+  currency?: string;
+  language?: string;
+  public_profile?: boolean;
+  two_factor_auth?: boolean;
+}
+
+export interface UpdateProfileData {
+  full_name?: string;
+  phone?: string;
+  bio?: string;
+  location?: string;
+  timezone?: string;
+  currency?: string;
+  language?: string;
+  public_profile?: boolean;
+  two_factor_auth?: boolean;
+  avatar?: File;
+}
+
+// User Profile API Functions
+export async function getUserProfile(): Promise<UserProfile> {
+  return apiFetch<UserProfile>('/auth/profile');
+}
+
+export async function updateUserProfile(data: UpdateProfileData): Promise<UserProfile> {
+  const formData = new FormData();
+  
+  // Add all non-file fields
+  Object.entries(data).forEach(([key, value]) => {
+    if (key !== 'avatar' && value !== undefined) {
+      formData.append(key, String(value));
+    }
+  });
+  
+  // Add avatar file if provided
+  if (data.avatar) {
+    formData.append('avatar', data.avatar);
+  }
+  
+  return apiFetch<UserProfile>('/auth/profile', {
+    method: 'PUT',
+    body: formData,
+    isFormData: true
+  });
+}

@@ -5,7 +5,8 @@ from sqlalchemy.exc import SQLAlchemyError
 from typing import Optional
 from doc.database import get_db
 from doc.models.user import User
-from doc.utils.security import hash_password, verify_password
+from doc.utils.security import hash_password, verify_password, get_current_user
+from doc.schemas.user_schema import UserOut
 # from doc.utils.otp_handler import generate_otp
 from doc.utils.cloudinary_handler import upload_avatar
 from doc.utils.jwt_handler import create_access_token
@@ -13,6 +14,66 @@ from doc.config import settings
 import traceback
 
 router = APIRouter()
+
+@router.get("/profile", response_model=UserOut)
+def get_user_profile(current_user: User = Depends(get_current_user)):
+    """Get current user's profile information"""
+    return current_user
+
+@router.put("/profile", response_model=UserOut)
+async def update_user_profile(
+    full_name: Optional[str] = Form(None),
+    phone: Optional[str] = Form(None),
+    bio: Optional[str] = Form(None),
+    location: Optional[str] = Form(None),
+    timezone: Optional[str] = Form(None),
+    currency: Optional[str] = Form(None),
+    language: Optional[str] = Form(None),
+    public_profile: Optional[bool] = Form(None),
+    two_factor_auth: Optional[bool] = Form(None),
+    avatar: UploadFile = File(None),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Update current user's profile information"""
+    try:
+        # Update fields if provided
+        if full_name is not None:
+            current_user.full_name = full_name
+        if phone is not None:
+            current_user.phone = phone
+        if bio is not None:
+            current_user.bio = bio
+        if location is not None:
+            current_user.location = location
+        if timezone is not None:
+            current_user.timezone = timezone
+        if currency is not None:
+            current_user.currency = currency
+        if language is not None:
+            current_user.language = language
+        if public_profile is not None:
+            current_user.public_profile = public_profile
+        if two_factor_auth is not None:
+            current_user.two_factor_auth = two_factor_auth
+            
+        # Handle avatar upload if provided
+        if avatar:
+            try:
+                avatar_url = await upload_avatar(avatar)
+                current_user.avatar = avatar_url
+            except Exception as e:
+                print(f"Avatar upload failed: {e}")
+                # Continue without failing the update
+        
+        db.commit()
+        db.refresh(current_user)
+        return current_user
+        
+    except Exception as e:
+        db.rollback()
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=f"Update failed: {str(e)}")
 
 @router.post("/signup")
 async def signup(
