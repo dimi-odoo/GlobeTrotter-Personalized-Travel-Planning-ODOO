@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Search, Filter, MapPin, Star, DollarSign, Users, Thermometer, ArrowRight } from 'lucide-react';
+import { searchUtils, type SearchFilters, type SearchHistoryItem, type SavedSearch } from '../../utils/search';
 
 type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'budget' | 'profile' | 'admin';
 
@@ -12,6 +13,11 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
   const [selectedRegion, setSelectedRegion] = useState('All');
   const [selectedBudget, setSelectedBudget] = useState('All');
   const [showFilters, setShowFilters] = useState(false);
+  const [minRating, setMinRating] = useState<number>(1);
+  const [minPopularity, setMinPopularity] = useState<number>(0);
+  const [sortBy, setSortBy] = useState<'popularity' | 'rating' | 'cost' | 'name'>('popularity');
+  const [history, setHistory] = useState<SearchHistoryItem[]>(searchUtils.getHistory('city'));
+  const [saved, setSaved] = useState<SavedSearch[]>(searchUtils.getSaved('city'));
 
   const regions = ['All', 'Europe', 'Asia', 'North America', 'South America', 'Africa', 'Oceania'];
   const budgetRanges = ['All', '$0-50/day', '$50-100/day', '$100-200/day', '$200+/day'];
@@ -109,14 +115,91 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
     }
   ];
 
-  const filteredCities = cities.filter(city => {
-    const matchesSearch = city.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         city.country.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesRegion = selectedRegion === 'All' || city.region === selectedRegion;
-    const matchesBudget = selectedBudget === 'All' || true; // Simplified budget filtering
-    
-    return matchesSearch && matchesRegion && matchesBudget;
-  });
+  function parseDailyBudgetRange(dailyBudget: string): { min: number; max: number } | null {
+    const nums = dailyBudget.match(/\d+/g);
+    if (!nums || nums.length === 0) return null;
+    if (nums.length === 1) return { min: Number(nums[0]), max: Number(nums[0]) };
+    return { min: Number(nums[0]), max: Number(nums[1]) };
+  }
+
+  function budgetFilterMatches(cityBudget: string, selected: string): boolean {
+    if (selected === 'All') return true;
+    const map: Record<string, { min?: number; max?: number }> = {
+      '$0-50/day': { max: 50 },
+      '$50-100/day': { min: 50, max: 100 },
+      '$100-200/day': { min: 100, max: 200 },
+      '$200+/day': { min: 200 }
+    };
+    const range = parseDailyBudgetRange(cityBudget);
+    const sel = map[selected];
+    if (!range || !sel) return true;
+    const avg = (range.min + range.max) / 2;
+    if (sel.min != null && avg < sel.min) return false;
+    if (sel.max != null && avg > sel.max) return false;
+    return true;
+  }
+
+  const filteredCities = useMemo(() => {
+    const base = cities.filter(city => {
+      const query = searchQuery.trim().toLowerCase();
+      const matchesSearch = !query || city.name.toLowerCase().includes(query) || city.country.toLowerCase().includes(query);
+      const matchesRegion = selectedRegion === 'All' || city.region === selectedRegion;
+      const matchesBudget = budgetFilterMatches(city.dailyBudget, selectedBudget);
+      const matchesRating = city.rating >= minRating;
+      const matchesPopularity = city.popularity >= minPopularity;
+      return matchesSearch && matchesRegion && matchesBudget && matchesRating && matchesPopularity;
+    });
+
+    const sorted = [...base].sort((a, b) => {
+      switch (sortBy) {
+        case 'rating':
+          return b.rating - a.rating;
+        case 'cost': {
+          const ra = parseDailyBudgetRange(a.dailyBudget);
+          const rb = parseDailyBudgetRange(b.dailyBudget);
+          const avga = ra ? (ra.min + ra.max) / 2 : Number.MAX_SAFE_INTEGER;
+          const avgb = rb ? (rb.min + rb.max) / 2 : Number.MAX_SAFE_INTEGER;
+          return avga - avgb;
+        }
+        case 'name':
+          return a.name.localeCompare(b.name);
+        case 'popularity':
+        default:
+          return b.popularity - a.popularity;
+      }
+    });
+
+    return sorted;
+  }, [cities, searchQuery, selectedRegion, selectedBudget, minRating, minPopularity, sortBy]);
+
+  const getCurrentFilters = (): SearchFilters => ({ selectedRegion, selectedBudget, minRating, minPopularity, sortBy });
+
+  const handleExecuteSearch = () => {
+    const next = searchUtils.addHistory('city', searchQuery, getCurrentFilters());
+    setHistory(next);
+  };
+
+  const handleSaveCurrentSearch = () => {
+    const name = window.prompt('Save search as (name):', searchQuery || 'City search');
+    if (name === null) return;
+    const next = searchUtils.saveSearch('city', name, searchQuery, getCurrentFilters());
+    setSaved(next);
+  };
+
+  const applyHistoryOrSaved = (query: string, filters: SearchFilters) => {
+    setSearchQuery(query);
+    const f: any = filters;
+    if (typeof f.selectedRegion === 'string') setSelectedRegion(f.selectedRegion);
+    if (typeof f.selectedBudget === 'string') setSelectedBudget(f.selectedBudget);
+    if (typeof f.minRating === 'number') setMinRating(f.minRating);
+    if (typeof f.minPopularity === 'number') setMinPopularity(f.minPopularity);
+    if (typeof f.sortBy === 'string') setSortBy(f.sortBy as any);
+  };
+
+  const handleClearHistory = () => {
+    searchUtils.clearHistory('city');
+    setHistory([]);
+  };
 
   const getCostColor = (costIndex: number) => {
     if (costIndex < 100) return 'text-green-600';
@@ -179,6 +262,22 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
               <Filter className="w-4 h-4" />
               <span>Filters</span>
             </button>
+
+            {/* Execute & Save */}
+            <div className="flex gap-2 sm:ml-auto">
+              <button
+                onClick={handleExecuteSearch}
+                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 sm:py-3 rounded-xl font-medium text-sm sm:text-base"
+              >
+                Search
+              </button>
+              <button
+                onClick={handleSaveCurrentSearch}
+                className="bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 px-4 py-2.5 sm:py-3 rounded-xl font-medium text-sm sm:text-base"
+              >
+                Save Search
+              </button>
+            </div>
           </div>
         </div>
 
@@ -187,43 +286,73 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
           <div className="mt-4 sm:mt-6 pt-4 sm:pt-6 border-t border-gray-200">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Min Rating</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Min Rating: {minRating.toFixed(1)}</label>
                 <input
                   type="range"
-                  min="1"
-                  max="5"
-                  step="0.1"
+                  min={1}
+                  max={5}
+                  step={0.1}
+                  value={minRating}
+                  onChange={(e) => setMinRating(Number(e.target.value))}
                   className="w-full"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Climate</label>
-                <select className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm">
-                  <option>Any</option>
-                  <option>Warm</option>
-                  <option>Mild</option>
-                  <option>Cool</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Language</label>
-                <select className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm">
-                  <option>Any</option>
-                  <option>English</option>
-                  <option>Spanish</option>
-                  <option>French</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Time Zone</label>
-                <select className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm">
-                  <option>Any</option>
-                  <option>GMT-5 to GMT+1</option>
-                  <option>GMT+1 to GMT+8</option>
-                  <option>GMT+8 to GMT+12</option>
-                </select>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Min Popularity: {minPopularity}%</label>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={minPopularity}
+                  onChange={(e) => setMinPopularity(Number(e.target.value))}
+                  className="w-full"
+                />
               </div>
             </div>
+
+            {/* History & Saved */}
+            {(history.length > 0 || saved.length > 0) && (
+              <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                {history.length > 0 && (
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <h3 className="text-sm font-semibold text-gray-700">Recent Searches</h3>
+                      <button onClick={handleClearHistory} className="text-xs text-gray-500 hover:text-gray-700">Clear</button>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {history.slice(0, 6).map((h) => (
+                        <button
+                          key={h.id}
+                          onClick={() => applyHistoryOrSaved(h.query, h.filters)}
+                          className="px-3 py-1 rounded-full text-xs bg-gray-100 hover:bg-gray-200 text-gray-700"
+                          title={h.query}
+                        >
+                          {h.query || 'Untitled'}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {saved.length > 0 && (
+                  <div>
+                    <h3 className="text-sm font-semibold text-gray-700 mb-2">Saved Searches</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {saved.slice(0, 6).map((s) => (
+                        <button
+                          key={s.id}
+                          onClick={() => applyHistoryOrSaved(s.query, s.filters)}
+                          className="px-3 py-1 rounded-full text-xs bg-blue-50 hover:bg-blue-100 text-blue-700"
+                          title={s.name}
+                        >
+                          {s.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -233,11 +362,15 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
         <p className="text-sm sm:text-base text-gray-600">
           {filteredCities.length} cities found
         </p>
-        <select className="px-3 py-2 border border-gray-200 rounded-lg text-sm w-full sm:w-auto">
-          <option>Sort by Popularity</option>
-          <option>Sort by Rating</option>
-          <option>Sort by Cost</option>
-          <option>Sort by Name</option>
+        <select
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+          className="px-3 py-2 border border-gray-200 rounded-lg text-sm w-full sm:w-auto"
+        >
+          <option value="popularity">Sort by Popularity</option>
+          <option value="rating">Sort by Rating</option>
+          <option value="cost">Sort by Cost</option>
+          <option value="name">Sort by Name</option>
         </select>
       </div>
 

@@ -217,7 +217,7 @@ const BudgetView: React.FC<BudgetViewProps> = ({ onNavigate }) => {
               {budgetCategories
                 .filter(cat => (cat.spent / cat.budgeted) > 0.75)
                 .map((category, index) => {
-                  const percentage = (category.spent / cat.budgeted) * 100;
+                  const percentage = (category.spent / category.budgeted) * 100;
                   const isOverBudget = category.spent > category.budgeted;
                   
                   return (
