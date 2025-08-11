@@ -22,7 +22,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
   const [coverImagePreview, setCoverImagePreview] = useState<string | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error , setError] = useState<string | null>(null);
   
   const fileInputRef = useRef<HTMLInputElement>(null);
 
