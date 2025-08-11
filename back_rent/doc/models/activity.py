@@ -10,8 +10,6 @@ class Activity(Base):
     name = Column(String(255), nullable=False)
     description = Column(String(1000), nullable=True)
 
-<<<<<<< Current (Your changes)
-=======
     type = Column(String(100), nullable=True)
     duration_minutes = Column(Integer, nullable=True)
     cost_amount = Column(Float, nullable=True)
@@ -23,5 +21,4 @@ class Activity(Base):
     rating = Column(Float, nullable=True)
     reviews = Column(Integer, nullable=True)
 
->>>>>>> Incoming (Background Agent changes)
     itinerary = relationship("Itinerary", backref="activities")

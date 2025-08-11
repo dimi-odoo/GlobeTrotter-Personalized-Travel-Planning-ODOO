@@ -7,8 +7,6 @@ class City(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(255), nullable=False)
     country = Column(String(255), nullable=False)
-<<<<<<< Current (Your changes)
-=======
 
     # Optional metadata used by frontend
     region = Column(String(100), nullable=True)
@@ -21,4 +19,3 @@ class City(Base):
     highlights = Column(String(1000), nullable=True)  # comma-separated list
     image_url = Column(String(1024), nullable=True)
     description = Column(String(1000), nullable=True)
->>>>>>> Incoming (Background Agent changes)

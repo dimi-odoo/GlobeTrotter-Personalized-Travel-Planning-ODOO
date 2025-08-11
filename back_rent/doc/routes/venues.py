@@ -27,7 +27,7 @@ def list_venues(db: Session = Depends(get_db), city_id: Optional[int] = None, q:
 
 @router.get("/{venue_id}", response_model=VenueOut)
 def get_venue(venue_id: int, db: Session = Depends(get_db)):
-    v = db.query(Venue).get(venue_id)
+    v = db.get(Venue, venue_id)
     if not v:
         raise HTTPException(status_code=404, detail="Venue not found")
     return v
