@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Calendar, MapPin, Upload, Save } from 'lucide-react';
+import { apiFetch } from '../../utils/api';
 
 type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'profile' | 'admin';
 
@@ -18,6 +19,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
     isPublic: false
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleInputChange = (field: string, value: string | boolean) => {
     setTripData(prev => ({ ...prev, [field]: value }));
@@ -26,12 +28,26 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
+    setError(null);
+
+    try {
+      const payload = {
+        name: tripData.title,
+        description: tripData.description || undefined,
+        start_date: tripData.startDate,
+        end_date: tripData.endDate,
+        destinations: tripData.destinations || undefined,
+        estimated_budget: tripData.budget ? Number(String(tripData.budget).replace(/[^0-9.]/g, '')) : undefined,
+        is_public: tripData.isPublic,
+        cover_image: undefined
+      };
+      await apiFetch('/trips/', { method: 'POST', body: JSON.stringify(payload) });
       onNavigate('itinerary-builder');
-    }, 1000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create trip');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const inspirationImages = [
@@ -212,6 +228,8 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
                 Cancel
               </button>
             </div>
+
+            {error && <div className="text-sm text-red-600">{error}</div>}
           </form>
         </div>
 
