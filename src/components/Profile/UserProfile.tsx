@@ -25,16 +25,15 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
     timezone: 'America/New_York',
     currency: 'USD',
     language: 'en',
-    emailNotifications: true,
-    pushNotifications: true,
     publicProfile: false,
     twoFactorAuth: false,
     profilePictureUrl: 'https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=128'
   });
 
+  //handles the input
   const handleInputChange = (field: string, value: string | boolean) => {
     setProfileData(prev => ({ ...prev, [field]: value }));
-  };
+  }
 
   const handleProfilePictureChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -111,7 +110,6 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
   const menuItems = [
     { key: 'profile', label: 'Profile Information', icon: User },
     { key: 'preferences', label: 'Travel Preferences', icon: Settings },
-    { key: 'notifications', label: 'Notifications', icon: Bell },
     { key: 'privacy', label: 'Privacy & Security', icon: Shield },
     { key: 'destinations', label: 'Saved Destinations', icon: MapPin }
   ];
@@ -342,47 +340,6 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
                       <option value="Europe/London">GMT (London)</option>
                       <option value="Europe/Paris">CET (Paris)</option>
                     </select>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Notifications */}
-            {activeSection === 'notifications' && (
-              <div>
-                <h2 className="text-xl font-semibold text-gray-900 mb-6">Notification Preferences</h2>
-                
-                <div className="space-y-6">
-                  <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
-                    <div>
-                      <h4 className="font-medium text-gray-900">Email Notifications</h4>
-                      <p className="text-sm text-gray-600">Receive trip updates and reminders via email</p>
-                    </div>
-                    <label className="relative inline-flex items-center cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={profileData.emailNotifications}
-                        onChange={(e) => handleInputChange('emailNotifications', e.target.checked)}
-                        className="sr-only peer"
-                      />
-                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                    </label>
-                  </div>
-
-                  <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
-                    <div>
-                      <h4 className="font-medium text-gray-900">Push Notifications</h4>
-                      <p className="text-sm text-gray-600">Get instant alerts on your mobile device</p>
-                    </div>
-                    <label className="relative inline-flex items-center cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={profileData.pushNotifications}
-                        onChange={(e) => handleInputChange('pushNotifications', e.target.checked)}
-                        className="sr-only peer"
-                      />
-                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                    </label>
                   </div>
                 </div>
               </div>
