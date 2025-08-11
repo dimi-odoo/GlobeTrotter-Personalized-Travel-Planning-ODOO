@@ -1,7 +1,8 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { User, Settings, Globe, Bell, Shield, CreditCard, MapPin, Calendar, Save, Edit, Trash2 } from 'lucide-react';
 import ConfirmationModal from './ConfirmationModal';
 import ChangePasswordModal from './ChangePasswordModal';
+import { getUserProfile, updateUserProfile, UserProfile as UserProfileType } from '../../utils/api';
 
 
 type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'city-search' | 'activity-search' | 'profile' | 'admin';
@@ -17,41 +18,139 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
   const [isDeleteModalOpen, setDeleteModalOpen] = useState(false);
   const [isChangePasswordModalOpen, setChangePasswordModalOpen] = useState(false);
   const [is2FAModalOpen, set2FAModalOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  
   const [profileData, setProfileData] = useState({
-    firstName: 'John',
-    lastName: 'Doe',
-    email: 'john.doe@example.com',
-    phone: '+1 (555) 123-4567',
-    bio: 'Travel enthusiast exploring the world one city at a time',
-    location: 'New York, USA',
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    bio: '',
+    location: '',
     timezone: 'America/New_York',
     currency: 'USD',
     language: 'en',
     publicProfile: false,
     twoFactorAuth: false,
-    profilePictureUrl: 'https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=128'
+    profilePictureUrl: ''
   });
+
+  // Fetch user profile data on component mount
+  useEffect(() => {
+    fetchUserProfile();
+  }, []);
+
+  const fetchUserProfile = async () => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      const userData = await getUserProfile();
+      
+      // Split full_name into first and last name
+      const nameParts = userData.full_name.split(' ');
+      const firstName = nameParts[0] || '';
+      const lastName = nameParts.slice(1).join(' ') || '';
+      
+      setProfileData({
+        firstName,
+        lastName,
+        email: userData.email,
+        phone: userData.phone || '',
+        bio: userData.bio || '',
+        location: userData.location || '',
+        timezone: userData.timezone || 'America/New_York',
+        currency: userData.currency || 'USD',
+        language: userData.language || 'en',
+        publicProfile: userData.public_profile || false,
+        twoFactorAuth: userData.two_factor_auth || false,
+        profilePictureUrl: userData.avatar || ''
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load profile data');
+      console.error('Error fetching user profile:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSaveProfile = async () => {
+    try {
+      setIsSaving(true);
+      setError(null);
+      
+      const fullName = `${profileData.firstName} ${profileData.lastName}`.trim();
+      
+      await updateUserProfile({
+        full_name: fullName,
+        phone: profileData.phone,
+        bio: profileData.bio,
+        location: profileData.location,
+        timezone: profileData.timezone,
+        currency: profileData.currency,
+        language: profileData.language,
+        public_profile: profileData.publicProfile,
+        two_factor_auth: profileData.twoFactorAuth
+      });
+      
+      // Show success message or handle as needed
+      console.log('Profile updated successfully');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update profile');
+      console.error('Error updating profile:', err);
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   //handles the input
   const handleInputChange = (field: string, value: string | boolean) => {
     setProfileData(prev => ({ ...prev, [field]: value }));
   }
 
-
-  const handleProfilePictureChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleProfilePictureChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      // Using FileReader to get a data URL for the image
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        handleInputChange('profilePictureUrl', reader.result as string);
-      };
-      reader.readAsDataURL(file);
+      try {
+        setIsSaving(true);
+        setError(null);
+        
+        await updateUserProfile({ avatar: file });
+        
+        // Update the profile picture URL
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          handleInputChange('profilePictureUrl', reader.result as string);
+        };
+        reader.readAsDataURL(file);
+        
+        console.log('Profile picture updated successfully');
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to update profile picture');
+        console.error('Error updating profile picture:', err);
+      } finally {
+        setIsSaving(false);
+      }
     }
   };
 
-  const handleDeleteProfilePicture = () => {
-    handleInputChange('profilePictureUrl', '');
+  const handleDeleteProfilePicture = async () => {
+    try {
+      setIsSaving(true);
+      setError(null);
+      
+      // Set avatar to null to remove it
+      await updateUserProfile({ avatar: undefined });
+      handleInputChange('profilePictureUrl', '');
+      
+      console.log('Profile picture removed successfully');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to remove profile picture');
+      console.error('Error removing profile picture:', err);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleDeleteProfile = () => {
@@ -117,12 +216,30 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
     { key: 'destinations', label: 'Saved Destinations', icon: MapPin }
   ];
 
+  if (isLoading) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="flex items-center justify-center min-h-96">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p className="text-gray-600">Loading profile data...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-900 mb-2">Profile & Settings</h1>
         <p className="text-gray-600">Manage your account and travel preferences</p>
+        {error && (
+          <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+            <p className="text-red-700">{error}</p>
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
@@ -225,9 +342,13 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
               <div>
                 <div className="flex items-center justify-between mb-6">
                   <h2 className="text-xl font-semibold text-gray-900">Profile Information</h2>
-                  <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium flex items-center space-x-2 transition-colors">
+                  <button 
+                    onClick={handleSaveProfile}
+                    disabled={isSaving}
+                    className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white px-4 py-2 rounded-lg font-medium flex items-center space-x-2 transition-colors"
+                  >
                     <Save className="w-4 h-4" />
-                    <span>Save Changes</span>
+                    <span>{isSaving ? 'Saving...' : 'Save Changes'}</span>
                   </button>
                 </div>
 
@@ -298,7 +419,17 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
             {/* Travel Preferences */}
             {activeSection === 'preferences' && (
               <div>
-                <h2 className="text-xl font-semibold text-gray-900 mb-6">Travel Preferences</h2>
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="text-xl font-semibold text-gray-900">Travel Preferences</h2>
+                  <button 
+                    onClick={handleSaveProfile}
+                    disabled={isSaving}
+                    className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white px-4 py-2 rounded-lg font-medium flex items-center space-x-2 transition-colors"
+                  >
+                    <Save className="w-4 h-4" />
+                    <span>{isSaving ? 'Saving...' : 'Save Changes'}</span>
+                  </button>
+                </div>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
@@ -351,7 +482,17 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
             {/* Privacy & Security */}
             {activeSection === 'privacy' && (
               <div>
-                <h2 className="text-xl font-semibold text-gray-900 mb-6">Privacy & Security</h2>
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="text-xl font-semibold text-gray-900">Privacy & Security</h2>
+                  <button 
+                    onClick={handleSaveProfile}
+                    disabled={isSaving}
+                    className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white px-4 py-2 rounded-lg font-medium flex items-center space-x-2 transition-colors"
+                  >
+                    <Save className="w-4 h-4" />
+                    <span>{isSaving ? 'Saving...' : 'Save Changes'}</span>
+                  </button>
+                </div>
                 
                 <div className="space-y-6">
                   <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">

@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Boolean
+from sqlalchemy import Column, Integer, String, Boolean, Text
 from doc.database import Base
 
 class User(Base):
@@ -12,3 +12,13 @@ class User(Base):
     avatar = Column(String(1024), nullable=True)
     is_verified = Column(Boolean, default=False)
     otp = Column(String(20), nullable=True)
+    
+    # Additional profile fields
+    phone = Column(String(50), nullable=True)
+    bio = Column(Text, nullable=True)
+    location = Column(String(255), nullable=True)
+    timezone = Column(String(100), default="America/New_York")
+    currency = Column(String(10), default="USD")
+    language = Column(String(10), default="en")
+    public_profile = Column(Boolean, default=False)
+    two_factor_auth = Column(Boolean, default=False)

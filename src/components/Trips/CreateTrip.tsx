@@ -97,8 +97,21 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
     setError(null);
 
     try {
-      // If there's a cover image, send the preview data URL directly
-      let coverImageUrl: string | undefined = coverImagePreview || undefined;
+      let coverImageUrl: string | undefined = undefined;
+
+      // If there's a cover image, upload it to Cloudinary first
+      if (coverImage) {
+        const formData = new FormData();
+        formData.append('file', coverImage);
+        
+        const uploadResponse = await apiFetch<{ url: string }>('/upload/cover-image', {
+          method: 'POST',
+          body: formData,
+          isFormData: true
+        });
+        
+        coverImageUrl = uploadResponse.url;
+      }
 
       const payload = {
         title: tripData.title,
