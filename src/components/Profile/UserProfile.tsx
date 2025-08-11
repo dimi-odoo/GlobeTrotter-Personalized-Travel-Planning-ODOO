@@ -3,6 +3,7 @@ import { User, Settings, Globe, Bell, Shield, CreditCard, MapPin, Calendar, Save
 import ConfirmationModal from './ConfirmationModal';
 import ChangePasswordModal from './ChangePasswordModal';
 
+
 type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'city-search' | 'activity-search' | 'profile' | 'admin';
 
 interface UserProfileProps {
@@ -10,6 +11,7 @@ interface UserProfileProps {
 }
 
 const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
+
   const [activeSection, setActiveSection] = useState('profile');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDeleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -34,6 +36,7 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
   const handleInputChange = (field: string, value: string | boolean) => {
     setProfileData(prev => ({ ...prev, [field]: value }));
   }
+
 
   const handleProfilePictureChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];

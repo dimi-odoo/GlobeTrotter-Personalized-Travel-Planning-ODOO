@@ -80,7 +80,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             <img 
               src="/assests/logo.png" 
               alt="GlobeTrotter" 
-              className="w-12 h-12 sm:w-16 sm:h-16"
+              className="h-10 sm:w-20 sm:h-20"
             />
             <div>
               <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1 sm:mb-2">Welcome back, John!</h1>
@@ -146,8 +146,6 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             <h3 className="text-base sm:text-lg font-semibold mb-1 sm:mb-2">Explore Cities</h3>
             <p className="text-teal-100 text-sm">Discover new destinations</p>
           </button>
-
-
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
