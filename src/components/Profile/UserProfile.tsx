@@ -5,6 +5,7 @@ import ConfirmationModal from './ConfirmationModal';
 import ChangePasswordModal from './ChangePasswordModal';
 import { getUserProfile, updateUserProfile, UserProfile as UserProfileType, getTrips, Trip } from '../../utils/api';
 import { ROUTES } from '../../utils/navigation';
+import CurrencyConverter from '../CurrencyConverter';
 
 interface UserProfileProps {
   onNavigate: (screen: any) => void;
@@ -29,8 +30,8 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
     phone: '',
     bio: '',
     location: '',
-    timezone: 'America/New_York',
-    currency: 'USD',
+    timezone: 'Asia/Kolkata',
+    currency: 'INR',
     language: 'en',
     publicProfile: false,
     twoFactorAuth: false,
@@ -141,8 +142,8 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
         phone: userData.phone || '',
         bio: userData.bio || '',
         location: userData.location || '',
-        timezone: userData.timezone || 'America/New_York',
-        currency: userData.currency || 'USD',
+        timezone: userData.timezone || 'Asia/Kolkata',
+        currency: userData.currency || 'INR',
         language: userData.language || 'en',
         publicProfile: userData.public_profile || false,
         twoFactorAuth: userData.two_factor_auth || false,
@@ -568,10 +569,16 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
                       onChange={(e) => handleInputChange('currency', e.target.value)}
                       className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                     >
-                      <option value="USD">USD - US Dollar</option>
-                      <option value="EUR">EUR - Euro</option>
-                      <option value="GBP">GBP - British Pound</option>
-                      <option value="JPY">JPY - Japanese Yen</option>
+                      <option value="INR">INR - Indian Rupee (₹)</option>
+                      <option value="USD">USD - US Dollar ($)</option>
+                      <option value="EUR">EUR - Euro (€)</option>
+                      <option value="GBP">GBP - British Pound (£)</option>
+                      <option value="JPY">JPY - Japanese Yen (¥)</option>
+                      <option value="CAD">CAD - Canadian Dollar (C$)</option>
+                      <option value="AUD">AUD - Australian Dollar (A$)</option>
+                      <option value="CHF">CHF - Swiss Franc</option>
+                      <option value="CNY">CNY - Chinese Yuan (¥)</option>
+                      <option value="SGD">SGD - Singapore Dollar (S$)</option>
                     </select>
                   </div>
 
@@ -596,14 +603,29 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
                       onChange={(e) => handleInputChange('timezone', e.target.value)}
                       className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                     >
-                      <option value="America/New_York">Eastern Time (EST)</option>
-                      <option value="America/Chicago">Central Time (CST)</option>
-                      <option value="America/Denver">Mountain Time (MST)</option>
-                      <option value="America/Los_Angeles">Pacific Time (PST)</option>
-                      <option value="Europe/London">GMT (London)</option>
-                      <option value="Europe/Paris">CET (Paris)</option>
+                      <option value="Asia/Kolkata">IST - Indian Standard Time (UTC+5:30)</option>
+                      <option value="America/New_York">EST - Eastern Standard Time (UTC-5)</option>
+                      <option value="America/Chicago">CST - Central Standard Time (UTC-6)</option>
+                      <option value="America/Denver">MST - Mountain Standard Time (UTC-7)</option>
+                      <option value="America/Los_Angeles">PST - Pacific Standard Time (UTC-8)</option>
+                      <option value="Europe/London">GMT - Greenwich Mean Time (UTC+0)</option>
+                      <option value="Europe/Paris">CET - Central European Time (UTC+1)</option>
+                      <option value="Asia/Tokyo">JST - Japan Standard Time (UTC+9)</option>
+                      <option value="Asia/Shanghai">CST - China Standard Time (UTC+8)</option>
+                      <option value="Australia/Sydney">AEST - Australian Eastern Standard Time (UTC+10)</option>
+                      <option value="Asia/Dubai">GST - Gulf Standard Time (UTC+4)</option>
+                      <option value="Asia/Singapore">SGT - Singapore Time (UTC+8)</option>
+                      <option value="Europe/Moscow">MSK - Moscow Standard Time (UTC+3)</option>
+                      <option value="America/Toronto">EST - Eastern Standard Time (UTC-5)</option>
+                      <option value="America/Vancouver">PST - Pacific Standard Time (UTC-8)</option>
                     </select>
                   </div>
+                </div>
+
+                {/* Currency Converter */}
+                <div className="mt-8">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Currency Converter</h3>
+                  <CurrencyConverter />
                 </div>
               </div>
             )}

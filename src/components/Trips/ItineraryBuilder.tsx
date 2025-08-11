@@ -16,6 +16,8 @@ import {
   createActivity,
   deleteActivity
 } from '../../utils/api';
+import { formatCurrencyForUser, getUserPreferredCurrency } from '../../utils/currency';
+import ActivitySelectionModal from './ActivitySelectionModal';
 
 interface ItineraryBuilderProps {
   onNavigate: (screen: any) => void;
@@ -36,6 +38,8 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
   const [isSaving, setIsSaving] = useState(false);
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isActivityModalOpen, setIsActivityModalOpen] = useState(false);
+  const [selectedDayForActivity, setSelectedDayForActivity] = useState<number>(0);
   const navigate = useNavigate();
 
   // Load trip and itinerary data
@@ -116,27 +120,7 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
     loadTripData();
   }, [navigate]);
 
-  // Handle selected activity from ActivitySearch
-  useEffect(() => {
-    const selectedActivity = localStorage.getItem('selectedActivity');
-    if (selectedActivity) {
-      try {
-        const activityData = JSON.parse(selectedActivity);
-        const selectedDayIndex = localStorage.getItem('selectedDayIndex');
-        
-        if (selectedDayIndex !== null) {
-          const dayIndex = parseInt(selectedDayIndex);
-          addActivityToDay(dayIndex, activityData);
-        }
-        
-        // Clean up
-        localStorage.removeItem('selectedActivity');
-        localStorage.removeItem('selectedDayIndex');
-      } catch (error) {
-        console.error('Error processing selected activity:', error);
-      }
-    }
-  }, [itinerary]); // Re-run when itinerary changes
+
 
   const activityTypes = [
     { type: 'sightseeing', color: 'bg-blue-100 text-blue-800', icon: '🏛️' },
@@ -282,9 +266,10 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
     try {
       const day = itinerary[dayIndex];
       
-      // Create activity in database
-      const newActivity = await createActivity({
-        itinerary_id: day.id || 0, // This will be updated after saving
+      // Create a temporary activity object for local state
+      const tempActivity: Activity = {
+        id: Date.now(), // Temporary ID for local state
+        itinerary_id: day.id || 0,
         name: activityData.title,
         description: activityData.description,
         category: activityData.type.toLowerCase(),
@@ -293,13 +278,50 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
         cost_amount: parseFloat(activityData.price.replace('$', '')),
         currency: 'USD',
         image_url: activityData.image,
-        is_featured: false
-      });
+        is_featured: false,
+        time: '09:00', // Default time
+        notes: activityData.highlights?.join(', ') || '',
+        booking_required: false,
+        current_bookings: 0,
+        total_reviews: activityData.reviews || 0,
+        is_active: true,
+        created_at: new Date().toISOString(),
+        rating: activityData.rating || 0
+      };
 
-      // Update local state
+      // Update local state immediately
       const updatedItinerary = [...itinerary];
-      updatedItinerary[dayIndex].activities.push(newActivity);
+      updatedItinerary[dayIndex].activities.push(tempActivity);
       setItinerary(updatedItinerary);
+
+      // If the day has an ID, try to save to database
+      if (day.id) {
+        try {
+          const newActivity = await createActivity({
+            itinerary_id: day.id,
+            name: activityData.title,
+            description: activityData.description,
+            category: activityData.type.toLowerCase(),
+            location: activityData.city,
+            duration_minutes: parseInt(activityData.duration.split(' ')[0]) * 60,
+            cost_amount: parseFloat(activityData.price.replace('$', '')),
+            currency: 'USD',
+            image_url: activityData.image,
+            is_featured: false
+          });
+
+          // Update the temporary activity with the real ID
+          const finalItinerary = [...updatedItinerary];
+          const activityIndex = finalItinerary[dayIndex].activities.findIndex(a => a.id === tempActivity.id);
+          if (activityIndex !== -1) {
+            finalItinerary[dayIndex].activities[activityIndex] = { ...tempActivity, id: newActivity.id };
+            setItinerary(finalItinerary);
+          }
+        } catch (dbError) {
+          console.error('Error saving activity to database:', dbError);
+          // Activity is already in local state, so we don't need to show an error
+        }
+      }
 
     } catch (error) {
       console.error('Error adding activity:', error);
@@ -318,8 +340,12 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
   };
 
   const getTotalDayCost = (activities: Activity[]) => {
+    const userCurrency = getUserPreferredCurrency();
     return activities.reduce((total, activity) => {
-      return total + (activity.cost_amount || 0);
+      const convertedAmount = formatCurrencyForUser(activity.cost_amount || 0, activity.currency || 'INR', userCurrency);
+      // Extract numeric value from formatted string
+      const numericValue = parseFloat(convertedAmount.replace(/[^\d.,]/g, '').replace(',', '.'));
+      return total + (isNaN(numericValue) ? 0 : numericValue);
     }, 0);
   };
 
@@ -390,9 +416,17 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
   };
 
   const handleAddActivity = (dayIndex: number) => {
-    // Store the selected day index for activity search
-    localStorage.setItem('selectedDayIndex', dayIndex.toString());
-    onNavigate(ROUTES.ACTIVITY_SEARCH);
+    console.log('handleAddActivity called with dayIndex:', dayIndex);
+    setSelectedDayForActivity(dayIndex);
+    setIsActivityModalOpen(true);
+  };
+
+  const handleActivitySelect = (activityData: any) => {
+    console.log('Activity selected:', activityData);
+    addActivityToDay(selectedDayForActivity, activityData);
+    
+    // Show success notification
+    alert(`"${activityData.title}" has been added to Day ${selectedDayForActivity + 1}!`);
   };
 
   const refreshItineraryData = async () => {
@@ -626,6 +660,14 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
                         >
                           <GripVertical className="w-5 h-5 text-gray-400 cursor-grab opacity-0 group-hover:opacity-100 transition-opacity" />
                           
+                          {activity.image_url && (
+                            <img
+                              src={activity.image_url}
+                              alt={activity.name}
+                              className="w-16 h-16 rounded-lg object-cover flex-shrink-0"
+                            />
+                          )}
+                          
                           <div className="flex-1">
                             <div className="flex items-center justify-between mb-2">
                               <div className="flex items-center space-x-3">
@@ -648,7 +690,9 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
                                 </div>
                               )}
                               <span>Duration: {activity.duration_minutes ? `${Math.floor(activity.duration_minutes / 60)}h` : 'N/A'}</span>
-                              <span className="font-medium text-green-600">${activity.cost_amount || 0}</span>
+                              <span className="font-medium text-green-600">
+                                {formatCurrencyForUser(activity.cost_amount || 0, activity.currency || 'INR', getUserPreferredCurrency())}
+                              </span>
                             </div>
                           </div>
 
@@ -728,7 +772,11 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
                 <div className="flex justify-between">
                   <span className="text-gray-600">Total Budget</span>
                   <span className="text-lg font-bold text-blue-600">
-                    ${itinerary.reduce((total, day) => total + getTotalDayCost(day.activities), 0)}
+                    {formatCurrencyForUser(
+                      itinerary.reduce((total, day) => total + getTotalDayCost(day.activities), 0),
+                      getUserPreferredCurrency(),
+                      getUserPreferredCurrency()
+                    )}
                   </span>
                 </div>
               </div>
@@ -777,6 +825,14 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
         </div>
       </div>
         )}
+
+      {/* Activity Selection Modal */}
+      <ActivitySelectionModal
+        isOpen={isActivityModalOpen}
+        onClose={() => setIsActivityModalOpen(false)}
+        onActivitySelect={handleActivitySelect}
+        selectedDayIndex={selectedDayForActivity}
+      />
     </div>
   );
 };

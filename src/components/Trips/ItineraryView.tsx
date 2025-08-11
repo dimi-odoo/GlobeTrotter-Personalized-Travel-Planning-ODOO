@@ -2,22 +2,17 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Share, Copy, Calendar, MapPin, Clock, Download, Edit, GripVertical, MoreVertical, Eye, EyeOff } from 'lucide-react';
 import { ROUTES } from '../../utils/navigation';
+import { 
+  Trip, 
+  ItineraryWithActivities, 
+  Activity, 
+  getTrip, 
+  getItinerariesWithActivities 
+} from '../../utils/api';
+import { formatCurrencyForUser, getUserPreferredCurrency } from '../../utils/currency';
 
 interface ItineraryViewProps {
   onNavigate: (screen: any) => void;
-}
-
-interface Trip {
-  id: number;
-  title: string;
-  description?: string;
-  start_date: string;
-  end_date: string;
-  destinations?: string;
-  estimated_budget?: number;
-  is_public: boolean;
-  cover_image?: string;
-  user_id: number;
 }
 
 const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
@@ -26,26 +21,41 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
   const [draggedActivity, setDraggedActivity] = useState<number | null>(null);
   const [showDetails, setShowDetails] = useState<{[key: number]: boolean}>({});
   const [trip, setTrip] = useState<Trip | null>(null);
+  const [itineraries, setItineraries] = useState<ItineraryWithActivities[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
 
-  // Load trip data from localStorage
+  // Load trip and itinerary data
   useEffect(() => {
-    const tripData = localStorage.getItem('currentTrip');
-    if (tripData) {
+    const loadTripData = async () => {
       try {
+        setIsLoading(true);
+        setError(null);
+        
+        // Get trip data from localStorage
+        const tripData = localStorage.getItem('currentTrip');
+        if (!tripData) {
+          navigate(ROUTES.TRIPS);
+          return;
+        }
+
         const parsedTrip = JSON.parse(tripData);
         setTrip(parsedTrip);
+
+        // Fetch itinerary data with activities from the database
+        const itineraryData = await getItinerariesWithActivities(parsedTrip.id);
+        setItineraries(itineraryData);
+        
       } catch (error) {
-        console.error('Error parsing trip data:', error);
-        // Redirect back to trips list if there's an error
-        navigate(ROUTES.TRIPS);
+        console.error('Error loading trip data:', error);
+        setError('Failed to load trip data. Please try again.');
+      } finally {
+        setIsLoading(false);
       }
-    } else {
-      // No trip data found, redirect to trips list
-      navigate(ROUTES.TRIPS);
-    }
-    setIsLoading(false);
+    };
+
+    loadTripData();
   }, [navigate]);
 
   const handleBackToTrips = () => {
@@ -64,116 +74,42 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
     }
   };
 
-  // Sample itinerary data (in a real app, this would come from the backend)
-  const itinerary = [
-    {
-      date: '2024-03-15',
-      day: 'Day 1',
-      city: 'Paris',
-      activities: [
-        {
-          id: 1,
-          title: 'Arrival & Check-in',
-          type: 'accommodation',
-          time: '14:00',
-          duration: '2 hours',
-          location: 'Hotel Le Marais',
-          cost: '$150',
-          description: 'Arrive at Charles de Gaulle Airport and check into hotel',
-          image: 'https://images.pexels.com/photos/164595/pexels-photo-164595.jpeg?auto=compress&cs=tinysrgb&w=300',
-          notes: 'Remember to have passport and booking confirmation ready'
-        },
-        {
-          id: 2,
-          title: 'Eiffel Tower Visit',
-          type: 'sightseeing',
-          time: '16:30',
-          duration: '3 hours',
-          location: 'Champ de Mars',
-          cost: '$25',
-          description: 'Visit the iconic Eiffel Tower and enjoy sunset views',
-          image: 'https://images.pexels.com/photos/1194713/pexels-photo-1194713.jpeg?auto=compress&cs=tinysrgb&w=300',
-          notes: 'Book tickets in advance to avoid long queues'
-        },
-        {
-          id: 3,
-          title: 'Seine River Cruise',
-          type: 'activity',
-          time: '20:00',
-          duration: '1.5 hours',
-          location: 'Pont Neuf',
-          cost: '$18',
-          description: 'Evening cruise along the Seine with dinner',
-          image: 'https://images.pexels.com/photos/1308940/pexels-photo-1308940.jpeg?auto=compress&cs=tinysrgb&w=300',
-          notes: 'Dress warmly for evening cruise'
-        }
-      ]
-    },
-    {
-      date: '2024-03-16',
-      day: 'Day 2',
-      city: 'Paris',
-      activities: [
-        {
-          id: 4,
-          title: 'Louvre Museum',
-          type: 'museum',
-          time: '09:00',
-          duration: '4 hours',
-          location: 'Rue de Rivoli',
-          cost: '$20',
-          description: 'Explore world-famous artworks including the Mona Lisa',
-          image: 'https://images.pexels.com/photos/2675266/pexels-photo-2675266.jpeg?auto=compress&cs=tinysrgb&w=300',
-          notes: 'Free entry on first Sunday of month'
-        },
-        {
-          id: 5,
-          title: 'Lunch at Café de Flore',
-          type: 'dining',
-          time: '13:00',
-          duration: '1.5 hours',
-          location: 'Saint-Germain',
-          cost: '$45',
-          description: 'Traditional French lunch at historic café',
-          image: 'https://images.pexels.com/photos/941861/pexels-photo-941861.jpeg?auto=compress&cs=tinysrgb&w=300',
-          notes: 'Try the croque monsieur'
-        }
-      ]
-    },
-    {
-      date: '2024-03-17',
-      day: 'Day 3',
-      city: 'Rome',
-      activities: [
-        {
-          id: 6,
-          title: 'Colosseum Tour',
-          type: 'sightseeing',
-          time: '10:00',
-          duration: '3 hours',
-          location: 'Piazza del Colosseo',
-          cost: '$30',
-          description: 'Explore the ancient Roman amphitheater',
-          image: 'https://images.pexels.com/photos/1701595/pexels-photo-1701595.jpeg?auto=compress&cs=tinysrgb&w=300',
-          notes: 'Book guided tour for better experience'
-        }
-      ]
-    }
-  ];
-
   const activityTypes = {
     sightseeing: { color: 'bg-blue-100 text-blue-800', icon: '🏛️' },
     activity: { color: 'bg-green-100 text-green-800', icon: '🎯' },
     dining: { color: 'bg-orange-100 text-orange-800', icon: '🍽️' },
     accommodation: { color: 'bg-purple-100 text-purple-800', icon: '🏨' },
     museum: { color: 'bg-red-100 text-red-800', icon: '🎨' },
-    transport: { color: 'bg-gray-100 text-gray-800', icon: '🚗' }
+    transport: { color: 'bg-gray-100 text-gray-800', icon: '🚗' },
+    entertainment: { color: 'bg-pink-100 text-pink-800', icon: '🎭' },
+    shopping: { color: 'bg-yellow-100 text-yellow-800', icon: '🛍️' },
+    nature: { color: 'bg-emerald-100 text-emerald-800', icon: '🌿' },
+    adventure: { color: 'bg-indigo-100 text-indigo-800', icon: '🏔️' }
+  };
+
+  const getActivityTypeStyle = (category: string) => {
+    // Map database categories to display styles
+    const categoryMap: { [key: string]: string } = {
+      'sightseeing': 'sightseeing',
+      'museum': 'museum',
+      'restaurant': 'dining',
+      'hotel': 'accommodation',
+      'transport': 'transport',
+      'entertainment': 'entertainment',
+      'shopping': 'shopping',
+      'nature': 'nature',
+      'adventure': 'adventure',
+      'activity': 'activity'
+    };
+    
+    const mappedCategory = categoryMap[category.toLowerCase()] || 'activity';
+    return activityTypes[mappedCategory as keyof typeof activityTypes] || activityTypes.activity;
   };
 
   const getTotalCost = () => {
-    return itinerary.reduce((total, day) => 
+    return itineraries.reduce((total, day) => 
       total + day.activities.reduce((dayTotal, activity) => 
-        dayTotal + parseFloat(activity.cost.replace('$', '')), 0), 0);
+        dayTotal + (activity.cost_amount || 0), 0), 0);
   };
 
   const handleDragStart = (activityId: number) => {
@@ -198,7 +134,19 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
     // You could add a toast notification here
   };
 
+  const formatDuration = (minutes: number | null | undefined) => {
+    if (!minutes) return 'N/A';
+    if (minutes < 60) return `${minutes} min`;
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
+    if (remainingMinutes === 0) return `${hours}h`;
+    return `${hours}h ${remainingMinutes}min`;
+  };
 
+  const formatCost = (amount: number | null | undefined, currency: string) => {
+    if (amount === null || amount === undefined) return 'N/A';
+    return `${currency} ${amount.toFixed(2)}`;
+  };
 
   if (isLoading) {
     return (
@@ -208,6 +156,28 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
             <p className="text-gray-600">Loading trip data...</p>
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="text-center">
+          <p className="text-red-600 mb-4">{error}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-xl font-medium mr-4"
+          >
+            Retry
+          </button>
+          <button
+            onClick={() => navigate(ROUTES.TRIPS)}
+            className="bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-xl font-medium"
+          >
+            Back to Trips
+          </button>
         </div>
       </div>
     );
@@ -223,6 +193,23 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
             className="mt-4 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-xl font-medium"
           >
             Back to Trips
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (itineraries.length === 0) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="text-center">
+          <h1 className="text-3xl font-bold text-gray-900 mb-4">{trip.title}</h1>
+          <p className="text-gray-600 mb-6">No itinerary has been created for this trip yet.</p>
+          <button
+            onClick={handleEditItinerary}
+            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-xl font-medium"
+          >
+            Create Itinerary
           </button>
         </div>
       </div>
@@ -294,7 +281,9 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
                 <span className="font-medium">{trip.destinations || 'Multiple destinations'}</span>
               </div>
             </div>
-            <p className="text-2xl font-bold">${trip.estimated_budget?.toLocaleString() || getTotalCost().toLocaleString()} Total Budget</p>
+            <p className="text-2xl font-bold">
+              {formatCost(trip.estimated_budget || getTotalCost(), getUserPreferredCurrency())} Total Budget
+            </p>
           </div>
         </div>
 
@@ -318,10 +307,10 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
       {/* Timeline View */}
       {viewMode === 'timeline' && (
         <div className="space-y-8">
-          {itinerary.map((day, dayIndex) => (
-            <div key={dayIndex} className="relative">
+          {itineraries.map((day, dayIndex) => (
+            <div key={day.id} className="relative">
               {/* Timeline Line */}
-              {dayIndex !== itinerary.length - 1 && (
+              {dayIndex !== itineraries.length - 1 && (
                 <div className="absolute left-8 top-20 w-0.5 h-full bg-gray-200"></div>
               )}
 
@@ -331,105 +320,166 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
                   <span className="text-white font-bold">{dayIndex + 1}</span>
                 </div>
                 <div>
-                  <h2 className="text-2xl font-bold text-gray-900">{day.day}</h2>
+                  <h2 className="text-2xl font-bold text-gray-900">Day {dayIndex + 1}</h2>
                   <div className="flex items-center space-x-4 text-gray-600">
                     <span>{new Date(day.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</span>
-                    <div className="flex items-center space-x-1">
-                      <MapPin className="w-4 h-4" />
-                      <span>{day.city}</span>
-                    </div>
+                    {day.city && (
+                      <div className="flex items-center space-x-1">
+                        <MapPin className="w-4 h-4" />
+                        <span>{day.city}</span>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
 
               {/* Activities */}
               <div className="ml-20 space-y-4">
-                {day.activities.map((activity, activityIndex) => {
-                  const activityStyle = activityTypes[activity.type as keyof typeof activityTypes];
-                  return (
-                    <div 
-                      key={activity.id} 
-                      className={`bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-all ${
-                        isDragging && draggedActivity === activity.id ? 'opacity-50 scale-95' : ''
-                      }`}
-                      draggable
-                      onDragStart={() => handleDragStart(activity.id)}
-                      onDragEnd={handleDragEnd}
-                    >
-                      <div className="flex items-start space-x-4">
-                        <GripVertical className="w-5 h-5 text-gray-400 cursor-grab mt-1" />
-                        <img
-                          src={activity.image}
-                          alt={activity.title}
-                          className="w-20 h-20 rounded-lg object-cover"
-                        />
-                        <div className="flex-1">
-                          <div className="flex items-center justify-between mb-2">
-                            <div className="flex items-center space-x-2">
-                              <span className="text-lg">{activityStyle.icon}</span>
-                              <h3 className="text-lg font-semibold text-gray-900">{activity.title}</h3>
-                              <span className={`px-2 py-1 rounded-full text-xs font-medium ${activityStyle.color}`}>
-                                {activity.type}
-                              </span>
-                            </div>
-                            <div className="flex items-center space-x-2">
-                              <span className="text-lg font-bold text-green-600">{activity.cost}</span>
-                              <button
-                                onClick={() => toggleActivityDetails(activity.id)}
-                                className="p-1 hover:bg-gray-100 rounded"
-                              >
-                                {showDetails[activity.id] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                              </button>
-                            </div>
-                          </div>
-                          
-                          <p className="text-gray-600 mb-3">{activity.description}</p>
-                          
-                          <div className="flex items-center space-x-6 text-sm text-gray-600">
-                            <div className="flex items-center space-x-1">
-                              <Clock className="w-4 h-4" />
-                              <span>{activity.time}</span>
-                            </div>
-                            <span>Duration: {activity.duration}</span>
-                            <div className="flex items-center space-x-1">
-                              <MapPin className="w-4 h-4" />
-                              <span>{activity.location}</span>
-                            </div>
-                          </div>
-
-                          {/* Expandable Details */}
-                          {showDetails[activity.id] && (
-                            <div className="mt-4 p-4 bg-gray-50 rounded-lg">
-                              <h4 className="font-medium text-gray-900 mb-2">Notes & Tips</h4>
-                              <p className="text-sm text-gray-600">{activity.notes}</p>
-                              <div className="mt-3 flex items-center space-x-3">
-                                <button className="text-blue-600 hover:text-blue-700 text-sm font-medium">
-                                  View on Map
-                                </button>
-                                <button className="text-blue-600 hover:text-blue-700 text-sm font-medium">
-                                  Book Now
-                                </button>
-                                <button className="text-blue-600 hover:text-blue-700 text-sm font-medium">
-                                  Add to Favorites
+                {day.activities.length === 0 ? (
+                  <div className="text-center py-8 text-gray-500">
+                    <p>No activities planned for this day</p>
+                  </div>
+                ) : (
+                  day.activities.map((activity) => {
+                    const activityStyle = getActivityTypeStyle(activity.category);
+                    return (
+                      <div 
+                        key={activity.id} 
+                        className={`bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-all ${
+                          isDragging && draggedActivity === activity.id ? 'opacity-50 scale-95' : ''
+                        }`}
+                        draggable
+                        onDragStart={() => handleDragStart(activity.id)}
+                        onDragEnd={handleDragEnd}
+                      >
+                        <div className="flex items-start space-x-4">
+                          <GripVertical className="w-5 h-5 text-gray-400 cursor-grab mt-1" />
+                          <img
+                            src={activity.image_url || 'https://images.pexels.com/photos/164595/pexels-photo-164595.jpeg?auto=compress&cs=tinysrgb&w=300'}
+                            alt={activity.name}
+                            className="w-20 h-20 rounded-lg object-cover"
+                          />
+                          <div className="flex-1">
+                            <div className="flex items-center justify-between mb-2">
+                              <div className="flex items-center space-x-2">
+                                <span className="text-lg">{activityStyle.icon}</span>
+                                <h3 className="text-lg font-semibold text-gray-900">{activity.name}</h3>
+                                <span className={`px-2 py-1 rounded-full text-xs font-medium ${activityStyle.color}`}>
+                                  {activity.category}
+                                </span>
+                                {activity.subcategory && (
+                                  <span className="px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
+                                    {activity.subcategory}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex items-center space-x-2">
+                                <span className="text-lg font-bold text-green-600">
+                                  {formatCost(activity.cost_amount, activity.currency)}
+                                </span>
+                                <button
+                                  onClick={() => toggleActivityDetails(activity.id)}
+                                  className="p-1 hover:bg-gray-100 rounded"
+                                >
+                                  {showDetails[activity.id] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                                 </button>
                               </div>
                             </div>
-                          )}
+                            
+                            <p className="text-gray-600 mb-3">{activity.description || 'No description available'}</p>
+                            
+                            <div className="flex items-center space-x-6 text-sm text-gray-600">
+                              {activity.time && (
+                                <div className="flex items-center space-x-1">
+                                  <Clock className="w-4 h-4" />
+                                  <span>{activity.time}</span>
+                                </div>
+                              )}
+                              {activity.duration_minutes && (
+                                <span>Duration: {formatDuration(activity.duration_minutes)}</span>
+                              )}
+                              {activity.location && (
+                                <div className="flex items-center space-x-1">
+                                  <MapPin className="w-4 h-4" />
+                                  <span>{activity.location}</span>
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Expandable Details */}
+                            {showDetails[activity.id] && (
+                              <div className="mt-4 p-4 bg-gray-50 rounded-lg">
+                                {activity.notes && (
+                                  <>
+                                    <h4 className="font-medium text-gray-900 mb-2">Notes & Tips</h4>
+                                    <p className="text-sm text-gray-600 mb-3">{activity.notes}</p>
+                                  </>
+                                )}
+                                
+                                {/* Additional Activity Details */}
+                                <div className="grid grid-cols-2 gap-4 text-sm">
+                                  {activity.rating && (
+                                    <div>
+                                      <span className="font-medium">Rating: </span>
+                                      <span className="text-yellow-600">★ {activity.rating}/5</span>
+                                      {activity.total_reviews > 0 && (
+                                        <span className="text-gray-500 ml-1">({activity.total_reviews} reviews)</span>
+                                      )}
+                                    </div>
+                                  )}
+                                  {activity.difficulty_level && (
+                                    <div>
+                                      <span className="font-medium">Difficulty: </span>
+                                      <span className="capitalize">{activity.difficulty_level}</span>
+                                    </div>
+                                  )}
+                                  {activity.age_restriction && (
+                                    <div>
+                                      <span className="font-medium">Age: </span>
+                                      <span>{activity.age_restriction}</span>
+                                    </div>
+                                  )}
+                                  {activity.booking_required && (
+                                    <div>
+                                      <span className="font-medium">Booking: </span>
+                                      <span className="text-orange-600">Required</span>
+                                    </div>
+                                  )}
+                                </div>
+
+                                <div className="mt-3 flex items-center space-x-3">
+                                  {activity.latitude && activity.longitude && (
+                                    <button className="text-blue-600 hover:text-blue-700 text-sm font-medium">
+                                      View on Map
+                                    </button>
+                                  )}
+                                  {activity.booking_url && (
+                                    <a 
+                                      href={activity.booking_url} 
+                                      target="_blank" 
+                                      rel="noopener noreferrer"
+                                      className="text-blue-600 hover:text-blue-700 text-sm font-medium"
+                                    >
+                                      Book Now
+                                    </a>
+                                  )}
+                                  <button className="text-blue-600 hover:text-blue-700 text-sm font-medium">
+                                    Add to Favorites
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })
+                )}
               </div>
             </div>
           ))}
         </div>
       )}
-
-
-
-
-
     </div>
   );
 };

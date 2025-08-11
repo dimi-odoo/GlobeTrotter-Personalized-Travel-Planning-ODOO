@@ -20,7 +20,7 @@ class ActivityBase(BaseModel):
     
     # Cost and booking
     cost_amount: Optional[float] = None
-    currency: str = "USD"
+    currency: str = "INR"
     booking_url: Optional[str] = None
     booking_required: bool = False
     max_capacity: Optional[int] = None
@@ -121,7 +121,7 @@ class ActivityBookingBase(BaseModel):
     booking_date: datetime
     number_of_people: int = Field(..., ge=1)
     total_cost: float
-    currency: str = "USD"
+    currency: str = "INR"
     contact_name: Optional[str] = None
     contact_email: Optional[str] = None
     contact_phone: Optional[str] = None

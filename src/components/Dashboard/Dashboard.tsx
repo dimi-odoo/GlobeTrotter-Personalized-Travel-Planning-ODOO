@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Calendar, MapPin, TrendingUp, Users, Clock, ArrowRight } from 'lucide-react';
+import { Plus, Calendar, MapPin, TrendingUp, Users, Clock, ArrowRight, Star, DollarSign, Thermometer } from 'lucide-react';
 import { ROUTES } from '../../utils/navigation';
 import { getTrips, Trip } from '../../utils/api';
 
@@ -12,6 +12,54 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
   const navigate = useNavigate();
   const [userTrips, setUserTrips] = useState<Trip[]>([]);
   const [isLoadingStats, setIsLoadingStats] = useState(true);
+
+  // Popular destinations data from CitySearch.tsx
+  const popularDestinations = [
+    {
+      id: 1,
+      name: 'Paris',
+      country: 'France',
+      rating: 4.8,
+      popularity: 95,
+      costIndex: 120,
+      dailyBudget: '$80-150',
+      temperature: '15°C',
+      image: 'https://media-cdn.tripadvisor.com/media/attractions-splice-spp-674x446/11/7b/03/80.jpg',
+    },
+    {
+      id: 2,
+      name: 'Tokyo',
+      country: 'Japan',
+      rating: 4.7,
+      popularity: 92,
+      costIndex: 135,
+      dailyBudget: '$90-180',
+      temperature: '18°C',
+      image: 'https://images.pexels.com/photos/161401/fushimi-inari-taisha-shrine-kyoto-japan-temple-161401.jpeg?auto=compress&cs=tinysrgb&w=400',
+    },
+    {
+      id: 3,
+      name: 'Bali',
+      country: 'Indonesia',
+      rating: 4.8,
+      popularity: 94,
+      costIndex: 85,
+      dailyBudget: '$40-100',
+      temperature: '27°C',
+      image: 'https://images.pexels.com/photos/753626/pexels-photo-753626.jpeg?auto=compress&cs=tinysrgb&w=400',
+    },
+    {
+      id: 4,
+      name: 'Santorini',
+      country: 'Greece',
+      rating: 4.7,
+      popularity: 90,
+      costIndex: 130,
+      dailyBudget: '$90-170',
+      temperature: '23°C',
+      image: 'https://images.pexels.com/photos/164241/pexels-photo-164241.jpeg?auto=compress&cs=tinysrgb&w=400',
+    }
+  ];
 
   // Calculate dashboard stats from actual user trips
   const calculateDashboardStats = (trips: Trip[]) => {
@@ -150,6 +198,12 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       bg: 'bg-purple-100' 
     }
   ];
+
+  const getCostColor = (costIndex: number) => {
+    if (costIndex < 100) return 'text-green-600';
+    if (costIndex < 120) return 'text-yellow-600';
+    return 'text-red-600';
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-teal-50 relative">
@@ -347,11 +401,41 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             </div>
             <div className="p-4 sm:p-6">
               <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                {/* Removed popularCities as it's not directly tied to userTrips anymore */}
-                <div className="text-center py-8">
-                  <MapPin className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                  <p className="text-gray-500 text-sm">No popular destinations data available.</p>
-                </div>
+                {popularDestinations.map((destination) => (
+                  <div key={destination.id} className="bg-white rounded-lg border border-gray-100 overflow-hidden hover:shadow-md transition-shadow cursor-pointer group">
+                    {/* Destination Image */}
+                    <div className="relative h-20 sm:h-24 overflow-hidden">
+                      <img
+                        src={destination.image}
+                        alt={destination.name}
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+                      <div className="absolute bottom-2 left-2 text-white">
+                        <h4 className="text-xs sm:text-sm font-semibold">{destination.name}</h4>
+                        <p className="text-xs opacity-90">{destination.country}</p>
+                      </div>
+                    </div>
+                    
+                    {/* Destination Stats */}
+                    <div className="p-2 sm:p-3">
+                      <div className="flex items-center justify-between mb-1">
+                        <div className="flex items-center space-x-1">
+                          <Star className="w-3 h-3 text-yellow-500" />
+                          <span className="text-xs font-medium">{destination.rating}</span>
+                        </div>
+                        <div className="flex items-center space-x-1">
+                          <DollarSign className={`w-3 h-3 ${getCostColor(destination.costIndex)}`} />
+                          <span className="text-xs text-gray-600">{destination.dailyBudget}</span>
+                        </div>
+                      </div>
+                      <div className="flex items-center space-x-1">
+                        <Thermometer className="w-3 h-3 text-blue-500" />
+                        <span className="text-xs text-gray-600">{destination.temperature}</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>

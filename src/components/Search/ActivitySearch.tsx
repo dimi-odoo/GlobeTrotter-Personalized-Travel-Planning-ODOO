@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Search, Filter, Clock, DollarSign, Star, Users, MapPin, Plus } from 'lucide-react';
 import { searchUtils, type SearchFilters, type SearchHistoryItem } from '../../utils/search';
 import { ROUTES } from '../../utils/navigation';
+import { formatCurrencyForUser, getUserPreferredCurrency, parsePrice } from '../../utils/currency';
 
 type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'profile' | 'admin';
 
@@ -20,7 +21,15 @@ const ActivitySearch: React.FC<ActivitySearchProps> = ({ onNavigate }) => {
   const [history, setHistory] = useState<SearchHistoryItem[]>(searchUtils.getHistory('activity'));
   const navigate = useNavigate();
 
-  const handleAddToItinerary = () => {
+  const handleAddToItinerary = (activity: any) => {
+    console.log('handleAddToItinerary called with activity:', activity);
+    // Store the selected activity in localStorage for ItineraryBuilder to pick up
+    localStorage.setItem('selectedActivity', JSON.stringify(activity));
+    
+    // Show success message
+    alert(`"${activity.title}" has been added to your trip!`);
+    
+    console.log('Navigating back to:', ROUTES.ITINERARY_BUILDER);
     navigate(ROUTES.ITINERARY_BUILDER);
   };
 
@@ -28,7 +37,7 @@ const ActivitySearch: React.FC<ActivitySearchProps> = ({ onNavigate }) => {
     navigate(ROUTES.CITY_SEARCH);
   };
 
-  const activityTypes = ['All', 'Sightseeing', 'Museums', 'Food & Dining', 'Adventure', 'Entertainment', 'Shopping', 'Culture'];
+  const activityTypes = ['All', 'Sightseeing', 'Museums', 'Food & Dining', 'Adventure', 'Entertainment', 'Shopping', 'Culture', 'Transport', 'Accommodation'];
   const durations = ['All', '< 1 hour', '1-2 hours', '2-4 hours', '4-8 hours', 'Full Day'];
   const budgets = ['All', 'Free', '$1-25', '$25-50', '$50-100', '$100+'];
 
@@ -131,13 +140,236 @@ const ActivitySearch: React.FC<ActivitySearchProps> = ({ onNavigate }) => {
       groupSize: '2-8 people',
       includes: ['Multi-course meal', 'Wine pairing', 'Chef interaction'],
       foodIcon: '/assests/menu_restaurent.png'
+    },
+    {
+      id: 7,
+      title: 'Colosseum & Roman Forum Tour',
+      type: 'Sightseeing',
+      city: 'Rome, Italy',
+      duration: '3 hours',
+      price: '$35',
+      rating: 4.7,
+      reviews: 12450,
+      description: 'Skip-the-line access to the Colosseum and Roman Forum with expert guide',
+      highlights: ['Skip-the-line access', 'Expert guide', 'Roman Forum included'],
+      image: 'https://images.pexels.com/photos/1701595/pexels-photo-1701595.jpeg?auto=compress&cs=tinysrgb&w=400',
+      difficulty: 'Easy',
+      groupSize: '1-20 people',
+      includes: ['Entrance tickets', 'Expert guide', 'Audio headsets']
+    },
+    {
+      id: 8,
+      title: 'Vatican Museums & Sistine Chapel',
+      type: 'Museums',
+      city: 'Rome, Italy',
+      duration: '4 hours',
+      price: '$55',
+      rating: 4.8,
+      reviews: 9876,
+      description: 'Exclusive access to Vatican Museums and the breathtaking Sistine Chapel',
+      highlights: ['Skip-the-line access', 'Sistine Chapel', 'Expert guide'],
+      image: 'https://images.pexels.com/photos/460621/pexels-photo-460621.jpeg?auto=compress&cs=tinysrgb&w=400',
+      difficulty: 'Easy',
+      groupSize: '1-15 people',
+      includes: ['Entrance tickets', 'Expert guide', 'Audio headsets']
+    },
+    {
+      id: 9,
+      title: 'Traditional Italian Cooking Class',
+      type: 'Food & Dining',
+      city: 'Rome, Italy',
+      duration: '4 hours',
+      price: '$95',
+      rating: 4.9,
+      reviews: 2156,
+      description: 'Learn to cook authentic Italian dishes in a local chef\'s kitchen',
+      highlights: ['Hands-on cooking', 'Local ingredients', 'Wine tasting'],
+      image: 'https://images.pexels.com/photos/958545/pexels-photo-958545.jpeg?auto=compress&cs=tinysrgb&w=400',
+      difficulty: 'Easy',
+      groupSize: '2-8 people',
+      includes: ['Cooking class', 'Ingredients', 'Wine tasting', 'Recipe book'],
+      foodIcon: '/assests/fork plate restaurent.png'
+    },
+    {
+      id: 10,
+      title: 'Venice Gondola Ride',
+      type: 'Sightseeing',
+      city: 'Venice, Italy',
+      duration: '30 minutes',
+      price: '$80',
+      rating: 4.6,
+      reviews: 5432,
+      description: 'Romantic gondola ride through the canals of Venice',
+      highlights: ['Private gondola', 'Professional gondolier', 'Canal views'],
+      image: 'https://images.pexels.com/photos/163236/luxury-yacht-boat-speed-water-163236.jpeg?auto=compress&cs=tinysrgb&w=400',
+      difficulty: 'Easy',
+      groupSize: '2-6 people',
+      includes: ['Gondola ride', 'Professional gondolier', 'Commentary']
+    },
+    {
+      id: 11,
+      title: 'Barcelona Tapas Tour',
+      type: 'Food & Dining',
+      city: 'Barcelona, Spain',
+      duration: '3 hours',
+      price: '$75',
+      rating: 4.8,
+      reviews: 3456,
+      description: 'Explore Barcelona\'s best tapas bars with a local food expert',
+      highlights: ['5 tapas bars', 'Local guide', 'Wine pairings'],
+      image: 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=400',
+      difficulty: 'Easy',
+      groupSize: '4-12 people',
+      includes: ['Tapas tastings', 'Local guide', 'Wine pairings'],
+      foodIcon: '/assests/restaurant food icon minimalist.png'
+    },
+    {
+      id: 12,
+      title: 'Sagrada Familia Guided Tour',
+      type: 'Sightseeing',
+      city: 'Barcelona, Spain',
+      duration: '2 hours',
+      price: '$40',
+      rating: 4.9,
+      reviews: 8765,
+      description: 'Skip-the-line access to Gaudi\'s masterpiece with expert guide',
+      highlights: ['Skip-the-line access', 'Expert guide', 'Audio headsets'],
+      image: 'https://images.pexels.com/photos/460621/pexels-photo-460621.jpeg?auto=compress&cs=tinysrgb&w=400',
+      difficulty: 'Easy',
+      groupSize: '1-20 people',
+      includes: ['Entrance ticket', 'Expert guide', 'Audio headsets']
+    },
+    {
+      id: 13,
+      title: 'Amsterdam Canal Cruise',
+      type: 'Sightseeing',
+      city: 'Amsterdam, Netherlands',
+      duration: '1 hour',
+      price: '$20',
+      rating: 4.5,
+      reviews: 12345,
+      description: 'Scenic canal cruise through Amsterdam\'s historic waterways',
+      highlights: ['Canal views', 'Audio commentary', 'Glass-top boat'],
+      image: 'https://images.pexels.com/photos/1308940/pexels-photo-1308940.jpeg?auto=compress&cs=tinysrgb&w=400',
+      difficulty: 'Easy',
+      groupSize: '1-100 people',
+      includes: ['Canal cruise', 'Audio commentary', 'Comfortable seating']
+    },
+    {
+      id: 14,
+      title: 'Van Gogh Museum Visit',
+      type: 'Museums',
+      city: 'Amsterdam, Netherlands',
+      duration: '2 hours',
+      price: '$25',
+      rating: 4.7,
+      reviews: 6789,
+      description: 'Explore the world\'s largest collection of Van Gogh artworks',
+      highlights: ['Van Gogh collection', 'Audio guide', 'Skip-the-line access'],
+      image: 'https://images.pexels.com/photos/2675266/pexels-photo-2675266.jpeg?auto=compress&cs=tinysrgb&w=400',
+      difficulty: 'Easy',
+      groupSize: '1-50 people',
+      includes: ['Entrance ticket', 'Audio guide', 'Exhibition access']
+    },
+    {
+      id: 15,
+      title: 'Prague Castle Complex Tour',
+      type: 'Sightseeing',
+      city: 'Prague, Czech Republic',
+      duration: '3 hours',
+      price: '$30',
+      rating: 4.6,
+      reviews: 4567,
+      description: 'Comprehensive tour of Prague Castle and its historic buildings',
+      highlights: ['Castle complex', 'St. Vitus Cathedral', 'Golden Lane'],
+      image: 'https://images.pexels.com/photos/460621/pexels-photo-460621.jpeg?auto=compress&cs=tinysrgb&w=400',
+      difficulty: 'Moderate',
+      groupSize: '1-15 people',
+      includes: ['Entrance tickets', 'Expert guide', 'Audio headsets']
+    },
+    {
+      id: 16,
+      title: 'Budapest Thermal Bath Experience',
+      type: 'Entertainment',
+      city: 'Budapest, Hungary',
+      duration: '3 hours',
+      price: '$45',
+      rating: 4.8,
+      reviews: 3456,
+      description: 'Relax in Budapest\'s famous thermal baths and spa facilities',
+      highlights: ['Thermal baths', 'Spa treatments', 'Relaxation areas'],
+      image: 'https://images.pexels.com/photos/164595/pexels-photo-164595.jpeg?auto=compress&cs=tinysrgb&w=400',
+      difficulty: 'Easy',
+      groupSize: '1-20 people',
+      includes: ['Bath access', 'Towels', 'Locker rental']
+    },
+    {
+      id: 17,
+      title: 'Vienna Classical Concert',
+      type: 'Entertainment',
+      city: 'Vienna, Austria',
+      duration: '2 hours',
+      price: '$65',
+      rating: 4.9,
+      reviews: 2345,
+      description: 'Experience classical music in Vienna\'s historic concert halls',
+      highlights: ['Classical music', 'Historic venue', 'Professional orchestra'],
+      image: 'https://images.pexels.com/photos/164595/pexels-photo-164595.jpeg?auto=compress&cs=tinysrgb&w=400',
+      difficulty: 'Easy',
+      groupSize: '1-200 people',
+      includes: ['Concert ticket', 'Program booklet', 'Refreshments']
+    },
+    {
+      id: 18,
+      title: 'Swiss Alps Hiking Adventure',
+      type: 'Adventure',
+      city: 'Interlaken, Switzerland',
+      duration: '6 hours',
+      price: '$110',
+      rating: 4.7,
+      reviews: 1890,
+      description: 'Guided hiking tour through the stunning Swiss Alps',
+      highlights: ['Alpine views', 'Expert guide', 'Equipment provided'],
+      image: 'https://images.pexels.com/photos/3010771/pexels-photo-3010771.jpeg?auto=compress&cs=tinysrgb&w=400',
+      difficulty: 'Moderate',
+      groupSize: '4-12 people',
+      includes: ['Expert guide', 'Hiking equipment', 'Lunch', 'Transport']
+    },
+    {
+      id: 19,
+      title: 'Greek Island Sunset Cruise',
+      type: 'Entertainment',
+      city: 'Santorini, Greece',
+      duration: '4 hours',
+      price: '$95',
+      rating: 4.8,
+      reviews: 2987,
+      description: 'Magical sunset cruise around the volcanic islands of Santorini',
+      highlights: ['Sunset views', 'Volcanic islands', 'Swimming stops'],
+      image: 'https://images.pexels.com/photos/1308940/pexels-photo-1308940.jpeg?auto=compress&cs=tinysrgb&w=400',
+      difficulty: 'Easy',
+      groupSize: '2-50 people',
+      includes: ['Cruise', 'Dinner', 'Drinks', 'Swimming equipment']
+    },
+    {
+      id: 20,
+      title: 'Istanbul Grand Bazaar Shopping',
+      type: 'Shopping',
+      city: 'Istanbul, Turkey',
+      duration: '3 hours',
+      price: '$35',
+      rating: 4.5,
+      reviews: 4123,
+      description: 'Guided shopping tour through Istanbul\'s historic Grand Bazaar',
+      highlights: ['Historic bazaar', 'Local guide', 'Bargaining tips'],
+      image: 'https://images.pexels.com/photos/164595/pexels-photo-164595.jpeg?auto=compress&cs=tinysrgb&w=400',
+      difficulty: 'Easy',
+      groupSize: '1-10 people',
+      includes: ['Local guide', 'Shopping tips', 'Bargaining assistance']
     }
   ];
 
-  function parsePrice(value: string): number {
-    const n = value.replace(/[^0-9.]/g, '');
-    return Number(n || 0);
-  }
+  // Using imported parsePrice function from currency utils
 
   function durationMatches(durationLabel: string, selected: string): boolean {
     if (selected === 'All') return true;
@@ -239,8 +471,19 @@ const ActivitySearch: React.FC<ActivitySearchProps> = ({ onNavigate }) => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Find Activities</h1>
-        <p className="text-gray-600">Discover amazing experiences for your trip</p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">Find Activities</h1>
+            <p className="text-gray-600">Discover amazing experiences for your trip</p>
+          </div>
+          <button
+            onClick={() => navigate(ROUTES.ITINERARY_BUILDER)}
+            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-medium flex items-center space-x-2 transition-colors"
+          >
+            <span>←</span>
+            <span>Back to Itinerary</span>
+          </button>
+        </div>
       </div>
 
       {/* Search and Filters */}
@@ -403,7 +646,9 @@ const ActivitySearch: React.FC<ActivitySearchProps> = ({ onNavigate }) => {
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-2xl font-bold text-green-600">{activity.price}</p>
+                    <p className="text-2xl font-bold text-green-600">
+                      {formatCurrencyForUser(parsePrice(activity.price), 'USD', getUserPreferredCurrency())}
+                    </p>
                     <p className="text-xs text-gray-500">per person</p>
                   </div>
                 </div>
@@ -449,7 +694,7 @@ const ActivitySearch: React.FC<ActivitySearchProps> = ({ onNavigate }) => {
                       <Plus className="w-4 h-4" />
                     </button>
                                          <button
-                       onClick={handleAddToItinerary}
+                       onClick={() => handleAddToItinerary(activity)}
                        className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
                      >
                        Add to Trip

@@ -26,7 +26,7 @@ class Activity(Base):
     
     # Cost and booking
     cost_amount = Column(Float, nullable=True)
-    currency = Column(String(10), default="USD")
+    currency = Column(String(10), default="INR")
     booking_url = Column(String(1024), nullable=True)
     booking_required = Column(Boolean, default=False)
     max_capacity = Column(Integer, nullable=True)
@@ -98,7 +98,7 @@ class ActivityBooking(Base):
     booking_date = Column(DateTime, nullable=False)
     number_of_people = Column(Integer, nullable=False, default=1)
     total_cost = Column(Float, nullable=False)
-    currency = Column(String(10), default="USD")
+    currency = Column(String(10), default="INR")
     
     # Booking status
     status = Column(String(50), default="pending")  # pending, confirmed, cancelled, completed

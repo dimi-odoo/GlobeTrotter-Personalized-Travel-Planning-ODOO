@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Search, Filter, MapPin, Star, DollarSign, Users, Thermometer, ArrowRight } from 'lucide-react';
 import { searchUtils, type SearchFilters, type SearchHistoryItem } from '../../utils/search';
 import { ROUTES } from '../../utils/navigation';
+import { formatCurrencyForUser, getUserPreferredCurrency, parsePrice } from '../../utils/currency';
 
 interface CitySearchProps {
   onNavigate: (screen: any) => void;
@@ -591,7 +592,17 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
                 </div>
                 <div className="flex items-center space-x-1 sm:space-x-2">
                   <DollarSign className={`w-3 h-3 sm:w-4 sm:h-4 ${getCostColor(city.costIndex)}`} />
-                  <span className="text-xs sm:text-sm font-medium">{city.dailyBudget}</span>
+                  <span className="text-xs sm:text-sm font-medium">
+                    {(() => {
+                      const range = parseDailyBudgetRange(city.dailyBudget);
+                      if (range) {
+                        const minFormatted = formatCurrencyForUser(range.min, 'USD', getUserPreferredCurrency());
+                        const maxFormatted = formatCurrencyForUser(range.max, 'USD', getUserPreferredCurrency());
+                        return `${minFormatted}-${maxFormatted}`;
+                      }
+                      return city.dailyBudget;
+                    })()}
+                  </span>
                 </div>
                 <div className="flex items-center space-x-1 sm:space-x-2">
                   <Thermometer className="w-3 h-3 sm:w-4 sm:h-4 text-blue-500" />

@@ -14,7 +14,7 @@ class Booking(Base):
     start_time = Column(DateTime, nullable=True)
     end_time = Column(DateTime, nullable=True)
     price = Column(Float, nullable=True)
-    currency = Column(String(10), nullable=True)
+    currency = Column(String(10), default="INR")
     status = Column(String(20), default="pending")
     notes = Column(String(500), nullable=True)
     created_at = Column(DateTime, server_default=func.now())

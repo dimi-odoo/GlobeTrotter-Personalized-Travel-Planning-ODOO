@@ -9,7 +9,7 @@ class BookingBase(BaseModel):
     start_time: Optional[datetime] = None
     end_time: Optional[datetime] = None
     price: Optional[float] = None
-    currency: Optional[str] = None
+    currency: str = "INR"
     status: Optional[str] = "pending"
     notes: Optional[str] = None
 

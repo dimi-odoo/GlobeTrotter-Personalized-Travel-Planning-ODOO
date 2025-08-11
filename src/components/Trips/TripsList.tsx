@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { apiFetch } from '../../utils/api';
 import { MapPin, Calendar, Image as ImageIcon, Plus, Eye, Edit, Share, MoreVertical, Clock, DollarSign, Users } from 'lucide-react';
 import { ROUTES } from '../../utils/navigation';
+import { formatCurrencyForUser, getUserPreferredCurrency } from '../../utils/currency';
 
 interface TripsListProps {
   onNavigate: (screen: any) => void;
@@ -331,9 +332,9 @@ const TripsList: React.FC<TripsListProps> = ({ onNavigate }) => {
                       {/* Budget */}
                       {trip.estimated_budget && (
                         <div className="flex items-center space-x-2 text-sm">
-                          <DollarSign className="w-4 h-4 text-green-600" />
+                           {/* <DollarSign className="w-4 h-4 text-green-600" /> */}
                           <span className="font-semibold text-green-600">
-                            ${trip.estimated_budget.toLocaleString()}
+                            {formatCurrencyForUser(trip.estimated_budget, 'USD', getUserPreferredCurrency())}
                           </span>
                           <span className="text-gray-500">budget</span>
                         </div>
@@ -439,7 +440,9 @@ const TripsList: React.FC<TripsListProps> = ({ onNavigate }) => {
                             {trip.start_date && trip.end_date ? `${formatDate(trip.start_date)} - ${formatDate(trip.end_date)}` : 'Dates TBD'}
                           </div>
                           {trip.estimated_budget && (
-                            <div className="font-medium text-green-600">${trip.estimated_budget.toLocaleString()}</div>
+                            <div className="font-medium text-green-600">
+                              {formatCurrencyForUser(trip.estimated_budget, 'USD', getUserPreferredCurrency())}
+                            </div>
                           )}
                         </div>
                       </div>
@@ -476,7 +479,11 @@ const TripsList: React.FC<TripsListProps> = ({ onNavigate }) => {
               </div>
               <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 text-center">
                 <div className="text-2xl font-bold text-orange-600 mb-1">
-                  ${trips.reduce((total, trip) => total + (trip.estimated_budget || 0), 0).toLocaleString()}
+                  {formatCurrencyForUser(
+                    trips.reduce((total, trip) => total + (trip.estimated_budget || 0), 0),
+                    'USD',
+                    getUserPreferredCurrency()
+                  )}
                 </div>
                 <div className="text-sm text-gray-600">Total Budget</div>
               </div>

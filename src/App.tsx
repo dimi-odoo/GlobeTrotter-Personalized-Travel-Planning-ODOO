@@ -94,6 +94,27 @@ const AuthenticatedLayout = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
+// Component with Router Navigation
+const ItineraryBuilderWithRouter = () => {
+  const navigate = useNavigate();
+  
+  const handleNavigate = (screen: string) => {
+    navigate(screen);
+  };
+
+  return <ItineraryBuilder onNavigate={handleNavigate} />;
+};
+
+const ActivitySearchWithRouter = () => {
+  const navigate = useNavigate();
+  
+  const handleNavigate = (screen: string) => {
+    navigate(screen);
+  };
+
+  return <ActivitySearch onNavigate={handleNavigate} />;
+};
+
 // Auth Forms with Router Navigation
 const LoginFormWithRouter = () => {
   const navigate = useNavigate();
@@ -174,7 +195,7 @@ function App() {
           <Route path="/itinerary-builder" element={
             <ProtectedRoute userRole="user">
               <AuthenticatedLayout>
-                <ItineraryBuilder onNavigate={(screen) => {}} />
+                <ItineraryBuilderWithRouter />
               </AuthenticatedLayout>
             </ProtectedRoute>
           } />
@@ -206,7 +227,7 @@ function App() {
           <Route path="/activity-search" element={
             <ProtectedRoute userRole="user">
               <AuthenticatedLayout>
-                <ActivitySearch onNavigate={(screen) => {}} />
+                <ActivitySearchWithRouter />
               </AuthenticatedLayout>
             </ProtectedRoute>
           } />

@@ -1,28 +1,10 @@
 from pydantic import BaseModel, field_validator
-from datetime import date
-from typing import Optional
+import datetime
+from typing import Optional, Union
 
 class ItineraryBase(BaseModel):
     trip_id: int
-    date: date
-    city: Optional[str] = None
-    details: Optional[str] = None
-
-    @field_validator('date', mode='before')
-    @classmethod
-    def validate_date(cls, v):
-        if isinstance(v, str):
-            try:
-                return date.fromisoformat(v)
-            except ValueError:
-                raise ValueError('Invalid date format. Use YYYY-MM-DD')
-        return v
-
-class ItineraryCreate(ItineraryBase):
-    pass
-
-class ItineraryUpdate(BaseModel):
-    date: Optional[date] = None
+    date: Union[datetime.date, str]  # Accept either date or string
     city: Optional[str] = None
     details: Optional[str] = None
 
@@ -33,7 +15,27 @@ class ItineraryUpdate(BaseModel):
             return v
         if isinstance(v, str):
             try:
-                return date.fromisoformat(v)
+                return datetime.date.fromisoformat(v)
+            except ValueError:
+                raise ValueError('Invalid date format. Use YYYY-MM-DD')
+        return v
+
+class ItineraryCreate(ItineraryBase):
+    pass
+
+class ItineraryUpdate(BaseModel):
+    date: Optional[Union[datetime.date, str]] = None
+    city: Optional[str] = None
+    details: Optional[str] = None
+
+    @field_validator('date', mode='before')
+    @classmethod
+    def validate_date(cls, v):
+        if v is None:
+            return v
+        if isinstance(v, str):
+            try:
+                return datetime.date.fromisoformat(v)
             except ValueError:
                 raise ValueError('Invalid date format. Use YYYY-MM-DD')
         return v
