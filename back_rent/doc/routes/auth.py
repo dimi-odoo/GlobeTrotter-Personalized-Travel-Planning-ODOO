@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
 from sqlalchemy.orm import Session
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.exc import SQLAlchemyError
+from typing import Optional
 from doc.database import get_db
 from doc.models.user import User
 from doc.utils.security import hash_password, verify_password
@@ -19,7 +20,7 @@ async def signup(
     email: str = Form(...),
     password: str = Form(...),
     role: str = Form("user"),
-    avatar: UploadFile | None = File(None),
+    avatar: Optional[UploadFile] = File(None),
     db: Session = Depends(get_db)
 ):
     try:
