@@ -1,7 +1,7 @@
 import React from 'react';
 import { Home, Map, Search, DollarSign, User, BarChart3 } from 'lucide-react';
 
-type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'budget' | 'profile' | 'admin';
+type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'profile' | 'admin';
 
 interface MobileNavProps {
   currentScreen: Screen;
@@ -14,7 +14,7 @@ const MobileNav: React.FC<MobileNavProps> = ({ currentScreen, onNavigate, userRo
     { key: 'dashboard', icon: Home, label: 'Home', show: true },
     { key: 'trips', icon: Map, label: 'Trips', show: true },
     { key: 'city-search', icon: Search, label: 'Explore', show: true },
-    { key: 'budget', icon: DollarSign, label: 'Budget', show: true },
+
     { key: 'admin', icon: BarChart3, label: 'Analytics', show: userRole === 'admin' },
     { key: 'profile', icon: User, label: 'Profile', show: userRole === 'user' },
   ];

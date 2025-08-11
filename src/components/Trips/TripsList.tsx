@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Plus, Calendar, MapPin, Users, MoreVertical, Edit, Trash2, Eye, Share } from 'lucide-react';
 
-type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'budget' | 'profile' | 'admin';
+type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'profile' | 'admin';
 
 interface TripsListProps {
   onNavigate: (screen: Screen) => void;

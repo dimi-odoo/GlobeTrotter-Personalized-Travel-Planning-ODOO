@@ -68,7 +68,8 @@ const ActivitySearch: React.FC<ActivitySearchProps> = ({ onNavigate }) => {
       image: 'https://images.pexels.com/photos/1308940/pexels-photo-1308940.jpeg?auto=compress&cs=tinysrgb&w=400',
       difficulty: 'Easy',
       groupSize: '2-100 people',
-      includes: ['3-course dinner', 'Welcome drink', 'Live entertainment']
+      includes: ['3-course dinner', 'Welcome drink', 'Live entertainment'],
+      foodIcon: '/assests/fork plate restaurent.png'
     },
     {
       id: 4,
@@ -84,7 +85,8 @@ const ActivitySearch: React.FC<ActivitySearchProps> = ({ onNavigate }) => {
       image: 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=400',
       difficulty: 'Easy',
       groupSize: '6-12 people',
-      includes: ['Food tastings', 'Local guide', 'Cultural insights']
+      includes: ['Food tastings', 'Local guide', 'Cultural insights'],
+      foodIcon: '/assests/restaurant food icon minimalist.png'
     },
     {
       id: 5,
@@ -99,24 +101,25 @@ const ActivitySearch: React.FC<ActivitySearchProps> = ({ onNavigate }) => {
       highlights: ['Mount Fuji views', 'Lake cruise', 'Transport included'],
       image: 'https://images.pexels.com/photos/3010771/pexels-photo-3010771.jpeg?auto=compress&cs=tinysrgb&w=400',
       difficulty: 'Moderate',
-      groupSize: '15-25 people',
-      includes: ['Transportation', 'Lake cruise', 'English guide']
+      groupSize: '8-20 people',
+      includes: ['Transport', 'Guide', 'Lunch']
     },
     {
       id: 6,
-      title: 'Broadway Show Experience',
-      type: 'Entertainment',
-      city: 'New York, USA',
-      duration: '3 hours',
-      price: '$95',
-      rating: 4.8,
-      reviews: 7834,
-      description: 'Premium Broadway show tickets with pre-show dinner option',
-      highlights: ['Premium seating', 'Popular shows', 'Dinner option'],
-      image: 'https://images.pexels.com/photos/3019019/pexels-photo-3019019.jpeg?auto=compress&cs=tinysrgb&w=400',
+      title: 'Gourmet Restaurant Experience',
+      type: 'Food & Dining',
+      city: 'Paris, France',
+      duration: '2 hours',
+      price: '$150',
+      rating: 4.9,
+      reviews: 1892,
+      description: 'Fine dining experience at a Michelin-starred restaurant',
+      highlights: ['Michelin-starred cuisine', 'Wine pairing', 'Chef\'s table'],
+      image: 'https://images.pexels.com/photos/958545/pexels-photo-958545.jpeg?auto=compress&cs=tinysrgb&w=400',
       difficulty: 'Easy',
-      groupSize: '1-4 people',
-      includes: ['Show ticket', 'Program', 'Seat selection']
+      groupSize: '2-8 people',
+      includes: ['Multi-course meal', 'Wine pairing', 'Chef interaction'],
+      foodIcon: '/assests/menu_restaurent.png'
     }
   ];
 
@@ -374,9 +377,18 @@ const ActivitySearch: React.FC<ActivitySearchProps> = ({ onNavigate }) => {
                     <div className="flex items-center space-x-2 text-sm text-gray-600">
                       <MapPin className="w-4 h-4" />
                       <span>{activity.city}</span>
-                      <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">
-                        {activity.type}
-                      </span>
+                      <div className="flex items-center space-x-1">
+                        {activity.type === 'Food & Dining' && activity.foodIcon && (
+                          <img 
+                            src={activity.foodIcon} 
+                            alt="Food & Dining" 
+                            className="w-4 h-4 object-contain"
+                          />
+                        )}
+                        <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">
+                          {activity.type}
+                        </span>
+                      </div>
                     </div>
                   </div>
                   <div className="text-right">

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Plus, Calendar, MapPin, Clock, GripVertical, Trash2, Edit } from 'lucide-react';
 
-type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'budget' | 'profile' | 'admin';
+type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'profile' | 'admin';
 
 interface ItineraryBuilderProps {
   onNavigate: (screen: Screen) => void;
@@ -316,16 +316,7 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
                 <p className="text-sm text-gray-600 mt-1">Explore new destinations</p>
               </button>
               
-              <button
-                onClick={() => onNavigate('budget')}
-                className="w-full text-left p-3 rounded-lg hover:bg-gray-50 transition-colors"
-              >
-                <div className="flex items-center space-x-3">
-                  <Calendar className="w-5 h-5 text-green-600" />
-                  <span className="font-medium">Budget Tracker</span>
-                </div>
-                <p className="text-sm text-gray-600 mt-1">Monitor spending</p>
-              </button>
+
             </div>
           </div>
 

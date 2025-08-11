@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Globe, Menu, User, LogOut, Settings, X } from 'lucide-react';
+import { Menu, User, LogOut, Settings, X } from 'lucide-react';
 
 type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'budget' | 'profile' | 'admin';
 
@@ -23,18 +23,22 @@ const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, onLogout, us
   ];
 
   return (
-    <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+    <header className="bg-white/95 backdrop-blur-sm shadow-lg border-b border-gray-200/50 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-14 sm:h-16">
           {/* Logo */}
           <div 
-            className="flex items-center space-x-2 cursor-pointer hover:opacity-80 transition-opacity"
+            className="flex items-center space-x-3 cursor-pointer hover:opacity-80 transition-opacity"
             onClick={() => onNavigate('dashboard')}
           >
-            <div className="w-7 h-7 sm:w-8 sm:h-8 bg-gradient-to-br from-blue-600 to-teal-500 rounded-lg flex items-center justify-center">
-              <Globe className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-            </div>
-            <span className="text-lg sm:text-xl font-bold text-gray-900">GlobeTrotter</span>
+            <img 
+              src="/assests/logo.png" 
+              alt="GlobeTrotter" 
+              className="w-8 h-8 sm:w-10 sm:h-10 object-contain"
+            />
+            <span className="text-lg sm:text-xl font-bold bg-gradient-to-r from-blue-600 to-teal-600 bg-clip-text text-transparent">
+              GlobeTrotter
+            </span>
           </div>
 
           {/* Desktop Navigation */}
@@ -45,9 +49,9 @@ const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, onLogout, us
                 <button
                   key={item.key}
                   onClick={() => onNavigate(item.key as Screen)}
-                  className={`px-3 py-2 text-sm font-medium rounded-md transition-colors ${
+                  className={`px-3 py-2 text-sm font-medium rounded-md transition-all duration-200 ${
                     currentScreen === item.key
-                      ? 'text-blue-600 bg-blue-50'
+                      ? 'text-blue-600 bg-blue-50 shadow-sm'
                       : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                   }`}
                 >
@@ -62,20 +66,20 @@ const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, onLogout, us
               onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
               className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 transition-colors"
             >
-              <div className="w-8 h-8 bg-gradient-to-br from-coral-500 to-coral-400 rounded-full flex items-center justify-center">
+              <div className="w-8 h-8 bg-gradient-to-br from-coral-500 to-coral-400 rounded-full flex items-center justify-center shadow-sm">
                 <User className="w-4 h-4 text-white" />
               </div>
               <span className="text-sm font-medium">Profile</span>
             </button>
 
             {isProfileDropdownOpen && (
-              <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-gray-200 py-1 z-50">
+              <div className="absolute right-0 mt-2 w-48 bg-white/95 backdrop-blur-sm rounded-lg shadow-xl border border-gray-200/50 py-1 z-50">
                 <button
                   onClick={() => {
                     onNavigate('profile');
                     setIsProfileDropdownOpen(false);
                   }}
-                  className="flex items-center space-x-2 w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                  className="flex items-center space-x-2 w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                 >
                   <Settings className="w-4 h-4" />
                   <span>Settings</span>
@@ -85,7 +89,7 @@ const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, onLogout, us
                     onLogout();
                     setIsProfileDropdownOpen(false);
                   }}
-                  className="flex items-center space-x-2 w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                  className="flex items-center space-x-2 w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                 >
                   <LogOut className="w-4 h-4" />
                   <span>Sign Out</span>
@@ -105,7 +109,7 @@ const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, onLogout, us
 
         {/* Mobile Navigation */}
         {isMenuOpen && (
-          <div className="md:hidden border-t border-gray-200 py-4 bg-white">
+          <div className="md:hidden border-t border-gray-200/50 py-4 bg-white/95 backdrop-blur-sm">
             {navigationItems
               .filter(item => item.show)
               .map((item) => (
@@ -126,7 +130,7 @@ const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, onLogout, us
               ))}
             
             {/* Mobile Profile Actions */}
-            <div className="border-t border-gray-200 mt-4 pt-4">
+            <div className="border-t border-gray-200/50 mt-4 pt-4">
               <button
                 onClick={() => {
                   onNavigate('profile');

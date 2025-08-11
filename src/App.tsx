@@ -11,12 +11,12 @@ import ItineraryView from './components/Trips/ItineraryView';
 import SharedItineraryView from './components/Trips/SharedItineraryView';
 import CitySearch from './components/Search/CitySearch';
 import ActivitySearch from './components/Search/ActivitySearch';
-import BudgetView from './components/Budget/BudgetView';
+
 import UserProfile from './components/Profile/UserProfile';
 import AdminDashboard from './components/Admin/AdminDashboard';
 import { authUtils } from './utils/auth';
 
-type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'budget' | 'profile' | 'admin';
+type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'profile' | 'admin';
 
 function App() {
   const [currentScreen, setCurrentScreen] = useState<Screen>('login');
@@ -96,8 +96,6 @@ function App() {
         return <CitySearch onNavigate={handleNavigation} />;
       case 'activity-search':
         return <ActivitySearch onNavigate={handleNavigation} />;
-      case 'budget':
-        return <BudgetView onNavigate={handleNavigation} />;
       case 'profile':
         return <UserProfile onNavigate={handleNavigation} />;
       case 'admin':
