@@ -139,7 +139,7 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
     temperature: '30°C',
     bestTime: 'Nov-Mar',
     highlights: ['Burj Khalifa', 'Palm Jumeirah', 'Dubai Mall'],
-    image: 'https://images.pexels.com/photos/161902/dubai-burj-khalifa-sunset-skyline-161902.jpeg?auto=compress&cs=tinysrgb&w=400',
+    image: 'https://lp-cms-production.imgix.net/features/2017/09/dubai-marina-skyline-2c8f1708f2a1.jpg?auto=format,compress&q=72&w=1440&h=810&fit=crop',
     description: 'Futuristic city with luxury shopping and desert adventures'
   },
   {
@@ -214,7 +214,7 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
     temperature: '28°C',
     bestTime: 'Nov-Feb',
     highlights: ['Baga Beach', 'Basilica of Bom Jesus', 'Fort Aguada'],
-    image: 'https://images.pexels.com/photos/2480214/pexels-photo-2480214.jpeg?auto=compress&cs=tinysrgb&w=400',
+    image: 'https://imgcld.yatra.com/ytimages/image/upload/v1517481987/AdvNation/ANN_DES67/ann_top_Goa_loQGrP.jpg',
     description: 'Beach paradise with Portuguese heritage and nightlife'
   },
   {
@@ -244,7 +244,7 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
     temperature: '10°C',
     bestTime: 'Jun-Sep',
     highlights: ['Pangong Lake', 'Nubra Valley', 'Magnetic Hill'],
-    image: 'https://images.pexels.com/photos/756690/pexels-photo-756690.jpeg?auto=compress&cs=tinysrgb&w=400',
+    image: 'https://imgcld.yatra.com/ytimages/image/upload/v1517480778/AdvNation/ANN_DES95/ann_top_Ladakh_buV00Q.jpg',
     description: 'Himalayan beauty with monasteries and high-altitude lakes'
   },
   {
@@ -613,9 +613,7 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
 
               {/* Actions */}
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pt-3 sm:pt-4 border-t border-gray-100 gap-3 sm:gap-0">
-                <button className="text-blue-600 hover:text-blue-700 text-sm font-medium">
-                  View Details
-                </button>
+                
                 <button
                   onClick={() => onNavigate('itinerary-builder')}
                   className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center justify-center space-x-1 transition-colors w-full sm:w-auto"
