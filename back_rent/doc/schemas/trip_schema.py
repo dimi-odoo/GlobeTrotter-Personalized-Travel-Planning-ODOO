@@ -3,7 +3,7 @@ from datetime import date
 from typing import Optional
 
 class TripBase(BaseModel):
-    name: str
+    title: str
     description: Optional[str] = None
     start_date: date
     end_date: date
