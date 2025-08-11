@@ -1,0 +1,25 @@
+import cloudinary
+import cloudinary.uploader
+from doc.config import settings
+from dotenv import load_dotenv
+
+load_dotenv()
+
+cloudinary.config(
+    cloud_name=settings.CLOUDINARY_CLOUD_NAME,
+    api_key=settings.CLOUDINARY_API_KEY,
+    api_secret=settings.CLOUDINARY_API_SECRET
+)
+
+async def upload_avatar(file_like):
+    # Read file bytes from UploadFile
+    file_bytes = await file_like.read()  # ✅ Await here
+
+    # Upload to Cloudinary (pass raw bytes with resource_type='auto')
+    upload_result = cloudinary.uploader.unsigned_upload(
+        file_bytes,
+        upload_preset="avatars",
+        resource_type="auto"
+    )
+
+    return upload_result.get("secure_url")
