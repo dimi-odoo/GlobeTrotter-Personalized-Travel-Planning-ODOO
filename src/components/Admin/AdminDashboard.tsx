@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { BarChart3, Users, MapPin, TrendingUp, Calendar, Globe, DollarSign } from 'lucide-react';
 
-type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'city-search' | 'activity-search' | 'budget' | 'profile' | 'admin';
+type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'budget' | 'profile' | 'admin';
 
 interface AdminDashboardProps {
   onNavigate: (screen: Screen) => void;

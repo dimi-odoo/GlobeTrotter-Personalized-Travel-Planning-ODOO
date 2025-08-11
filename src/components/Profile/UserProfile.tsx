@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { User, Settings, Globe, Bell, Shield, CreditCard, MapPin, Calendar, Save } from 'lucide-react';
 
-type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'city-search' | 'activity-search' | 'budget' | 'profile' | 'admin';
+type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'budget' | 'profile' | 'admin';
 
 interface UserProfileProps {
   onNavigate: (screen: Screen) => void;

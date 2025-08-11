@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Plus, Calendar, MapPin, Users, MoreVertical, Edit, Trash2, Eye, Share } from 'lucide-react';
 
-type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'city-search' | 'activity-search' | 'budget' | 'profile' | 'admin';
+type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'budget' | 'profile' | 'admin';
 
 interface TripsListProps {
   onNavigate: (screen: Screen) => void;
@@ -191,6 +191,13 @@ const TripsList: React.FC<TripsListProps> = ({ onNavigate }) => {
                               >
                                 <Eye className="w-4 h-4" />
                                 <span>View Details</span>
+                              </button>
+                              <button
+                                onClick={() => onNavigate('shared-itinerary')}
+                                className="flex items-center space-x-2 w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                              >
+                                <Share className="w-4 h-4" />
+                                <span>Public View</span>
                               </button>
                               <button
                                 onClick={() => onNavigate('itinerary-builder')}

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Plus, Calendar, MapPin, TrendingUp, Users, Clock, ArrowRight } from 'lucide-react';
 
-type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'city-search' | 'activity-search' | 'budget' | 'profile' | 'admin';
+type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'budget' | 'profile' | 'admin';
 
 interface DashboardProps {
   onNavigate: (screen: Screen) => void;

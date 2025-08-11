@@ -1,14 +1,17 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Share, Copy, Calendar, MapPin, Clock, Download, Edit } from 'lucide-react';
+import { ArrowLeft, Share, Copy, Calendar, MapPin, Clock, Download, Edit, GripVertical, MoreVertical, Eye, EyeOff } from 'lucide-react';
 
-type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'city-search' | 'activity-search' | 'budget' | 'profile' | 'admin';
+type Screen = 'login' | 'signup' | 'dashboard' | 'trips' | 'create-trip' | 'itinerary-builder' | 'itinerary-view' | 'shared-itinerary' | 'city-search' | 'activity-search' | 'budget' | 'profile' | 'admin';
 
 interface ItineraryViewProps {
   onNavigate: (screen: Screen) => void;
 }
 
 const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
-  const [viewMode, setViewMode] = useState<'timeline' | 'calendar'>('timeline');
+  const [viewMode, setViewMode] = useState<'timeline' | 'calendar' | 'list'>('timeline');
+  const [isDragging, setIsDragging] = useState(false);
+  const [draggedActivity, setDraggedActivity] = useState<number | null>(null);
+  const [showDetails, setShowDetails] = useState<{[key: number]: boolean}>({});
 
   const tripData = {
     title: 'European Adventure',
@@ -18,7 +21,8 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
     budget: '$3,200',
     cities: ['Paris', 'Rome', 'Barcelona'],
     coverImage: 'https://images.pexels.com/photos/1194713/pexels-photo-1194713.jpeg?auto=compress&cs=tinysrgb&w=800',
-    isPublic: true
+    isPublic: true,
+    shareUrl: 'https://globetrotter.app/trip/european-adventure-2024'
   };
 
   const itinerary = [
@@ -36,7 +40,8 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
           location: 'Hotel Le Marais',
           cost: '$150',
           description: 'Arrive at Charles de Gaulle Airport and check into hotel',
-          image: 'https://images.pexels.com/photos/164595/pexels-photo-164595.jpeg?auto=compress&cs=tinysrgb&w=300'
+          image: 'https://images.pexels.com/photos/164595/pexels-photo-164595.jpeg?auto=compress&cs=tinysrgb&w=300',
+          notes: 'Remember to have passport and booking confirmation ready'
         },
         {
           id: 2,
@@ -47,7 +52,8 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
           location: 'Champ de Mars',
           cost: '$25',
           description: 'Visit the iconic Eiffel Tower and enjoy sunset views',
-          image: 'https://images.pexels.com/photos/1194713/pexels-photo-1194713.jpeg?auto=compress&cs=tinysrgb&w=300'
+          image: 'https://images.pexels.com/photos/1194713/pexels-photo-1194713.jpeg?auto=compress&cs=tinysrgb&w=300',
+          notes: 'Book tickets in advance to avoid long queues'
         },
         {
           id: 3,
@@ -58,7 +64,8 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
           location: 'Pont Neuf',
           cost: '$18',
           description: 'Evening cruise along the Seine with dinner',
-          image: 'https://images.pexels.com/photos/1308940/pexels-photo-1308940.jpeg?auto=compress&cs=tinysrgb&w=300'
+          image: 'https://images.pexels.com/photos/1308940/pexels-photo-1308940.jpeg?auto=compress&cs=tinysrgb&w=300',
+          notes: 'Dress warmly for evening cruise'
         }
       ]
     },
@@ -76,7 +83,8 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
           location: 'Rue de Rivoli',
           cost: '$20',
           description: 'Explore world-famous artworks including the Mona Lisa',
-          image: 'https://images.pexels.com/photos/2675266/pexels-photo-2675266.jpeg?auto=compress&cs=tinysrgb&w=300'
+          image: 'https://images.pexels.com/photos/2675266/pexels-photo-2675266.jpeg?auto=compress&cs=tinysrgb&w=300',
+          notes: 'Free entry on first Sunday of month'
         },
         {
           id: 5,
@@ -87,7 +95,27 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
           location: 'Saint-Germain',
           cost: '$45',
           description: 'Traditional French lunch at historic café',
-          image: 'https://images.pexels.com/photos/941861/pexels-photo-941861.jpeg?auto=compress&cs=tinysrgb&w=300'
+          image: 'https://images.pexels.com/photos/941861/pexels-photo-941861.jpeg?auto=compress&cs=tinysrgb&w=300',
+          notes: 'Try the croque monsieur'
+        }
+      ]
+    },
+    {
+      date: '2024-03-17',
+      day: 'Day 3',
+      city: 'Rome',
+      activities: [
+        {
+          id: 6,
+          title: 'Colosseum Tour',
+          type: 'sightseeing',
+          time: '10:00',
+          duration: '3 hours',
+          location: 'Piazza del Colosseo',
+          cost: '$30',
+          description: 'Explore the ancient Roman amphitheater',
+          image: 'https://images.pexels.com/photos/1701595/pexels-photo-1701595.jpeg?auto=compress&cs=tinysrgb&w=300',
+          notes: 'Book guided tour for better experience'
         }
       ]
     }
@@ -106,6 +134,44 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
     return itinerary.reduce((total, day) => 
       total + day.activities.reduce((dayTotal, activity) => 
         dayTotal + parseFloat(activity.cost.replace('$', '')), 0), 0);
+  };
+
+  const handleDragStart = (activityId: number) => {
+    setIsDragging(true);
+    setDraggedActivity(activityId);
+  };
+
+  const handleDragEnd = () => {
+    setIsDragging(false);
+    setDraggedActivity(null);
+  };
+
+  const toggleActivityDetails = (activityId: number) => {
+    setShowDetails(prev => ({
+      ...prev,
+      [activityId]: !prev[activityId]
+    }));
+  };
+
+  const copyToClipboard = () => {
+    navigator.clipboard.writeText(tripData.shareUrl);
+    // You could add a toast notification here
+  };
+
+  const generateCalendarDays = () => {
+    const startDate = new Date('2024-03-15');
+    const endDate = new Date('2024-03-25');
+    const days = [];
+    
+    for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
+      days.push(new Date(d));
+    }
+    return days;
+  };
+
+  const getActivitiesForDate = (date: Date) => {
+    const dateStr = date.toISOString().split('T')[0];
+    return itinerary.find(day => day.date === dateStr)?.activities || [];
   };
 
   return (
@@ -128,7 +194,17 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
               <Download className="w-4 h-4" />
               <span>Export</span>
             </button>
-            <button className="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-xl font-medium flex items-center space-x-2 transition-colors">
+            <button 
+              onClick={() => onNavigate('shared-itinerary')}
+              className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl font-medium flex items-center space-x-2 transition-colors"
+            >
+              <Share className="w-4 h-4" />
+              <span>Public View</span>
+            </button>
+            <button 
+              onClick={copyToClipboard}
+              className="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-xl font-medium flex items-center space-x-2 transition-colors"
+            >
               <Share className="w-4 h-4" />
               <span>Share</span>
             </button>
@@ -188,12 +264,25 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
             >
               Calendar View
             </button>
+            <button
+              onClick={() => setViewMode('list')}
+              className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
+                viewMode === 'list'
+                  ? 'bg-white text-blue-600 shadow-sm'
+                  : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              List View
+            </button>
           </div>
 
           {tripData.isPublic && (
             <div className="flex items-center space-x-2">
               <span className="px-3 py-1 bg-green-100 text-green-800 text-sm rounded-full font-medium">Public Trip</span>
-              <button className="bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-1 rounded-full text-sm font-medium flex items-center space-x-1 transition-colors">
+              <button 
+                onClick={copyToClipboard}
+                className="bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-1 rounded-full text-sm font-medium flex items-center space-x-1 transition-colors"
+              >
                 <Copy className="w-3 h-3" />
                 <span>Copy Trip</span>
               </button>
@@ -234,8 +323,17 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
                 {day.activities.map((activity, activityIndex) => {
                   const activityStyle = activityTypes[activity.type as keyof typeof activityTypes];
                   return (
-                    <div key={activity.id} className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow">
+                    <div 
+                      key={activity.id} 
+                      className={`bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-all ${
+                        isDragging && draggedActivity === activity.id ? 'opacity-50 scale-95' : ''
+                      }`}
+                      draggable
+                      onDragStart={() => handleDragStart(activity.id)}
+                      onDragEnd={handleDragEnd}
+                    >
                       <div className="flex items-start space-x-4">
+                        <GripVertical className="w-5 h-5 text-gray-400 cursor-grab mt-1" />
                         <img
                           src={activity.image}
                           alt={activity.title}
@@ -250,7 +348,15 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
                                 {activity.type}
                               </span>
                             </div>
-                            <span className="text-lg font-bold text-green-600">{activity.cost}</span>
+                            <div className="flex items-center space-x-2">
+                              <span className="text-lg font-bold text-green-600">{activity.cost}</span>
+                              <button
+                                onClick={() => toggleActivityDetails(activity.id)}
+                                className="p-1 hover:bg-gray-100 rounded"
+                              >
+                                {showDetails[activity.id] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                              </button>
+                            </div>
                           </div>
                           
                           <p className="text-gray-600 mb-3">{activity.description}</p>
@@ -266,6 +372,25 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
                               <span>{activity.location}</span>
                             </div>
                           </div>
+
+                          {/* Expandable Details */}
+                          {showDetails[activity.id] && (
+                            <div className="mt-4 p-4 bg-gray-50 rounded-lg">
+                              <h4 className="font-medium text-gray-900 mb-2">Notes & Tips</h4>
+                              <p className="text-sm text-gray-600">{activity.notes}</p>
+                              <div className="mt-3 flex items-center space-x-3">
+                                <button className="text-blue-600 hover:text-blue-700 text-sm font-medium">
+                                  View on Map
+                                </button>
+                                <button className="text-blue-600 hover:text-blue-700 text-sm font-medium">
+                                  Book Now
+                                </button>
+                                <button className="text-blue-600 hover:text-blue-700 text-sm font-medium">
+                                  Add to Favorites
+                                </button>
+                              </div>
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -280,35 +405,87 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
       {/* Calendar View */}
       {viewMode === 'calendar' && (
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {itinerary.map((day, dayIndex) => (
-              <div key={dayIndex} className="border border-gray-200 rounded-xl p-4">
-                <div className="text-center mb-4 pb-3 border-b border-gray-100">
-                  <h3 className="text-lg font-semibold text-gray-900">{day.day}</h3>
-                  <p className="text-sm text-gray-600">{new Date(day.date).toLocaleDateString()}</p>
-                  <p className="text-sm font-medium text-blue-600">{day.city}</p>
-                </div>
-                
-                <div className="space-y-3">
-                  {day.activities.map((activity) => {
+          <div className="grid grid-cols-7 gap-1 mb-4">
+            {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
+              <div key={day} className="text-center py-2 text-sm font-medium text-gray-600">
+                {day}
+              </div>
+            ))}
+          </div>
+          
+          <div className="grid grid-cols-7 gap-1">
+            {generateCalendarDays().map((date, index) => {
+              const activities = getActivitiesForDate(date);
+              const isToday = date.toDateString() === new Date().toDateString();
+              const isTripDay = activities.length > 0;
+              
+              return (
+                <div 
+                  key={index} 
+                  className={`min-h-32 p-2 border border-gray-200 rounded-lg ${
+                    isToday ? 'bg-blue-50 border-blue-300' : ''
+                  } ${isTripDay ? 'bg-green-50' : ''}`}
+                >
+                  <div className="text-sm font-medium text-gray-900 mb-2">
+                    {date.getDate()}
+                  </div>
+                  
+                  {activities.map((activity, actIndex) => {
                     const activityStyle = activityTypes[activity.type as keyof typeof activityTypes];
                     return (
-                      <div key={activity.id} className="p-3 rounded-lg border border-gray-100">
-                        <div className="flex items-center space-x-2 mb-1">
-                          <span>{activityStyle.icon}</span>
-                          <span className="text-sm font-medium text-gray-900">{activity.title}</span>
-                        </div>
-                        <div className="text-xs text-gray-600 flex items-center justify-between">
-                          <span>{activity.time}</span>
-                          <span className="font-medium text-green-600">{activity.cost}</span>
-                        </div>
+                      <div 
+                        key={actIndex}
+                        className={`text-xs p-1 rounded mb-1 cursor-pointer hover:bg-white transition-colors ${
+                          activityStyle.color
+                        }`}
+                        title={`${activity.time} - ${activity.title}`}
+                      >
+                        <div className="font-medium truncate">{activity.time}</div>
+                        <div className="truncate">{activity.title}</div>
                       </div>
                     );
                   })}
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
+        </div>
+      )}
+
+      {/* List View */}
+      {viewMode === 'list' && (
+        <div className="space-y-4">
+          {itinerary.map((day, dayIndex) => (
+            <div key={dayIndex} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+              <div className="bg-gradient-to-r from-blue-50 to-teal-50 p-4 border-b border-gray-100">
+                <h3 className="text-lg font-semibold text-gray-900">{day.day} - {day.city}</h3>
+                <p className="text-sm text-gray-600">{new Date(day.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</p>
+              </div>
+              
+              <div className="divide-y divide-gray-100">
+                {day.activities.map((activity, activityIndex) => {
+                  const activityStyle = activityTypes[activity.type as keyof typeof activityTypes];
+                  return (
+                    <div key={activity.id} className="p-4 hover:bg-gray-50 transition-colors">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center space-x-3">
+                          <span className="text-lg">{activityStyle.icon}</span>
+                          <div>
+                            <h4 className="font-medium text-gray-900">{activity.title}</h4>
+                            <p className="text-sm text-gray-600">{activity.location}</p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-sm text-gray-600">{activity.time}</div>
+                          <div className="font-medium text-green-600">{activity.cost}</div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </div>
       )}
     </div>
