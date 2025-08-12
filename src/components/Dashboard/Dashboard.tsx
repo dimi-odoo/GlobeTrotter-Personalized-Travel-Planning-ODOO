@@ -721,11 +721,11 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
                 <div className="w-10 h-10 bg-accent-100 rounded-2xl flex items-center justify-center">
                   <Globe className="w-5 h-5 text-accent-600" />
                 </div>
-                <h2 className="text-xl font-bold text-secondary-900">Popular Destinations</h2>
+                <h2 className="text-xl font-bold text-secondary-900 ">Popular Destinations</h2>
               </div>
               <button
                 onClick={handleExploreCities}
-                className="btn-secondary text-sm px-4 py-2 group"
+                className="btn-secondary text-sm px-4 flex py-2 group"
               >
                 <span>Explore</span>
                 <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform duration-300" />
@@ -791,7 +791,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
                 : 'opacity-0 translate-y-8'
             }`}
           >
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-3 m-5">
               <div className="w-10 h-10 bg-gradient-to-br from-primary-500 to-accent-500 rounded-2xl flex items-center justify-center transform transition-all duration-500 hover:scale-110 hover:rotate-3">
                 <BarChart3 className="w-5 h-5 text-white" />
               </div>
