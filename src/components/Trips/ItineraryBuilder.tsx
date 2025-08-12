@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Plus, Calendar, MapPin, Clock, GripVertical, Trash2, Edit, Save, Loader2, RefreshCw, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, Plus, Calendar, MapPin, Clock, GripVertical, Trash2, Edit, Save, Loader2, RefreshCw, AlertTriangle, BarChart3, PieChart, TrendingUp, DollarSign } from 'lucide-react';
 import { ROUTES } from '../../utils/navigation';
 import { 
   Trip, 
@@ -18,6 +18,21 @@ import {
 } from '../../utils/api';
 import { formatCurrencyForUser, getUserPreferredCurrency, convertCurrency, formatCurrency } from '../../utils/currency';
 import ActivitySelectionModal from './ActivitySelectionModal';
+import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, ArcElement, BarElement } from 'chart.js';
+import { Line, Bar, Pie, Doughnut } from 'react-chartjs-2';
+
+// Register Chart.js components
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend,
+  ArcElement,
+  BarElement
+);
 
 interface ItineraryBuilderProps {
   onNavigate: (screen: any) => void;
@@ -42,6 +57,7 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
   const [selectedDayForActivity, setSelectedDayForActivity] = useState<number>(0);
   const [budgetWarningModal, setBudgetWarningModal] = useState(false);
   const [exceedingActivity, setExceedingActivity] = useState<any>(null);
+  const [showCostAnalysis, setShowCostAnalysis] = useState(false);
   const navigate = useNavigate();
 
   // Load trip and itinerary data
@@ -407,6 +423,115 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
     }, 0);
   };
 
+  // Cost Analysis Functions
+  const getAverageCostPerDay = () => {
+    if (itinerary.length === 0) return 0;
+    return getTotalTripCost() / itinerary.length;
+  };
+
+  const getCostByCategory = () => {
+    const categoryCosts: { [key: string]: number } = {};
+    
+    itinerary.forEach(day => {
+      day.activities.forEach(activity => {
+        const category = activity.category || 'Other';
+        const userCurrency = getUserPreferredCurrency();
+        const convertedCost = convertCurrency(activity.cost_amount || 0, activity.currency || 'USD', userCurrency);
+        categoryCosts[category] = (categoryCosts[category] || 0) + convertedCost;
+      });
+    });
+    
+    return categoryCosts;
+  };
+
+  const getCostByDay = () => {
+    return itinerary.map((day, index) => {
+      const dayCost = getTotalDayCost(day.activities);
+      return {
+        day: `Day ${index + 1}`,
+        cost: dayCost,
+        date: day.date
+      };
+    });
+  };
+
+  const getTopExpensiveActivities = () => {
+    const allActivities: Array<{name: string, cost: number, day: string, category: string}> = [];
+    
+    itinerary.forEach((day, dayIndex) => {
+      day.activities.forEach(activity => {
+        const userCurrency = getUserPreferredCurrency();
+        const convertedCost = convertCurrency(activity.cost_amount || 0, activity.currency || 'USD', userCurrency);
+        allActivities.push({
+          name: activity.name,
+          cost: convertedCost,
+          day: `Day ${dayIndex + 1}`,
+          category: activity.category
+        });
+      });
+    });
+    
+    return allActivities
+      .sort((a, b) => b.cost - a.cost)
+      .slice(0, 5);
+  };
+
+  // Chart Data Preparation
+  const prepareCategoryChartData = () => {
+    const categoryCosts = getCostByCategory();
+    
+    const labels = Object.keys(categoryCosts);
+    const data = Object.values(categoryCosts);
+    
+    const colors = [
+      '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6',
+      '#06B6D4', '#84CC16', '#F97316', '#EC4899', '#6366F1'
+    ];
+    
+    return {
+      labels,
+      datasets: [{
+        data,
+        backgroundColor: colors.slice(0, labels.length),
+        borderColor: colors.slice(0, labels.length),
+        borderWidth: 2,
+      }]
+    };
+  };
+
+  const prepareDailyCostChartData = () => {
+    const dailyCosts = getCostByDay();
+    const userCurrency = getUserPreferredCurrency();
+    
+    return {
+      labels: dailyCosts.map(d => d.day),
+      datasets: [{
+        label: `Cost per Day (${userCurrency})`,
+        data: dailyCosts.map(d => d.cost),
+        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+        borderColor: 'rgba(59, 130, 246, 1)',
+        borderWidth: 2,
+        tension: 0.1,
+      }]
+    };
+  };
+
+  const prepareTopActivitiesChartData = () => {
+    const topActivities = getTopExpensiveActivities();
+    const userCurrency = getUserPreferredCurrency();
+    
+    return {
+      labels: topActivities.map(a => a.name.substring(0, 15) + (a.name.length > 15 ? '...' : '')),
+      datasets: [{
+        label: `Cost (${userCurrency})`,
+        data: topActivities.map(a => a.cost),
+        backgroundColor: 'rgba(16, 185, 129, 0.2)',
+        borderColor: 'rgba(16, 185, 129, 1)',
+        borderWidth: 2,
+      }]
+    };
+  };
+
   const removeActivity = async (dayIndex: number, activityId: number) => {
     try {
       // Delete from database
@@ -614,6 +739,18 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
           </div>
         </div>
         <div className="flex items-center space-x-3">
+          <button 
+            onClick={() => setShowCostAnalysis(!showCostAnalysis)}
+            className={`${
+              showCostAnalysis 
+                ? 'bg-purple-600 hover:bg-purple-700' 
+                : 'bg-gray-600 hover:bg-gray-700'
+            } text-white px-4 py-2 rounded-xl font-medium flex items-center space-x-2 transition-colors`}
+            title="View cost breakdown and analytics"
+          >
+            <BarChart3 className="w-4 h-4" />
+            <span>{showCostAnalysis ? 'Hide' : 'Cost'} Analysis</span>
+          </button>
           <button
             onClick={saveItinerary}
             disabled={isSaving || !trip}
@@ -654,6 +791,214 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
           </button>
         </div>
       </div>
+
+      {/* Cost Analysis Section */}
+      {showCostAnalysis && (
+        <div className="mb-8 bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+          <div className="flex items-center space-x-3 mb-6">
+            <TrendingUp className="w-6 h-6 text-purple-600" />
+            <h2 className="text-2xl font-bold text-gray-900">Cost Analysis</h2>
+          </div>
+
+          {/* Cost Summary Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-6">
+              <div className="flex items-center space-x-3">
+                <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center">
+                  <DollarSign className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <p className="text-sm text-blue-600 font-medium">Total Cost</p>
+                  <p className="text-2xl font-bold text-blue-900">
+                    {formatCurrency(getTotalTripCost(), getUserPreferredCurrency())}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-6">
+              <div className="flex items-center space-x-3">
+                <div className="w-12 h-12 bg-green-600 rounded-xl flex items-center justify-center">
+                  <Calendar className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <p className="text-sm text-green-600 font-medium">Average per Day</p>
+                  <p className="text-2xl font-bold text-green-900">
+                    {formatCurrency(getAverageCostPerDay(), getUserPreferredCurrency())}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-6">
+              <div className="flex items-center space-x-3">
+                <div className="w-12 h-12 bg-purple-600 rounded-xl flex items-center justify-center">
+                  <BarChart3 className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <p className="text-sm text-purple-600 font-medium">Activities</p>
+                  <p className="text-2xl font-bold text-purple-900">
+                    {itinerary.reduce((total, day) => total + day.activities.length, 0)}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Charts Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {/* Cost by Category - Pie Chart */}
+            <div className="bg-gray-50 rounded-xl p-6">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center space-x-2">
+                <PieChart className="w-5 h-5 text-blue-600" />
+                <span>Cost by Category</span>
+              </h3>
+              <div className="h-64">
+                <Pie 
+                  data={prepareCategoryChartData()} 
+                  options={{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                      legend: {
+                        position: 'bottom',
+                        labels: {
+                          padding: 20,
+                          usePointStyle: true,
+                        }
+                      },
+                      tooltip: {
+                        callbacks: {
+                          label: function(context) {
+                            const label = context.label || '';
+                            const value = context.parsed;
+                            const total = context.dataset.data.reduce((a: number, b: number) => a + b, 0);
+                            const percentage = ((value / total) * 100).toFixed(1);
+                            return `${label}: ${formatCurrency(value, getUserPreferredCurrency())} (${percentage}%)`;
+                          }
+                        }
+                      }
+                    }
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* Daily Cost Trend - Line Chart */}
+            <div className="bg-gray-50 rounded-xl p-6">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center space-x-2">
+                <TrendingUp className="w-5 h-5 text-green-600" />
+                <span>Daily Cost Trend</span>
+              </h3>
+              <div className="h-64">
+                <Line 
+                  data={prepareDailyCostChartData()} 
+                  options={{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                      legend: {
+                        display: false
+                      },
+                      tooltip: {
+                        callbacks: {
+                          label: function(context) {
+                            return `${context.dataset.label}: ${formatCurrency(context.parsed.y, getUserPreferredCurrency())}`;
+                          }
+                        }
+                      }
+                    },
+                    scales: {
+                      y: {
+                        beginAtZero: true,
+                        ticks: {
+                          callback: function(value) {
+                            return formatCurrency(value as number, getUserPreferredCurrency());
+                          }
+                        }
+                      }
+                    }
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* Top Expensive Activities - Bar Chart */}
+            <div className="bg-gray-50 rounded-xl p-6 lg:col-span-2">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center space-x-2">
+                <BarChart3 className="w-5 h-5 text-orange-600" />
+                <span>Top Expensive Activities</span>
+              </h3>
+              <div className="h-64">
+                <Bar 
+                  data={prepareTopActivitiesChartData()} 
+                  options={{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                      legend: {
+                        display: false
+                      },
+                      tooltip: {
+                        callbacks: {
+                          label: function(context) {
+                            return `${context.dataset.label}: ${formatCurrency(context.parsed.y, getUserPreferredCurrency())}`;
+                          }
+                        }
+                      }
+                    },
+                    scales: {
+                      y: {
+                        beginAtZero: true,
+                        ticks: {
+                          callback: function(value) {
+                            return formatCurrency(value as number, getUserPreferredCurrency());
+                          }
+                        }
+                      }
+                    }
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Cost Breakdown Table */}
+          <div className="mt-8">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Detailed Cost Breakdown</h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-gray-200">
+                    <th className="text-left py-3 px-4 font-medium text-gray-700">Day</th>
+                    <th className="text-left py-3 px-4 font-medium text-gray-700">Activity</th>
+                    <th className="text-left py-3 px-4 font-medium text-gray-700">Category</th>
+                    <th className="text-right py-3 px-4 font-medium text-gray-700">Cost</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {itinerary.map((day, dayIndex) => 
+                    day.activities.map((activity, activityIndex) => (
+                      <tr key={`${dayIndex}-${activityIndex}`} className="border-b border-gray-100 hover:bg-gray-50">
+                        <td className="py-3 px-4 text-gray-900 font-medium">Day {dayIndex + 1}</td>
+                        <td className="py-3 px-4 text-gray-700">{activity.name}</td>
+                        <td className="py-3 px-4">
+                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${getActivityStyle(activity.category).color}`}>
+                            {activity.category}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-right font-semibold text-green-600">
+                          {formatCurrencyForUser(activity.cost_amount || 0, activity.currency || 'USD', getUserPreferredCurrency())}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
 
       {!trip ? (
         <div className="flex items-center justify-center py-20">

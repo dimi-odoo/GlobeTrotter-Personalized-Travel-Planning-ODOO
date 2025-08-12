@@ -634,7 +634,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
               </div>
               <button
                 onClick={handleViewTrips}
-                className="btn-secondary text-sm px-4 py-2 group"
+                className="btn-secondary text-sm px-8 py-2 group flex"
               >
                 <span>View All</span>
                 <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform duration-300" />
