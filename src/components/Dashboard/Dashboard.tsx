@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Calendar, MapPin, TrendingUp, Users, Clock, ArrowRight, Star, DollarSign, Thermometer } from 'lucide-react';
+import { Plus, Calendar, MapPin, TrendingUp, Users, Clock, ArrowRight, Star, DollarSign, Thermometer, Sparkles, Globe, Plane, Compass, Zap } from 'lucide-react';
 import { ROUTES } from '../../utils/navigation';
 import { getTrips, Trip } from '../../utils/api';
+import { useScrollAnimation, useStaggeredAnimation } from '../../utils/useScrollAnimation';
 
 interface DashboardProps {
   onNavigate: (screen: any) => void;
@@ -12,6 +13,13 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
   const navigate = useNavigate();
   const [userTrips, setUserTrips] = useState<Trip[]>([]);
   const [isLoadingStats, setIsLoadingStats] = useState(true);
+  
+  const welcomeRef = useScrollAnimation();
+  const statsRef = useScrollAnimation();
+  const actionsRef = useScrollAnimation();
+  const contentRef = useScrollAnimation();
+  const animatedStats = useStaggeredAnimation(4, 150);
+  const animatedActions = useStaggeredAnimation(3, 200);
 
   // Popular destinations data from CitySearch.tsx
   const popularDestinations = [
@@ -171,85 +179,111 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
     { 
       label: 'Total Trips', 
       value: dashboardStats.total_trips.toString(), 
-      icon: MapPin, 
-      color: 'text-blue-600', 
-      bg: 'bg-blue-100', 
-      asset: '/assests/airplane travel icon vector.png' 
+      icon: Plane, 
+      color: 'text-primary-600', 
+      bg: 'bg-primary-100',
+      gradient: 'from-primary-500 to-primary-600',
+      description: 'Adventures planned'
     },
     { 
       label: 'Cities Visited', 
       value: dashboardStats.cities_visited.toString(), 
-      icon: TrendingUp, 
-      color: 'text-teal-600', 
-      bg: 'bg-teal-100' 
+      icon: MapPin, 
+      color: 'text-success-600', 
+      bg: 'bg-success-100',
+      gradient: 'from-success-500 to-success-600',
+      description: 'Destinations explored'
     },
     { 
       label: 'Travel Days', 
       value: dashboardStats.travel_days.toString(), 
       icon: Calendar, 
-      color: 'text-coral-600', 
-      bg: 'bg-orange-100' 
+      color: 'text-accent-600', 
+      bg: 'bg-accent-100',
+      gradient: 'from-accent-500 to-accent-600',
+      description: 'Days of adventure'
     },
     { 
       label: 'Shared Trips', 
       value: dashboardStats.shared_trips.toString(), 
       icon: Users, 
-      color: 'text-purple-600', 
-      bg: 'bg-purple-100' 
+      color: 'text-warning-600', 
+      bg: 'bg-warning-100',
+      gradient: 'from-warning-500 to-warning-600',
+      description: 'Trips shared with friends'
     }
   ];
 
   const getCostColor = (costIndex: number) => {
-    if (costIndex < 100) return 'text-green-600';
-    if (costIndex < 120) return 'text-yellow-600';
-    return 'text-red-600';
+    if (costIndex < 100) return 'text-success-600';
+    if (costIndex < 120) return 'text-warning-600';
+    return 'text-error-600';
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-teal-50 relative">
-      {/* Background Pattern */}
-      <div 
-        className="absolute inset-0 opacity-5"
-        style={{
-          backgroundImage: `url('/assests/..')`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
-      />
+    <div className="min-h-screen bg-gradient-secondary relative overflow-hidden">
+      {/* Animated Background Elements */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary-200/20 rounded-full mix-blend-multiply filter blur-3xl animate-float"></div>
+        <div className="absolute bottom-0 right-1/4 w-80 h-80 bg-accent-200/20 rounded-full mix-blend-multiply filter blur-3xl animate-float" style={{ animationDelay: '2s' }}></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-primary-100/10 rounded-full animate-pulse-slow blur-3xl"></div>
+      </div>
       
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10">
         {/* Welcome Section */}
-        <div className="mb-6 sm:mb-8">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center space-x-4">
-              <img 
-                src="/assests/logo.png" 
-                alt="GlobeTrotter" 
-                className="h-10 sm:w-20 sm:h-20"
-              />
+        <div 
+          ref={welcomeRef.elementRef as React.RefObject<HTMLDivElement>}
+          className={`mb-8 sm:mb-12 ${welcomeRef.isVisible ? 'animate-fade-in-down' : ''}`}
+        >
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div className="flex items-center space-x-4 group">
+              <div className="relative">
+                <img 
+                  src="/assests/logo.png" 
+                  alt="GlobeTrotter" 
+                  className="h-16 w-16 sm:h-20 sm:w-20 drop-shadow-lg group-hover:scale-105 transition-transform duration-300"
+                />
+                <div className="absolute -top-2 -right-2 w-4 h-4 bg-accent-500 rounded-full animate-pulse"></div>
+                <div className="absolute -bottom-2 -left-2 w-3 h-3 bg-primary-500 rounded-full animate-pulse" style={{ animationDelay: '0.5s' }}></div>
+              </div>
               <div>
-                                  <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1 sm:mb-2">
-                    Welcome back, Traveler!
-                  </h1>
-                <p className="text-sm sm:text-base text-gray-600">Ready to plan your next adventure?</p>
+                <h1 className="text-3xl sm:text-4xl font-bold text-secondary-900 mb-2 gradient-text">
+                  Welcome back, Traveler!
+                </h1>
+                <p className="text-lg sm:text-xl text-secondary-600 flex items-center">
+                  <Sparkles className="w-5 h-5 mr-2 text-accent-500 animate-pulse" />
+                  Ready to plan your next adventure?
+                </p>
               </div>
             </div>
-                          {/* Refresh button removed - stats now update automatically from user trips */}
+            
+            {/* Quick Profile Access */}
+            <button
+              onClick={handleViewProfile}
+              className="btn-secondary group flex items-center hover:shadow-glow"
+            >
+              <Globe className="w-5 h-5 mr-2 group-hover:rotate-12 transition-transform duration-300" />
+              View Profile
+            </button>
           </div>
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
+        <div 
+          ref={statsRef.elementRef as React.RefObject<HTMLDivElement>}
+          className={`grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8 sm:mb-12 ${statsRef.isVisible ? 'animate-fade-in-up' : ''}`}
+        >
           {isLoadingStats ? (
             // Loading skeleton
             Array.from({ length: 4 }).map((_, index) => (
-              <div key={index} className="bg-white/80 backdrop-blur-sm rounded-xl p-4 sm:p-6 border border-white/50 shadow-lg">
+              <div key={index} className="card p-6 shimmer-effect">
                 <div className="flex items-center justify-between">
-                  <div>
-                    <div className="w-16 h-3 bg-gray-200 rounded animate-pulse mb-2"></div>
-                    <div className="w-12 h-6 bg-gray-200 rounded animate-pulse"></div>
+                  <div className="space-y-3">
+                    <div className="w-20 h-4 bg-secondary-200 rounded animate-pulse"></div>
+                    <div className="w-16 h-8 bg-secondary-200 rounded animate-pulse"></div>
+                    <div className="w-24 h-3 bg-secondary-200 rounded animate-pulse"></div>
                   </div>
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gray-200 rounded-lg animate-pulse"></div>
+                  <div className="w-12 h-12 bg-secondary-200 rounded-2xl animate-pulse"></div>
                 </div>
               </div>
             ))
@@ -257,25 +291,28 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             stats.map((stat, index) => {
               const Icon = stat.icon;
               return (
-                <div key={index} className="bg-white/80 backdrop-blur-sm rounded-xl p-4 sm:p-6 border border-white/50 shadow-lg hover:shadow-xl transition-all duration-300">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-xs sm:text-sm font-medium text-gray-600">{stat.label}</p>
-                      <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{stat.value}</p>
-                      {/* Removed subtitle as it's not directly tied to stats anymore */}
+                <div 
+                  key={index} 
+                  className={`card p-6 group hover:shadow-glow transition-all duration-500 transform ${
+                    animatedStats[index] 
+                      ? 'opacity-100 translate-y-0' 
+                      : 'opacity-0 translate-y-8'
+                  }`}
+                  style={{ transitionDelay: `${index * 150}ms` }}
+                >
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="space-y-2">
+                      <p className="text-sm font-semibold text-secondary-600">{stat.label}</p>
+                      <p className="text-2xl sm:text-3xl font-bold text-secondary-900">{stat.value}</p>
+                      <p className="text-xs text-secondary-500">{stat.description}</p>
                     </div>
-                    <div className={`w-10 h-10 sm:w-12 sm:h-12 ${stat.bg} rounded-lg flex items-center justify-center`}>
-                      {stat.asset ? (
-                        <img 
-                          src={stat.asset} 
-                          alt={stat.label}
-                          className="w-6 h-6 sm:w-8 sm:h-8 object-contain"
-                        />
-                      ) : (
-                        <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${stat.color}`} />
-                      )}
+                    <div className={`w-14 h-14 ${stat.bg} rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
+                      <Icon className={`w-7 h-7 ${stat.color}`} />
                     </div>
                   </div>
+                  
+                  {/* Gradient accent line */}
+                  <div className={`h-1 bg-gradient-to-r ${stat.gradient} rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300`}></div>
                 </div>
               );
             })
@@ -283,103 +320,154 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         </div>
 
         {/* Quick Actions */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8">
-          <button
-            onClick={handleCreateTrip}
-            className="bg-gradient-to-br from-blue-600 to-blue-700 text-white rounded-xl p-4 sm:p-6 text-left hover:from-blue-700 hover:to-blue-800 transition-all transform hover:scale-105 shadow-lg hover:shadow-xl"
-          >
-            <div className="flex items-center justify-between mb-3 sm:mb-4">
-              <img 
-                src="/assests/airplane travel icon vector.png" 
-                alt="Travel"
-                className="w-6 h-6 sm:w-8 sm:h-8 object-contain"
-              />
-              <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 opacity-70" />
-            </div>
-            <h3 className="text-base sm:text-lg font-semibold mb-1 sm:mb-2">Plan New Trip</h3>
-            <p className="text-blue-100 text-sm">Create your next adventure</p>
-          </button>
-
-          <button
-            onClick={handleExploreCities}
-            className="bg-gradient-to-br from-teal-500 to-teal-600 text-white rounded-xl p-4 sm:p-6 text-left hover:from-teal-600 hover:to-teal-700 transition-all transform hover:scale-105 shadow-lg hover:shadow-xl"
-          >
-            <div className="flex items-center justify-between mb-3 sm:mb-4">
-              <MapPin className="w-6 h-6 sm:w-8 sm:h-8" />
-              <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 opacity-70" />
-            </div>
-            <h3 className="text-base sm:text-lg font-semibold mb-1 sm:mb-2">Explore Cities</h3>
-            <p className="text-teal-100 text-sm">Discover new destinations</p>
-          </button>
+        <div 
+          ref={actionsRef.elementRef as React.RefObject<HTMLDivElement>}
+          className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8 sm:mb-12 ${actionsRef.isVisible ? 'animate-fade-in-up' : ''}`}
+        >
+          {[
+            {
+              title: "Plan New Trip",
+              description: "Create your next adventure",
+              icon: Plus,
+              gradient: "from-primary-500 to-primary-600",
+              onClick: handleCreateTrip,
+              delay: 0
+            },
+            {
+              title: "Explore Cities",
+              description: "Discover new destinations",
+              icon: Compass,
+              gradient: "from-success-500 to-success-600",
+              onClick: handleExploreCities,
+              delay: 1
+            },
+            {
+              title: "View All Trips",
+              description: "Manage your adventures",
+              icon: Plane,
+              gradient: "from-accent-500 to-accent-600",
+              onClick: handleViewTrips,
+              delay: 2
+            }
+          ].map((action, index) => (
+            <button
+              key={index}
+              onClick={action.onClick}
+              className={`group relative overflow-hidden rounded-2xl p-6 text-left text-white transition-all duration-500 transform hover:scale-105 hover:shadow-strong ${
+                animatedActions[index] 
+                  ? 'opacity-100 translate-y-0' 
+                  : 'opacity-0 translate-y-8'
+              }`}
+              style={{ 
+                transitionDelay: `${action.delay * 200}ms`,
+                background: `linear-gradient(135deg, var(--tw-gradient-stops))`,
+                '--tw-gradient-from': action.gradient.split(' ')[1],
+                '--tw-gradient-to': action.gradient.split(' ')[3]
+              } as any}
+            >
+              <div className="relative z-10">
+                <div className="flex items-center justify-between mb-4">
+                  <action.icon className="w-8 h-8 opacity-90" />
+                  <ArrowRight className="w-5 h-5 opacity-70 group-hover:translate-x-1 transition-transform duration-300" />
+                </div>
+                <h3 className="text-xl font-bold mb-2">{action.title}</h3>
+                <p className="text-white/90 text-sm">{action.description}</p>
+              </div>
+              
+              {/* Hover effect overlay */}
+              <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+            </button>
+          ))}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+        <div 
+          ref={contentRef.elementRef as React.RefObject<HTMLDivElement>}
+          className={`grid grid-cols-1 lg:grid-cols-2 gap-8 ${contentRef.isVisible ? 'animate-fade-in-up' : ''}`}
+        >
           {/* Upcoming Trips */}
-          <div className="bg-white/80 backdrop-blur-sm rounded-xl border border-white/50 shadow-lg">
-            <div className="flex items-center justify-between p-4 sm:p-6 border-b border-gray-100">
-              <h2 className="text-lg sm:text-xl font-semibold text-gray-900">Upcoming Trips</h2>
+          <div className="card overflow-hidden">
+            <div className="flex items-center justify-between p-6 border-b border-secondary-200">
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 bg-primary-100 rounded-2xl flex items-center justify-center">
+                  <Calendar className="w-5 h-5 text-primary-600" />
+                </div>
+                <h2 className="text-xl font-bold text-secondary-900">Upcoming Trips</h2>
+              </div>
               <button
                 onClick={handleViewTrips}
-                className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center space-x-1"
+                className="btn-secondary text-sm px-4 py-2 group"
               >
                 <span>View All</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform duration-300" />
               </button>
             </div>
-            <div className="p-4 sm:p-6 space-y-3 sm:space-y-4">
+            <div className="p-6 space-y-4">
               {isLoadingStats ? (
                 // Loading skeleton for trips
                 Array.from({ length: 2 }).map((_, index) => (
-                  <div key={index} className="flex items-center space-x-3 sm:space-x-4 p-3 sm:p-4 rounded-lg border border-gray-100">
-                    <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gray-200 rounded-lg animate-pulse flex-shrink-0"></div>
-                    <div className="flex-1 min-w-0">
-                      <div className="w-24 h-4 bg-gray-200 rounded animate-pulse mb-2"></div>
-                      <div className="w-32 h-3 bg-gray-200 rounded animate-pulse mb-1"></div>
-                      <div className="w-20 h-3 bg-gray-200 rounded animate-pulse"></div>
+                  <div key={index} className="flex items-center space-x-4 p-4 rounded-xl border border-secondary-200">
+                    <div className="w-16 h-16 bg-secondary-200 rounded-xl animate-pulse flex-shrink-0"></div>
+                    <div className="flex-1 min-w-0 space-y-2">
+                      <div className="w-32 h-4 bg-secondary-200 rounded animate-pulse"></div>
+                      <div className="w-24 h-3 bg-secondary-200 rounded animate-pulse"></div>
+                      <div className="w-20 h-3 bg-secondary-200 rounded animate-pulse"></div>
                     </div>
-                    <div className="w-16 h-6 bg-gray-200 rounded-full animate-pulse flex-shrink-0"></div>
+                    <div className="w-20 h-6 bg-secondary-200 rounded-full animate-pulse flex-shrink-0"></div>
                   </div>
                 ))
               ) : userTrips.length > 0 ? (
-                userTrips.map((trip) => (
-                                  <div 
+                userTrips.slice(0, 3).map((trip, index) => (
+                  <div 
                     key={trip.id} 
-                    className="flex items-center space-x-3 sm:space-x-4 p-3 sm:p-4 rounded-lg border border-gray-100 hover:bg-gray-50/50 transition-colors cursor-pointer"
+                    className="group flex items-center space-x-4 p-4 rounded-xl border border-secondary-200 hover:border-primary-300 hover:shadow-medium transition-all duration-300 cursor-pointer transform hover:scale-[1.02]"
                     onClick={() => navigate(`/trips/${trip.id}`)}
                   >
-                  <img
-                    src={trip.cover_image || '/assests/geometric travel pattern wallpaper.jpg'}
-                    alt={trip.title}
-                    className="w-12 h-12 sm:w-16 sm:h-16 rounded-lg object-cover flex-shrink-0"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-medium text-gray-900 text-sm sm:text-base truncate">{trip.title}</h3>
-                    <p className="text-xs sm:text-sm text-gray-600 truncate">{trip.destinations || 'Unknown Destination'}</p>
-                    <div className="flex items-center space-x-2 mt-1">
-                      <Calendar className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400" />
-                      <span className="text-xs sm:text-sm text-gray-500">{trip.start_date ? new Date(trip.start_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'N/A'} - {trip.end_date ? new Date(trip.end_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A'}</span>
+                    <div className="relative">
+                      <img
+                        src={trip.cover_image || '/assests/geometric travel pattern wallpaper.jpg'}
+                        alt={trip.title}
+                        className="w-16 h-16 rounded-xl object-cover flex-shrink-0"
+                      />
+                      <div className="absolute -top-1 -right-1 w-3 h-3 bg-primary-500 rounded-full animate-pulse"></div>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-semibold text-secondary-900 text-base truncate group-hover:text-primary-600 transition-colors">
+                        {trip.title}
+                      </h3>
+                      <p className="text-sm text-secondary-600 truncate flex items-center">
+                        <MapPin className="w-4 h-4 mr-1" />
+                        {trip.destinations || 'Unknown Destination'}
+                      </p>
+                      <div className="flex items-center space-x-2 mt-2">
+                        <Calendar className="w-4 h-4 text-secondary-400" />
+                        <span className="text-sm text-secondary-500">
+                          {trip.start_date ? new Date(trip.start_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'N/A'} - {trip.end_date ? new Date(trip.end_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A'}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-2 flex-shrink-0">
+                      <Clock className="w-4 h-4 text-secondary-400" />
+                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                        trip.end_date && new Date(trip.end_date) < new Date() 
+                          ? 'bg-success-100 text-success-800' 
+                          : 'bg-warning-100 text-warning-800'
+                      }`}>
+                        {trip.end_date && new Date(trip.end_date) < new Date() ? 'Completed' : 'Planning'}
+                      </span>
                     </div>
                   </div>
-                  <div className="flex items-center space-x-2 flex-shrink-0">
-                    <Clock className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400" />
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                      trip.end_date && new Date(trip.end_date) < new Date() 
-                        ? 'bg-green-100 text-green-800' 
-                        : 'bg-yellow-100 text-yellow-800'
-                    }`}>
-                      {trip.end_date && new Date(trip.end_date) < new Date() ? 'Completed' : 'Planning'}
-                    </span>
-                  </div>
-                </div>
-              ))
+                ))
               ) : (
-                <div className="text-center py-8">
-                  <Calendar className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                  <p className="text-gray-500 text-sm">No upcoming trips</p>
+                <div className="text-center py-12">
+                  <div className="w-20 h-20 bg-secondary-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Calendar className="w-10 h-10 text-secondary-400" />
+                  </div>
+                  <p className="text-secondary-500 text-lg mb-4">No upcoming trips</p>
                   <button
                     onClick={handleCreateTrip}
-                    className="mt-3 text-blue-600 hover:text-blue-700 text-sm font-medium"
+                    className="btn-primary group"
                   >
+                    <Zap className="w-4 h-4 mr-2 group-hover:animate-pulse" />
                     Plan your first trip
                   </button>
                 </div>
@@ -388,50 +476,63 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           </div>
 
           {/* Popular Destinations */}
-          <div className="bg-white/80 backdrop-blur-sm rounded-xl border border-white/50 shadow-lg">
-            <div className="flex items-center justify-between p-4 sm:p-6 border-b border-gray-100">
-              <h2 className="text-lg sm:text-xl font-semibold text-gray-900">Popular Destinations</h2>
+          <div className="card overflow-hidden">
+            <div className="flex items-center justify-between p-6 border-b border-secondary-200">
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 bg-accent-100 rounded-2xl flex items-center justify-center">
+                  <Globe className="w-5 h-5 text-accent-600" />
+                </div>
+                <h2 className="text-xl font-bold text-secondary-900">Popular Destinations</h2>
+              </div>
               <button
                 onClick={handleExploreCities}
-                className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center space-x-1"
+                className="btn-secondary text-sm px-4 py-2 group"
               >
                 <span>Explore</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform duration-300" />
               </button>
             </div>
-            <div className="p-4 sm:p-6">
-              <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                {popularDestinations.map((destination) => (
-                  <div key={destination.id} className="bg-white rounded-lg border border-gray-100 overflow-hidden hover:shadow-md transition-shadow cursor-pointer group">
+            <div className="p-6">
+              <div className="grid grid-cols-2 gap-4">
+                {popularDestinations.map((destination, index) => (
+                  <div 
+                    key={destination.id} 
+                    className="group bg-white rounded-xl border border-secondary-200 overflow-hidden hover:shadow-medium transition-all duration-300 cursor-pointer transform hover:scale-[1.02]"
+                  >
                     {/* Destination Image */}
-                    <div className="relative h-20 sm:h-24 overflow-hidden">
+                    <div className="relative h-28 overflow-hidden">
                       <img
                         src={destination.image}
                         alt={destination.name}
-                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
-                      <div className="absolute bottom-2 left-2 text-white">
-                        <h4 className="text-xs sm:text-sm font-semibold">{destination.name}</h4>
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
+                      <div className="absolute bottom-3 left-3 text-white">
+                        <h4 className="text-sm font-bold">{destination.name}</h4>
                         <p className="text-xs opacity-90">{destination.country}</p>
+                      </div>
+                      
+                      {/* Popularity badge */}
+                      <div className="absolute top-2 right-2 bg-white/90 backdrop-blur-sm rounded-full px-2 py-1">
+                        <span className="text-xs font-semibold text-secondary-900">{destination.popularity}%</span>
                       </div>
                     </div>
                     
                     {/* Destination Stats */}
-                    <div className="p-2 sm:p-3">
-                      <div className="flex items-center justify-between mb-1">
+                    <div className="p-3 space-y-2">
+                      <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-1">
-                          <Star className="w-3 h-3 text-yellow-500" />
-                          <span className="text-xs font-medium">{destination.rating}</span>
+                          <Star className="w-3 h-3 text-warning-500 fill-current" />
+                          <span className="text-xs font-semibold text-secondary-900">{destination.rating}</span>
                         </div>
                         <div className="flex items-center space-x-1">
                           <DollarSign className={`w-3 h-3 ${getCostColor(destination.costIndex)}`} />
-                          <span className="text-xs text-gray-600">{destination.dailyBudget}</span>
+                          <span className="text-xs text-secondary-600">{destination.dailyBudget}</span>
                         </div>
                       </div>
                       <div className="flex items-center space-x-1">
-                        <Thermometer className="w-3 h-3 text-blue-500" />
-                        <span className="text-xs text-gray-600">{destination.temperature}</span>
+                        <Thermometer className="w-3 h-3 text-primary-500" />
+                        <span className="text-xs text-secondary-600">{destination.temperature}</span>
                       </div>
                     </div>
                   </div>

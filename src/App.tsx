@@ -78,7 +78,7 @@ const AuthenticatedLayout = ({ children }: { children: React.ReactNode }) => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-secondary">
       <Header 
         currentScreen={getCurrentScreen(location.pathname)}
         onNavigate={handleNavigation}
@@ -168,7 +168,7 @@ const SignupFormWithRouter = () => {
 function App() {
   return (
     <Router>
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-teal-50">
+      <div className="min-h-screen bg-gradient-primary">
         <Routes>
           {/* Public Routes */}
           <Route path="/login" element={

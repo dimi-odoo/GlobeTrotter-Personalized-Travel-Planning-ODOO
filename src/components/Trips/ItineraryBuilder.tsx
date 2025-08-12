@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Plus, Calendar, MapPin, Clock, GripVertical, Trash2, Edit, Save, Loader2, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Plus, Calendar, MapPin, Clock, GripVertical, Trash2, Edit, Save, Loader2, RefreshCw, AlertTriangle } from 'lucide-react';
 import { ROUTES } from '../../utils/navigation';
 import { 
   Trip, 
@@ -40,6 +40,8 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
   const [error, setError] = useState<string | null>(null);
   const [isActivityModalOpen, setIsActivityModalOpen] = useState(false);
   const [selectedDayForActivity, setSelectedDayForActivity] = useState<number>(0);
+  const [budgetWarningModal, setBudgetWarningModal] = useState(false);
+  const [exceedingActivity, setExceedingActivity] = useState<any>(null);
   const navigate = useNavigate();
 
   // Load trip and itinerary data
@@ -266,6 +268,39 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
     try {
       const day = itinerary[dayIndex];
       
+      // Calculate the cost of the new activity
+      const newActivityCost = parseFloat(activityData.price.replace('$', ''));
+      
+      // Calculate current total trip cost
+      const currentTotalCost = getTotalTripCost();
+      
+      // Check if adding this activity would exceed the budget
+      if (trip.estimated_budget && (currentTotalCost + newActivityCost) > trip.estimated_budget) {
+        // Show budget warning modal
+        setExceedingActivity({
+          ...activityData,
+          dayIndex,
+          wouldExceedBy: (currentTotalCost + newActivityCost) - trip.estimated_budget
+        });
+        setBudgetWarningModal(true);
+        return;
+      }
+      
+      // If budget check passes, add the activity
+      await addActivityWithoutBudgetCheck(dayIndex, activityData);
+
+    } catch (error) {
+      console.error('Error adding activity:', error);
+      setError('Failed to add activity. Please try again.');
+    }
+  };
+
+  const addActivityWithoutBudgetCheck = async (dayIndex: number, activityData: any) => {
+    if (!trip || !itinerary[dayIndex]) return;
+
+    try {
+      const day = itinerary[dayIndex];
+      
       // Create a temporary activity object for local state
       const tempActivity: Activity = {
         id: Date.now(), // Temporary ID for local state
@@ -346,6 +381,16 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
       // Extract numeric value from formatted string
       const numericValue = parseFloat(convertedAmount.replace(/[^\d.,]/g, '').replace(',', '.'));
       return total + (isNaN(numericValue) ? 0 : numericValue);
+    }, 0);
+  };
+
+  const getTotalTripCost = () => {
+    const userCurrency = getUserPreferredCurrency();
+    return itinerary.reduce((total, day) => {
+      const dayCost = getTotalDayCost(day.activities);
+      const convertedDayCost = formatCurrencyForUser(dayCost, 'USD', userCurrency);
+      const numericValue = parseFloat(convertedDayCost.replace(/[^\d.,]/g, '').replace(',', '.'));
+      return total + numericValue;
     }, 0);
   };
 
@@ -540,6 +585,19 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
           <div>
             <h1 className="text-3xl font-bold text-gray-900">{trip.title}</h1>
             <p className="text-gray-600 mt-1">{trip.description || 'Build your perfect itinerary'}</p>
+            {trip.estimated_budget && getTotalTripCost() > trip.estimated_budget && (
+              <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg">
+                <div className="flex items-center space-x-2">
+                  <AlertTriangle className="w-5 h-5 text-red-500" />
+                  <span className="text-red-800 font-medium">Budget Exceeded!</span>
+                </div>
+                <p className="text-red-700 text-sm mt-1">
+                  Your current activities cost {formatCurrencyForUser(getTotalTripCost(), 'USD', getUserPreferredCurrency())}, 
+                  which is {formatCurrencyForUser(getTotalTripCost() - trip.estimated_budget, 'USD', getUserPreferredCurrency())} 
+                  over your budget of {formatCurrencyForUser(trip.estimated_budget, 'USD', getUserPreferredCurrency())}.
+                </p>
+              </div>
+            )}
           </div>
         </div>
         <div className="flex items-center space-x-3">
@@ -596,6 +654,76 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           {/* Main Content */}
           <div className="lg:col-span-3 space-y-6">
+            {/* Budget Summary Card */}
+            {trip?.estimated_budget && (
+              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold text-gray-900">Budget Overview</h3>
+                  <div className={`px-3 py-1 rounded-full text-sm font-medium ${
+                    getTotalTripCost() > trip.estimated_budget
+                      ? 'bg-red-100 text-red-800'
+                      : getTotalTripCost() > trip.estimated_budget * 0.8
+                      ? 'bg-yellow-100 text-yellow-800'
+                      : 'bg-green-100 text-green-800'
+                  }`}>
+                    {getTotalTripCost() > trip.estimated_budget
+                      ? 'Over Budget'
+                      : getTotalTripCost() > trip.estimated_budget * 0.8
+                      ? 'Near Limit'
+                      : 'On Track'}
+                  </div>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="text-center">
+                    <p className="text-sm text-gray-600 mb-1">Total Spent</p>
+                    <p className="text-2xl font-bold text-blue-600">
+                      {formatCurrencyForUser(getTotalTripCost(), 'USD', getUserPreferredCurrency())}
+                    </p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-sm text-gray-600 mb-1">Trip Budget</p>
+                    <p className="text-2xl font-bold text-gray-900">
+                      {formatCurrencyForUser(trip.estimated_budget, 'USD', getUserPreferredCurrency())}
+                    </p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-sm text-gray-600 mb-1">Remaining</p>
+                    <p className={`text-2xl font-bold ${
+                      (trip.estimated_budget - getTotalTripCost()) < 0 ? 'text-red-600' : 'text-green-600'
+                    }`}>
+                      {formatCurrencyForUser(
+                        Math.max(0, trip.estimated_budget - getTotalTripCost()),
+                        'USD',
+                        getUserPreferredCurrency()
+                      )}
+                    </p>
+                  </div>
+                </div>
+                
+                <div className="mt-4">
+                  <div className="flex justify-between text-sm text-gray-600 mb-2">
+                    <span>Budget Usage</span>
+                    <span>{Math.round((getTotalTripCost() / trip.estimated_budget) * 100)}%</span>
+                  </div>
+                  <div className="w-full bg-gray-200 rounded-full h-3">
+                    <div 
+                      className={`h-3 rounded-full transition-all ${
+                        (getTotalTripCost() / trip.estimated_budget) > 1 
+                          ? 'bg-red-500' 
+                          : (getTotalTripCost() / trip.estimated_budget) > 0.8 
+                            ? 'bg-yellow-500' 
+                            : 'bg-blue-500'
+                      }`}
+                      style={{ 
+                        width: `${Math.min(100, (getTotalTripCost() / trip.estimated_budget) * 100)}%` 
+                      }}
+                    ></div>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {itinerary.map((day, dayIndex) => (
             <div key={dayIndex} className="bg-white rounded-xl shadow-sm border border-gray-100">
               {/* Day Header */}
@@ -616,7 +744,30 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
                   <div className="flex items-center space-x-4">
                     <div className="text-right">
                       <p className="text-sm text-gray-600">Daily Budget</p>
-                      <p className="text-xl font-bold text-blue-600">${getTotalDayCost(day.activities)}</p>
+                      <p className={`text-xl font-bold ${
+                        trip.estimated_budget && getTotalDayCost(day.activities) > (trip.estimated_budget / itinerary.length)
+                          ? 'text-red-600'
+                          : 'text-blue-600'
+                      }`}>
+                        ${getTotalDayCost(day.activities)}
+                      </p>
+                      {trip.estimated_budget && (
+                        <>
+                          <div className="text-xs text-gray-500">
+                            {formatCurrencyForUser(
+                              Math.max(0, (trip.estimated_budget / itinerary.length) - getTotalDayCost(day.activities)),
+                              'USD',
+                              getUserPreferredCurrency()
+                            )} remaining
+                          </div>
+                          {getTotalDayCost(day.activities) > (trip.estimated_budget / itinerary.length) && (
+                            <div className="text-xs text-red-500 flex items-center space-x-1 mt-1">
+                              <AlertTriangle className="w-3 h-3" />
+                              <span>Over daily budget</span>
+                            </div>
+                          )}
+                        </>
+                      )}
                     </div>
                     {itinerary.length > 1 && (
                       <button
@@ -779,6 +930,51 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
                     )}
                   </span>
                 </div>
+                {trip?.estimated_budget && (
+                  <>
+                    <div className="flex justify-between text-sm mt-2">
+                      <span className="text-gray-600">Trip Budget:</span>
+                      <span className="font-medium">
+                        {formatCurrencyForUser(
+                          trip.estimated_budget,
+                          'USD',
+                          getUserPreferredCurrency()
+                        )}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-600">Remaining:</span>
+                      <span className={`font-medium ${
+                        (trip.estimated_budget - getTotalTripCost()) < 0 ? 'text-red-600' : 'text-green-600'
+                      }`}>
+                        {formatCurrencyForUser(
+                          Math.max(0, trip.estimated_budget - getTotalTripCost()),
+                          'USD',
+                          getUserPreferredCurrency()
+                        )}
+                      </span>
+                    </div>
+                    <div className="mt-2">
+                      <div className="w-full bg-gray-200 rounded-full h-2">
+                        <div 
+                          className={`h-2 rounded-full transition-all ${
+                            (getTotalTripCost() / trip.estimated_budget) > 1 
+                              ? 'bg-red-500' 
+                              : (getTotalTripCost() / trip.estimated_budget) > 0.8 
+                                ? 'bg-yellow-500' 
+                                : 'bg-blue-500'
+                          }`}
+                          style={{ 
+                            width: `${Math.min(100, (getTotalTripCost() / trip.estimated_budget) * 100)}%` 
+                          }}
+                        ></div>
+                      </div>
+                      <div className="text-xs text-gray-500 mt-1 text-center">
+                        {Math.round((getTotalTripCost() / trip.estimated_budget) * 100)}% used
+                      </div>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -826,12 +1022,105 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
       </div>
         )}
 
+      {/* Budget Warning Modal */}
+      {budgetWarningModal && exceedingActivity && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
+            <div className="flex items-center space-x-3 mb-4">
+              <div className="flex-shrink-0">
+                <AlertTriangle className="w-8 h-8 text-yellow-500" />
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold text-gray-900">Budget Warning</h3>
+                <p className="text-sm text-gray-600">Adding this activity will exceed your trip budget</p>
+              </div>
+            </div>
+            
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+              <div className="flex items-center space-x-3">
+                <img 
+                  src={exceedingActivity.image} 
+                  alt={exceedingActivity.title}
+                  className="w-16 h-16 object-cover rounded-lg"
+                />
+                <div className="flex-1">
+                  <h4 className="font-medium text-gray-900">{exceedingActivity.title}</h4>
+                  <p className="text-sm text-gray-600">{exceedingActivity.city}</p>
+                  <p className="text-lg font-bold text-green-600">{exceedingActivity.price}</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-3 mb-6">
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-600">Current Total Cost:</span>
+                <span className="font-medium">
+                  {formatCurrencyForUser(
+                    getTotalTripCost(),
+                    'USD',
+                    getUserPreferredCurrency()
+                  )}
+                </span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-600">Trip Budget:</span>
+                <span className="font-medium">
+                  {formatCurrencyForUser(
+                    trip?.estimated_budget || 0,
+                    'USD',
+                    getUserPreferredCurrency()
+                  )}
+                </span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-600">Would Exceed By:</span>
+                <span className="font-medium text-red-600">
+                  {formatCurrencyForUser(
+                    exceedingActivity.wouldExceedBy,
+                    'USD',
+                    getUserPreferredCurrency()
+                  )}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex space-x-3">
+              <button
+                onClick={() => {
+                  setBudgetWarningModal(false);
+                  setExceedingActivity(null);
+                }}
+                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  // Force add the activity despite budget warning
+                  setBudgetWarningModal(false);
+                  const activityData = { ...exceedingActivity };
+                  delete activityData.dayIndex;
+                  delete activityData.wouldExceedBy;
+                  addActivityWithoutBudgetCheck(exceedingActivity.dayIndex, activityData);
+                  setExceedingActivity(null);
+                }}
+                className="flex-1 px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors"
+              >
+                Add Anyway
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Activity Selection Modal */}
       <ActivitySelectionModal
         isOpen={isActivityModalOpen}
         onClose={() => setIsActivityModalOpen(false)}
         onActivitySelect={handleActivitySelect}
         selectedDayIndex={selectedDayForActivity}
+        tripBudget={trip?.estimated_budget}
+        currentTotalCost={getTotalTripCost()}
       />
     </div>
   );

@@ -195,3 +195,25 @@ def login(
     except Exception as e:
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=f"Login error: {str(e)}")
+
+@router.delete("/delete-account")
+def delete_user_account(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Delete the current user's account and all associated data"""
+    try:
+        # Get user ID before deletion for cleanup
+        user_id = current_user.id
+        user_email = current_user.email
+        
+        # Delete the user (this will cascade to related data if foreign key constraints are set up)
+        db.delete(current_user)
+        db.commit()
+        
+        return {"message": f"Account for {user_email} has been permanently deleted"}
+        
+    except Exception as e:
+        db.rollback()
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=f"Failed to delete account: {str(e)}")

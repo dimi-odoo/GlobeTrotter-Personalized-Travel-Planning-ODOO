@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { User, Settings, Globe, Bell, Shield, CreditCard, MapPin, Calendar, Save, Edit, Trash2 } from 'lucide-react';
 import ConfirmationModal from './ConfirmationModal';
 import ChangePasswordModal from './ChangePasswordModal';
-import { getUserProfile, updateUserProfile, UserProfile as UserProfileType, getTrips, Trip } from '../../utils/api';
+import { getUserProfile, updateUserProfile, UserProfile as UserProfileType, getTrips, Trip, deleteUserAccount, clearAccessToken } from '../../utils/api';
 import { ROUTES } from '../../utils/navigation';
 import CurrencyConverter from '../CurrencyConverter';
 
@@ -232,12 +232,31 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
     }
   };
 
-  const handleDeleteProfile = () => {
-    console.log('Account deletion requested for:', profileData.email);
-    // In a real-world application, you would make an API call to your backend here
-    // to handle the account deletion process.
-    setDeleteModalOpen(false);
-    navigate(ROUTES.LOGIN); // Navigate back to the login screen
+  const handleDeleteProfile = async () => {
+    try {
+      setIsSaving(true);
+      setError(null);
+      
+      await deleteUserAccount();
+      console.log('Account deleted successfully');
+      
+      // Clear all user data from localStorage
+      localStorage.removeItem('globeTrotterToken');
+      localStorage.removeItem('userProfile');
+      localStorage.removeItem('currentTrip');
+      clearAccessToken(); // Clear the access token
+      
+      // Close the modal
+      setDeleteModalOpen(false);
+      
+      // Navigate back to the login screen
+      navigate(ROUTES.LOGIN);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete account');
+      console.error('Error deleting account:', err);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleChangePassword = (currentPassword: string, newPassword: string) => {
@@ -663,9 +682,10 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
                     <p className="text-sm text-red-700 mb-4">Permanently delete your account and all of your data. This action is irreversible.</p>
                     <button
                       onClick={() => setDeleteModalOpen(true)}
-                      className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+                      disabled={isSaving}
+                      className="bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white px-4 py-2 rounded-lg font-medium transition-colors"
                     >
-                      Delete My Account
+                      {isSaving ? 'Deleting...' : 'Delete My Account'}
                     </button>
                   </div>
                 </div>
@@ -718,11 +738,13 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
         onClose={() => setDeleteModalOpen(false)}
         onConfirm={handleDeleteProfile}
         title="Confirm Account Deletion"
-        confirmText="Yes, Delete Account"
-        confirmButtonClass="bg-red-600 hover:bg-red-700"
+        confirmText={isSaving ? "Deleting..." : "Yes, Delete Account"}
+        confirmButtonClass={`${isSaving ? 'bg-red-400 cursor-not-allowed' : 'bg-red-600 hover:bg-red-700'}`}
+        isConfirmDisabled={isSaving}
       >
         <p>Are you absolutely sure you want to delete your account?</p>
         <p className="mt-2 font-semibold">This action is irreversible and cannot be undone.</p>
+        <p className="mt-2 text-sm text-red-600">All your trips, itineraries, and data will be permanently removed.</p>
       </ConfirmationModal>
 
       <ChangePasswordModal

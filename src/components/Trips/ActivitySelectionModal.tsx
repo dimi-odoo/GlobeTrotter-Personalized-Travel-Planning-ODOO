@@ -24,13 +24,17 @@ interface ActivitySelectionModalProps {
   onClose: () => void;
   onActivitySelect: (activity: Activity) => void;
   selectedDayIndex: number;
+  tripBudget?: number;
+  currentTotalCost?: number;
 }
 
 const ActivitySelectionModal: React.FC<ActivitySelectionModalProps> = ({
   isOpen,
   onClose,
   onActivitySelect,
-  selectedDayIndex
+  selectedDayIndex,
+  tripBudget,
+  currentTotalCost
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedType, setSelectedType] = useState('All');
@@ -544,6 +548,28 @@ const ActivitySelectionModal: React.FC<ActivitySelectionModalProps> = ({
           <div>
             <h2 className="text-2xl font-bold text-gray-900">Select Activity for Day {selectedDayIndex + 1}</h2>
             <p className="text-gray-600 mt-1">Choose an activity to add to your itinerary</p>
+            {tripBudget && currentTotalCost !== undefined && (
+              <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-blue-800 font-medium">Budget Status:</span>
+                  <span className={`font-medium ${
+                    currentTotalCost > tripBudget ? 'text-red-600' : 'text-blue-600'
+                  }`}>
+                    {currentTotalCost > tripBudget ? 'Over Budget' : 'On Track'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs text-blue-700 mt-1">
+                  <span>Spent: ${currentTotalCost.toFixed(2)}</span>
+                  <span>Budget: ${tripBudget.toFixed(2)}</span>
+                  <span className={currentTotalCost > tripBudget ? 'text-red-600' : ''}>
+                    {currentTotalCost > tripBudget 
+                      ? `Over by $${(currentTotalCost - tripBudget).toFixed(2)}`
+                      : `Remaining: $${(tripBudget - currentTotalCost).toFixed(2)}`
+                    }
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
           <button
             onClick={onClose}
@@ -729,12 +755,22 @@ const ActivitySelectionModal: React.FC<ActivitySelectionModalProps> = ({
                       <button className="text-blue-600 hover:text-blue-700 text-sm font-medium">
                         View Details
                       </button>
-                      <button
-                        onClick={() => handleActivitySelect(activity)}
-                        className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
-                      >
-                        Add to Day {selectedDayIndex + 1}
-                      </button>
+                      <div className="flex items-center space-x-2">
+                        {tripBudget && currentTotalCost !== undefined && (
+                          parseFloat(activity.price.replace('$', '')) + currentTotalCost > tripBudget && (
+                            <div className="flex items-center space-x-1 text-xs text-red-600 bg-red-50 px-2 py-1 rounded">
+                              <span>⚠️</span>
+                              <span>Over budget</span>
+                            </div>
+                          )
+                        )}
+                        <button
+                          onClick={() => handleActivitySelect(activity)}
+                          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                        >
+                          Add to Day {selectedDayIndex + 1}
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>

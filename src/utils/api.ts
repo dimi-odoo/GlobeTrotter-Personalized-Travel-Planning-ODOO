@@ -106,36 +106,31 @@ export async function getUserProfile(): Promise<UserProfile> {
 }
 
 export async function updateUserProfile(data: UpdateProfileData): Promise<UserProfile> {
-  const formData = new FormData();
-  
-  // Add all non-file fields
-  Object.entries(data).forEach(([key, value]) => {
-    if (key !== 'avatar' && value !== undefined) {
-      formData.append(key, String(value));
-    }
-  });
-  
-  // Add avatar file if provided
-  if (data.avatar) {
-    formData.append('avatar', data.avatar);
-  }
-  
   const response = await apiFetch<UserProfile>('/auth/profile', {
     method: 'PUT',
-    body: formData,
-    isFormData: true
+    body: JSON.stringify(data),
   });
-
-  // Store user preferences in localStorage for currency and timezone utilities
+  
+  // Update localStorage if profile was updated
   try {
-    const currentProfile = JSON.parse(localStorage.getItem('userProfile') || '{}');
-    const updatedProfile = { ...currentProfile, ...data };
-    localStorage.setItem('userProfile', JSON.stringify(updatedProfile));
+    const currentProfile = localStorage.getItem('userProfile');
+    if (currentProfile) {
+      const profile = JSON.parse(currentProfile);
+      const updatedProfile = { ...profile, ...response };
+      localStorage.setItem('userProfile', JSON.stringify(updatedProfile));
+    }
   } catch (error) {
-    console.warn('Error storing user profile in localStorage:', error);
+    console.warn('Error updating localStorage profile:', error);
   }
-
+  
   return response;
+}
+
+// Delete user account
+export async function deleteUserAccount(): Promise<{ message: string }> {
+  return apiFetch<{ message: string }>('/auth/delete-account', {
+    method: 'DELETE',
+  });
 }
 
 // Activity API Types
@@ -1089,4 +1084,22 @@ function getSeasonalFactor(monthIndex: number): number {
   
   return seasonalFactors[monthIndex] || 1.0;
 }
+
+export const getHomepageStats = async () => {
+  try {
+    const response = await fetch(`/api/stats/homepage`);
+    if (!response.ok) {
+      throw new Error('Failed to fetch statistics');
+    }
+    return await response.json();
+  } catch (error) {
+    console.error('Error fetching homepage statistics:', error);
+    // Return fallback data if API fails
+    return {
+      travelers: { count: 0, display: "0", label: "Happy Travelers" },
+      countries: { count: 0, display: "0+", label: "Countries Covered" },
+      trips: { count: 0, display: "0", label: "Trips Planned" }
+    };
+  }
+};
 

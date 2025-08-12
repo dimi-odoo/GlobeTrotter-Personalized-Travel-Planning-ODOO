@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from doc.routes import auth, trips, itineraries, cities, activities, budgets
-from doc.routes import venues, bookings, upload
+from doc.routes import venues, bookings, upload, stats
 from doc.database import Base, engine
 
 Base.metadata.create_all(bind=engine)
@@ -33,3 +33,4 @@ app.include_router(budgets.router, prefix="/api", tags=["Budgets"])         # ro
 app.include_router(venues.router, prefix="/api", tags=["Venues"])           # routes define '/venues'
 app.include_router(bookings.router, prefix="/api", tags=["Bookings"])
 app.include_router(upload.router, prefix="/api", tags=["Upload"])
+app.include_router(stats.router, prefix="/api", tags=["Statistics"])

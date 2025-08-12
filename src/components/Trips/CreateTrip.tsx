@@ -291,7 +291,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
             {/* Budget */}
             <div>
               <label htmlFor="budget" className="block text-sm font-medium text-gray-700 mb-2">
-                Estimated Budget
+                Your Budget
               </label>
               <input
                 id="budget"
