@@ -754,79 +754,25 @@ function calculateDashboardStatsFromTrips(trips: Trip[]): UserDashboardStats {
 
 // Admin Dashboard API Functions
 export async function getAllUsers(): Promise<UserProfile[]> {
-  // TODO: Replace with actual API call when backend is ready
-  // return apiFetch<UserProfile[]>('/admin/users');
-  
-  // For now, return mock data for multiple users with realistic creation dates
-  return [
-    { id: 1, full_name: 'John Doe', email: 'john@example.com', role: 'user', avatar: undefined, is_verified: true, phone: undefined, bio: undefined, location: undefined, timezone: undefined, currency: undefined, language: undefined, public_profile: true, two_factor_auth: false, created_at: '2024-01-15' },
-    { id: 2, full_name: 'Sarah Smith', email: 'sarah@example.com', role: 'user', avatar: undefined, is_verified: true, phone: undefined, bio: undefined, location: undefined, timezone: undefined, currency: undefined, language: undefined, public_profile: true, two_factor_auth: false, created_at: '2024-02-20' },
-    { id: 3, full_name: 'Mike Johnson', email: 'mike@example.com', role: 'user', avatar: undefined, is_verified: true, phone: undefined, bio: undefined, location: undefined, timezone: undefined, currency: undefined, language: undefined, public_profile: true, two_factor_auth: false, created_at: '2024-03-10' },
-    { id: 4, full_name: 'Emma Wilson', email: 'emma@example.com', role: 'user', avatar: undefined, is_verified: true, phone: undefined, bio: undefined, location: undefined, timezone: undefined, currency: undefined, language: undefined, public_profile: true, two_factor_auth: false, created_at: '2024-04-05' },
-    { id: 5, full_name: 'David Brown', email: 'david@example.com', role: 'user', avatar: undefined, is_verified: true, phone: undefined, bio: undefined, location: undefined, timezone: undefined, currency: undefined, language: undefined, public_profile: true, two_factor_auth: false, created_at: '2024-05-12' },
-    { id: 6, full_name: 'Lisa Garcia', email: 'lisa@example.com', role: 'user', avatar: undefined, is_verified: true, phone: undefined, bio: undefined, location: undefined, timezone: undefined, currency: undefined, language: undefined, public_profile: true, two_factor_auth: false, created_at: '2024-06-18' },
-    { id: 7, full_name: 'Alex Chen', email: 'alex@example.com', role: 'user', avatar: undefined, is_verified: true, phone: undefined, bio: undefined, location: undefined, timezone: undefined, currency: undefined, language: undefined, public_profile: true, two_factor_auth: false, created_at: '2024-07-22' },
-    { id: 8, full_name: 'Maria Rodriguez', email: 'maria@example.com', role: 'user', avatar: undefined, is_verified: true, phone: undefined, bio: undefined, location: undefined, timezone: undefined, currency: undefined, language: undefined, public_profile: true, two_factor_auth: false, created_at: '2024-08-01' }
-  ];
+  try {
+    // Call the actual backend API to get all users
+    return await apiFetch<UserProfile[]>('/admin/users');
+  } catch (error) {
+    console.error('Error fetching all users:', error);
+    // Return empty array if API call fails
+    return [];
+  }
 }
 
 export async function getAllTrips(): Promise<Trip[]> {
-  // TODO: Replace with actual API call when backend is ready
-  // return apiFetch<Trip[]>('/admin/trips');
-  
-  // For now, return mock data for multiple users' trips with realistic date distribution
-  return [
-    // January trips (Winter travel)
-    { id: 1, user_id: 1, title: 'Winter Ski Adventure', destinations: 'Aspen, USA', start_date: '2024-01-15', end_date: '2024-01-25', estimated_budget: 3200, is_public: true, cover_image: 'https://images.pexels.com/photos/290595/pexels-photo-290595.jpeg?auto=compress&cs=tinysrgb&w=400', description: 'Skiing in the Rockies' },
-    { id: 2, user_id: 2, title: 'New Year in Tokyo', destinations: 'Tokyo, Japan', start_date: '2024-01-01', end_date: '2024-01-08', estimated_budget: 4200, is_public: true, cover_image: 'https://images.pexels.com/photos/164241/pexels-photo-164241.jpeg?auto=compress&cs=tinysrgb&w=400', description: 'Japanese New Year celebration' },
-    
-    // February trips (Valentine's and winter)
-    { id: 3, user_id: 3, title: 'Valentine\'s Getaway', destinations: 'Venice, Italy', start_date: '2024-02-10', end_date: '2024-02-17', estimated_budget: 2800, is_public: true, cover_image: 'https://images.pexels.com/photos/753626/pexels-photo-753626.jpeg?auto=compress&cs=tinysrgb&w=400', description: 'Romantic Italian escape' },
-    { id: 4, user_id: 4, title: 'Carnival in Rio', destinations: 'Rio de Janeiro, Brazil', start_date: '2024-02-15', end_date: '2024-02-25', estimated_budget: 3800, is_public: false, cover_image: 'https://images.pexels.com/photos/161401/fushimi-inari-taisha-shrine-kyoto-japan-temple-161401.jpeg?auto=compress&cs=tinysrgb&w=400', description: 'Brazilian carnival experience' },
-    
-    // March trips (Spring break)
-    { id: 5, user_id: 5, title: 'Spring Break', destinations: 'Cancun, Mexico', start_date: '2024-03-15', end_date: '2024-03-25', estimated_budget: 1800, is_public: false, cover_image: 'https://images.pexels.com/photos/290595/pexels-photo-290595.jpeg?auto=compress&cs=tinysrgb&w=400', description: 'Beach vacation' },
-    { id: 6, user_id: 6, title: 'St. Patrick\'s Dublin', destinations: 'Dublin, Ireland', start_date: '2024-03-17', end_date: '2024-03-24', estimated_budget: 2200, is_public: true, cover_image: 'https://images.pexels.com/photos/164241/pexels-photo-164241.jpeg?auto=compress&cs=tinysrgb&w=400', description: 'Irish culture and pubs' },
-    
-    // April trips (Spring travel)
-    { id: 7, user_id: 7, title: 'Cherry Blossom Tour', destinations: 'Kyoto, Japan', start_date: '2024-04-01', end_date: '2024-04-10', estimated_budget: 3500, is_public: true, cover_image: 'https://images.pexels.com/photos/753626/pexels-photo-753626.jpeg?auto=compress&cs=tinysrgb&w=400', description: 'Japanese spring beauty' },
-    { id: 8, user_id: 8, title: 'Easter in Rome', destinations: 'Rome, Italy', start_date: '2024-04-05', end_date: '2024-04-12', estimated_budget: 2600, is_public: true, cover_image: 'https://images.pexels.com/photos/161401/fushimi-inari-taisha-shrine-kyoto-japan-temple-161401.jpeg?auto=compress&cs=tinysrgb&w=400', description: 'Vatican and ancient Rome' },
-    
-    // May trips (Pre-summer)
-    { id: 9, user_id: 1, title: 'European Spring', destinations: 'Amsterdam, Netherlands', start_date: '2024-05-01', end_date: '2024-05-15', estimated_budget: 2200, is_public: true, cover_image: 'https://images.pexels.com/photos/290595/pexels-photo-290595.jpeg?auto=compress&cs=tinysrgb&w=400', description: 'Tulip season' },
-    { id: 10, user_id: 2, title: 'Cinco de Mayo', destinations: 'Mexico City, Mexico', start_date: '2024-05-05', end_date: '2024-05-12', estimated_budget: 1600, is_public: false, cover_image: 'https://images.pexels.com/photos/164241/pexels-photo-164241.jpeg?auto=compress&cs=tinysrgb&w=400', description: 'Cultural celebration' },
-    
-    // June trips (Summer peak)
-    { id: 11, user_id: 3, title: 'European Adventure', destinations: 'Paris, France', start_date: '2024-06-15', end_date: '2024-06-25', estimated_budget: 2500, is_public: true, cover_image: 'https://images.pexels.com/photos/753626/pexels-photo-753626.jpeg?auto=compress&cs=tinysrgb&w=400', description: 'Exploring the best of Europe' },
-    { id: 12, user_id: 4, title: 'European Backpacking', destinations: 'Amsterdam, Netherlands', start_date: '2024-06-01', end_date: '2024-06-20', estimated_budget: 1500, is_public: true, cover_image: 'https://images.pexels.com/photos/161401/fushimi-inari-taisha-shrine-kyoto-japan-temple-161401.jpeg?auto=compress&cs=tinysrgb&w=400', description: 'Budget travel through Europe' },
-    { id: 13, user_id: 5, title: 'Nordic Adventure', destinations: 'Stockholm, Sweden', start_date: '2024-06-20', end_date: '2024-06-30', estimated_budget: 2800, is_public: false, cover_image: 'https://images.pexels.com/photos/290595/pexels-photo-290595.jpeg?auto=compress&cs=tinysrgb&w=400', description: 'Scandinavian exploration' },
-    
-    // July trips (Summer peak)
-    { id: 14, user_id: 6, title: 'California Coast', destinations: 'San Francisco, USA', start_date: '2024-07-01', end_date: '2024-07-10', estimated_budget: 1800, is_public: true, cover_image: 'https://images.pexels.com/photos/164241/pexels-photo-164241.jpeg?auto=compress&cs=tinysrgb&w=400', description: 'West Coast adventure' },
-    { id: 15, user_id: 7, title: 'Canadian Rockies', destinations: 'Vancouver, Canada', start_date: '2024-07-01', end_date: '2024-07-15', estimated_budget: 2200, is_public: true, cover_image: 'https://images.pexels.com/photos/753626/pexels-photo-753626.jpeg?auto=compress&cs=tinysrgb&w=400', description: 'Mountain adventure' },
-    { id: 16, user_id: 8, title: 'Caribbean Cruise', destinations: 'Miami, USA', start_date: '2024-07-15', end_date: '2024-07-25', estimated_budget: 2000, is_public: true, cover_image: 'https://images.pexels.com/photos/161401/fushimi-inari-taisha-shrine-kyoto-japan-temple-161401.jpeg?auto=compress&cs=tinysrgb&w=400', description: 'Island hopping' },
-    
-    // August trips (Summer peak)
-    { id: 17, user_id: 1, title: 'South American Journey', destinations: 'Rio de Janeiro, Brazil', start_date: '2024-08-01', end_date: '2024-08-15', estimated_budget: 3200, is_public: true, cover_image: 'https://images.pexels.com/photos/290595/pexels-photo-290595.jpeg?auto=compress&cs=tinysrgb&w=400', description: 'Brazilian culture' },
-    { id: 18, user_id: 2, title: 'Mexican Fiesta', destinations: 'Mexico City, Mexico', start_date: '2024-08-15', end_date: '2024-08-25', estimated_budget: 1600, is_public: true, cover_image: 'https://images.pexels.com/photos/164241/pexels-photo-164241.jpeg?auto=compress&cs=tinysrgb&w=400', description: 'Cultural immersion' },
-    { id: 19, user_id: 3, title: 'Asian Explorer', destinations: 'Tokyo, Japan', start_date: '2024-08-10', end_date: '2024-08-20', estimated_budget: 3000, is_public: false, cover_image: 'https://images.pexels.com/photos/753626/pexels-photo-753626.jpeg?auto=compress&cs=tinysrgb&w=400', description: 'Discovering Japan' },
-    
-    // September trips (Post-summer)
-    { id: 20, user_id: 4, title: 'Mediterranean Tour', destinations: 'Barcelona, Spain', start_date: '2024-09-05', end_date: '2024-09-15', estimated_budget: 2200, is_public: true, cover_image: 'https://images.pexels.com/photos/161401/fushimi-inari-taisha-shrine-kyoto-japan-temple-161401.jpeg?auto=compress&cs=tinysrgb&w=400', description: 'Spanish culture and beaches' },
-    { id: 21, user_id: 5, title: 'Asian Food Tour', destinations: 'Bangkok, Thailand', start_date: '2024-09-01', end_date: '2024-09-10', estimated_budget: 1200, is_public: false, cover_image: 'https://images.pexels.com/photos/290595/pexels-photo-290595.jpeg?auto=compress&cs=tinysrgb&w=400', description: 'Culinary adventure' },
-    
-    // October trips (Fall travel)
-    { id: 22, user_id: 6, title: 'Australian Outback', destinations: 'Sydney, Australia', start_date: '2024-10-01', end_date: '2024-10-15', estimated_budget: 3500, is_public: true, cover_image: 'https://images.pexels.com/photos/164241/pexels-photo-164241.jpeg?auto=compress&cs=tinysrgb&w=400', description: 'Down under adventure' },
-    { id: 23, user_id: 7, title: 'New Zealand Trek', destinations: 'Auckland, New Zealand', start_date: '2024-10-15', end_date: '2024-10-30', estimated_budget: 3800, is_public: true, cover_image: 'https://images.pexels.com/photos/753626/pexels-photo-753626.jpeg?auto=compress&cs=tinysrgb&w=400', description: 'Lord of the Rings country' },
-    
-    // November trips (Pre-holiday)
-    { id: 24, user_id: 8, title: 'African Safari', destinations: 'Nairobi, Kenya', start_date: '2024-11-01', end_date: '2024-11-10', estimated_budget: 4000, is_public: false, cover_image: 'https://images.pexels.com/photos/161401/fushimi-inari-taisha-shrine-kyoto-japan-temple-161401.jpeg?auto=compress&cs=tinysrgb&w=400', description: 'Wildlife adventure' },
-    { id: 25, user_id: 1, title: 'Indian Subcontinent', destinations: 'Mumbai, India', start_date: '2024-11-15', end_date: '2024-11-30', estimated_budget: 2400, is_public: false, cover_image: 'https://images.pexels.com/photos/290595/pexels-photo-290595.jpeg?auto=compress&cs=tinysrgb&w=400', description: 'Spiritual journey' },
-    
-    // December trips (Holiday season)
-    { id: 26, user_id: 2, title: 'Middle East Explorer', destinations: 'Dubai, UAE', start_date: '2024-12-01', end_date: '2024-12-10', estimated_budget: 2800, is_public: true, cover_image: 'https://images.pexels.com/photos/164241/pexels-photo-164241.jpeg?auto=compress&cs=tinysrgb&w=400', description: 'Desert and luxury' },
-    { id: 27, user_id: 3, title: 'Christmas in Vienna', destinations: 'Vienna, Austria', start_date: '2024-12-20', end_date: '2024-12-28', estimated_budget: 3200, is_public: true, cover_image: 'https://images.pexels.com/photos/753626/pexels-photo-753626.jpeg?auto=compress&cs=tinysrgb&w=400', description: 'Christmas markets and classical music' }
-  ];
+  try {
+    // Call the actual backend API to get all trips
+    return await apiFetch<Trip[]>('/admin/trips');
+  } catch (error) {
+    console.error('Error fetching all trips:', error);
+    // Return empty array if API call fails
+    return [];
+  }
 }
 
 // Helper function to calculate admin analytics from all users' data

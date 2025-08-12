@@ -53,27 +53,38 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate }) => {
   }, []);
 
   const fetchAdminData = async () => {
+    console.log('🔄 AdminDashboard: Starting to fetch admin data...');
+    setIsLoading(true);
+    
     try {
-      setIsLoading(true);
+      console.log('📡 AdminDashboard: Making API calls to getAllUsers() and getAllTrips()...');
       
-      // Fetch ALL users and ALL trips data from database
       const [usersData, tripsData] = await Promise.all([
         getAllUsers(),
         getAllTrips()
       ]);
       
-      console.log('AdminDashboard: Fetched all users data:', usersData);
-      console.log('AdminDashboard: Fetched all trips data:', tripsData);
+      console.log('✅ AdminDashboard: API calls completed successfully!');
+      console.log('👥 Users data received:', usersData);
+      console.log('🗺️ Trips data received:', tripsData);
+      console.log('📊 Users count:', usersData.length);
+      console.log('📊 Trips count:', tripsData.length);
       
       setAllUsers(usersData);
       setAllTrips(tripsData);
 
     } catch (error) {
-      console.error('Error fetching admin data:', error);
+      console.error('❌ AdminDashboard: Error fetching admin data:', error);
+      console.error('❌ Error details:', {
+        message: error.message,
+        stack: error.stack,
+        name: error.name
+      });
       setAllUsers([]);
       setAllTrips([]);
     } finally {
       setIsLoading(false);
+      console.log('🏁 AdminDashboard: Data fetching completed, loading state set to false');
     }
   };
 
@@ -315,7 +326,26 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate }) => {
 
       {/* Tab Content */}
       {activeTab === 'overview' && (
-        <>
+        <div className="space-y-6">
+          {/* Debug Information - Remove this in production */}
+          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+            <h3 className="text-lg font-medium text-yellow-800 mb-2">🔍 Debug Information</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+              <div>
+                <span className="font-medium">Loading State:</span> {isLoading ? '🔄 Loading...' : '✅ Loaded'}
+              </div>
+              <div>
+                <span className="font-medium">Users Count:</span> {allUsers.length} users
+              </div>
+              <div>
+                <span className="font-medium">Trips Count:</span> {allTrips.length} trips
+              </div>
+            </div>
+            <div className="mt-2 text-xs text-yellow-700">
+              <p>Check browser console for detailed API call logs</p>
+              <p>If counts are 0, check your backend API endpoints: /admin/users and /admin/trips</p>
+            </div>
+          </div>
           {/* Main Stats - Real data from database */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
@@ -548,7 +578,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate }) => {
               </div>
             </div>
           </div>
-        </>
+        </div>
       )}
 
       {/* User Management Tab */}

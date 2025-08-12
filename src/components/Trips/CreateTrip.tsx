@@ -1,8 +1,9 @@
 import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Calendar, MapPin, Upload, Save, X, Image as ImageIcon } from 'lucide-react';
+import { ArrowLeft, Calendar, MapPin, Upload, Save, X, Image as ImageIcon, Sparkles, Plane, Globe, Zap, Lightbulb, Compass } from 'lucide-react';
 import { apiFetch } from '../../utils/api';
 import { ROUTES } from '../../utils/navigation';
+import { useScrollAnimation } from '../../utils/useScrollAnimation';
 
 interface CreateTripProps {
   onNavigate: (screen: any) => void;
@@ -24,6 +25,10 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+  
+  const headerRef = useScrollAnimation();
+  const formRef = useScrollAnimation();
+  const sidebarRef = useScrollAnimation();
 
   const availableDestinations = ['Paris', 'Rome', 'Barcelona', 'London', 'Amsterdam', 'Berlin', 'Vienna',
     'Tokyo', 'Bangkok', 'Singapore', 'Seoul', 'Hong Kong', 'Mumbai', 'Bali',
@@ -31,7 +36,6 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
     'Sydney', 'Melbourne', 'Auckland', 'Perth',
     'Rio de Janeiro', 'Buenos Aires', 'Lima', 'Santiago',
     'Cape Town', 'Cairo', 'Marrakech', 'Nairobi']
-
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -108,7 +112,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
     try {
       let coverImageUrl: string | undefined = undefined;
 
-            // If there's a cover image, upload it to Cloudinary first
+      // If there's a cover image, upload it to Cloudinary first
       if (coverImage) {
         try {
           const formData = new FormData();
@@ -177,276 +181,325 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
   ];
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Header */}
-      <div className="flex items-center space-x-4 mb-8">
-        <button
-          onClick={handleBackToTrips}
-          className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-        >
-          <ArrowLeft className="w-5 h-5 text-gray-600" />
-        </button>
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Create New Trip</h1>
-          <p className="text-gray-600 mt-1">Plan your next adventure</p>
-        </div>
+    <div className="min-h-screen bg-gradient-secondary relative overflow-hidden">
+      {/* Animated Background Elements */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary-200/20 rounded-full mix-blend-multiply filter blur-3xl animate-float"></div>
+        <div className="absolute bottom-0 right-1/4 w-80 h-80 bg-accent-200/20 rounded-full mix-blend-multiply filter blur-3xl animate-float" style={{ animationDelay: '2s' }}></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-primary-100/10 rounded-full animate-pulse-slow blur-3xl"></div>
       </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Main Form */}
-        <div className="lg:col-span-2">
-          <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-6">
-            {/* Trip Title */}
-            <div>
-              <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-2">
-                Trip Title *
-              </label>
-              <input
-                id="title"
-                type="text"
-                value={tripData.title}
-                onChange={(e) => handleInputChange('title', e.target.value)}
-                required
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                placeholder="e.g., European Summer Adventure"
-              />
-            </div>
-
-            {/* Description */}
-            <div>
-              <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-2">
-                Description
-              </label>
-              <textarea
-                id="description"
-                value={tripData.description}
-                onChange={(e) => handleInputChange('description', e.target.value)}
-                rows={4}
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-none"
-                placeholder="Describe your trip plans, goals, or any special notes..."
-              />
-            </div>
-
-            {/* Date Range */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="startDate" className="block text-sm font-medium text-gray-700 mb-2">
-                  Start Date *
-                </label>
-                <div className="relative">
-                  <Calendar className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
-                  <input
-                    id="startDate"
-                    type="date"
-                    value={tripData.startDate}
-                    onChange={(e) => handleInputChange('startDate', e.target.value)}
-                    required
-                    className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                  />
-                </div>
-              </div>
-              <div>
-                <label htmlFor="endDate" className="block text-sm font-medium text-gray-700 mb-2">
-                  End Date *
-                </label>
-                <div className="relative">
-                  <Calendar className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
-                  <input
-                    id="endDate"
-                    type="date"
-                    value={tripData.endDate}
-                    onChange={(e) => handleInputChange('endDate', e.target.value)}
-                    required
-                    className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Destinations */}
-            <div>
-              <label htmlFor="destinations" className="block text-sm font-medium text-gray-700 mb-2">
-                Destinations *
-              </label>
+      
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
+        {/* Header */}
+        <div 
+          ref={headerRef.elementRef as React.RefObject<HTMLDivElement>}
+          className={`mb-8 ${headerRef.isVisible ? 'animate-fade-in-down' : ''}`}
+        >
+          <div className="flex items-center space-x-4 mb-6">
+            <button
+              onClick={handleBackToTrips}
+              className="btn-secondary p-3 hover:shadow-medium transition-all duration-300 group"
+            >
+              <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform duration-300" />
+            </button>
+            <div className="flex items-center space-x-4">
               <div className="relative">
-                <MapPin className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
-                <input
-                  id="destinations"
-                  list="destination-suggestions"
-                  type="text"
-                  value={tripData.destinations}
-                  required
-                  onChange={(e) => handleInputChange('destinations', e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                  placeholder="e.g., Paris, Rome, Barcelona (separate with commas)"
-                />
-                <datalist id="destination-suggestions">
-                  {availableDestinations.map(dest => (
-                    <option key={dest} value={dest} />
-                  ))}
-                </datalist>
+                <div className="w-16 h-16 bg-primary-100 rounded-2xl flex items-center justify-center">
+                  <Plane className="w-8 h-8 text-primary-600" />
+                </div>
+                <div className="absolute -top-2 -right-2 w-4 h-4 bg-accent-500 rounded-full animate-pulse"></div>
               </div>
-            </div>
-
-            {/* Budget */}
-            <div>
-              <label htmlFor="budget" className="block text-sm font-medium text-gray-700 mb-2">
-                Your Budget
-              </label>
-              <input
-                id="budget"
-                type="number"
-                min="0"
-                value={tripData.budget}
-                onChange={(e) => handleInputChange('budget', e.target.value)}
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                placeholder="e.g., 3000"
-              />
-            </div>
-
-            {/* Cover Photo */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Cover Photo
-              </label>
-
-              {coverImagePreview ? (
-                <div className="relative">
-                  <img
-                    src={coverImagePreview}
-                    alt="Cover preview"
-                    className="w-full h-48 object-cover rounded-xl border border-gray-200"
-                  />
-                  <button
-                    type="button"
-                    onClick={removeCoverImage}
-                    className="absolute top-2 right-2 p-2 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-              ) : (
-                <div
-                  className={`border-2 border-dashed rounded-xl p-8 text-center transition-colors cursor-pointer ${isDragOver
-                      ? 'border-blue-500 bg-blue-50'
-                      : 'border-gray-200 hover:border-gray-300'
-                    }`}
-                  onDragOver={handleDragOver}
-                  onDragLeave={handleDragLeave}
-                  onDrop={handleDrop}
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  <Upload className={`w-8 h-8 mx-auto mb-2 ${isDragOver ? 'text-blue-500' : 'text-gray-400'
-                    }`} />
-                  <p className={`text-sm mb-1 ${isDragOver ? 'text-blue-600' : 'text-gray-600'
-                    }`}>
-                    {isDragOver ? 'Drop your image here' : 'Click to upload or drag and drop'}
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    PNG, JPG up to 10MB
-                  </p>
-                </div>
-              )}
-
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handleFileInputChange}
-                className="hidden"
-              />
-
-              {error && (
-                <p className="mt-2 text-sm text-red-600">{error}</p>
-              )}
-            </div>
-
-            {/* Privacy Settings */}
-            <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
               <div>
-                <h4 className="font-medium text-gray-900">Make trip public</h4>
-                <p className="text-sm text-gray-600">Allow others to view and copy your itinerary</p>
+                <h1 className="text-4xl font-bold text-secondary-900 gradient-text mb-2">
+                  Create New Adventure
+                </h1>
+                <p className="text-lg text-secondary-600 flex items-center">
+                  <Sparkles className="w-5 h-5 mr-2 text-accent-500 animate-pulse" />
+                  Plan your next incredible journey
+                </p>
               </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={tripData.isPublic}
-                  onChange={(e) => handleInputChange('isPublic', e.target.checked)}
-                  className="sr-only peer"
-                />
-                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-              </label>
             </div>
-
-            {/* Form Actions */}
-            <div className="flex items-center space-x-4 pt-4">
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-medium flex items-center space-x-2 disabled:opacity-50 transition-colors"
-              >
-                <Save className="w-5 h-5" />
-                <span>{isLoading ? 'Creating...' : 'Create Trip'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleBackToTrips}
-                className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-3 rounded-xl font-medium transition-colors"
-              >
-                Cancel
-              </button>
-            </div>
-
-            {error && <div className="text-sm text-red-600">{error}</div>}
-          </form>
+          </div>
         </div>
 
-        {/* Sidebar */}
-        <div className="space-y-6">
-          {/* Travel Tips */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-            <h3 className="font-semibold text-gray-900 mb-4">Planning Tips</h3>
-            <ul className="space-y-3 text-sm text-gray-600">
-              <li className="flex items-start space-x-2">
-                <div className="w-1.5 h-1.5 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
-                <span>Research visa requirements early</span>
-              </li>
-              <li className="flex items-start space-x-2">
-                <div className="w-1.5 h-1.5 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
-                <span>Book accommodations 2-3 months ahead</span>
-              </li>
-              <li className="flex items-start space-x-2">
-                <div className="w-1.5 h-1.5 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
-                <span>Add 20% buffer to your budget</span>
-              </li>
-              <li className="flex items-start space-x-2">
-                <div className="w-1.5 h-1.5 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
-                <span>Check local weather patterns</span>
-              </li>
-            </ul>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Main Form */}
+          <div 
+            ref={formRef.elementRef as React.RefObject<HTMLDivElement>}
+            className={`lg:col-span-2 ${formRef.isVisible ? 'animate-fade-in-up' : ''}`}
+          >
+            <form onSubmit={handleSubmit} className="card p-8 space-y-8">
+              {/* Trip Title */}
+              <div>
+                <label htmlFor="title" className="block text-sm font-semibold text-secondary-700 mb-3">
+                  Trip Title *
+                </label>
+                <input
+                  id="title"
+                  type="text"
+                  value={tripData.title}
+                  onChange={(e) => handleInputChange('title', e.target.value)}
+                  required
+                  className="input-field group-hover:shadow-medium focus:shadow-glow"
+                  placeholder="e.g., European Summer Adventure"
+                />
+              </div>
+
+              {/* Description */}
+              <div>
+                <label htmlFor="description" className="block text-sm font-semibold text-secondary-700 mb-3">
+                  Description
+                </label>
+                <textarea
+                  id="description"
+                  value={tripData.description}
+                  onChange={(e) => handleInputChange('description', e.target.value)}
+                  rows={4}
+                  className="input-field resize-none group-hover:shadow-medium focus:shadow-glow"
+                  placeholder="Describe your trip plans, goals, or any special notes..."
+                />
+              </div>
+
+              {/* Date Range */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label htmlFor="startDate" className="block text-sm font-semibold text-secondary-700 mb-3">
+                    Start Date *
+                  </label>
+                  <div className="relative group">
+                    <Calendar className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-secondary-400 group-focus-within:text-primary-500 transition-colors duration-300" />
+                    <input
+                      id="startDate"
+                      type="date"
+                      value={tripData.startDate}
+                      onChange={(e) => handleInputChange('startDate', e.target.value)}
+                      required
+                      className="input-field pl-12 group-hover:shadow-medium focus:shadow-glow"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="endDate" className="block text-sm font-semibold text-secondary-700 mb-3">
+                    End Date *
+                  </label>
+                  <div className="relative group">
+                    <Calendar className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-secondary-400 group-focus-within:text-primary-500 transition-colors duration-300" />
+                    <input
+                      id="endDate"
+                      type="date"
+                      value={tripData.endDate}
+                      onChange={(e) => handleInputChange('endDate', e.target.value)}
+                      required
+                      className="input-field pl-12 group-hover:shadow-medium focus:shadow-glow"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Destinations */}
+              <div>
+                <label htmlFor="destinations" className="block text-sm font-semibold text-secondary-700 mb-3">
+                  Destinations *
+                </label>
+                <div className="relative group">
+                  <MapPin className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-secondary-400 group-focus-within:text-primary-500 transition-colors duration-300" />
+                  <input
+                    id="destinations"
+                    list="destination-suggestions"
+                    type="text"
+                    value={tripData.destinations}
+                    required
+                    onChange={(e) => handleInputChange('destinations', e.target.value)}
+                    className="input-field pl-12 group-hover:shadow-medium focus:shadow-glow"
+                    placeholder="e.g., Paris, Rome, Barcelona (separate with commas)"
+                  />
+                  <datalist id="destination-suggestions">
+                    {availableDestinations.map(dest => (
+                      <option key={dest} value={dest} />
+                    ))}
+                  </datalist>
+                </div>
+              </div>
+
+              {/* Budget */}
+              <div>
+                <label htmlFor="budget" className="block text-sm font-semibold text-secondary-700 mb-3">
+                  Your Budget
+                </label>
+                <input
+                  id="budget"
+                  type="number"
+                  min="0"
+                  value={tripData.budget}
+                  onChange={(e) => handleInputChange('budget', e.target.value)}
+                  className="input-field group-hover:shadow-medium focus:shadow-glow"
+                  placeholder="e.g., 3000"
+                />
+              </div>
+
+              {/* Cover Photo */}
+              <div>
+                <label className="block text-sm font-semibold text-secondary-700 mb-3">
+                  Cover Photo
+                </label>
+
+                {coverImagePreview ? (
+                  <div className="relative group">
+                    <img
+                      src={coverImagePreview}
+                      alt="Cover preview"
+                      className="w-full h-56 object-cover rounded-2xl border border-secondary-200 group-hover:shadow-medium transition-all duration-300"
+                    />
+                    <button
+                      type="button"
+                      onClick={removeCoverImage}
+                      className="absolute top-4 right-4 p-3 bg-error-500 text-white rounded-full hover:bg-error-600 transition-all duration-300 transform hover:scale-110 shadow-lg"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <div
+                    className={`border-2 border-dashed rounded-2xl p-12 text-center transition-all duration-300 cursor-pointer group ${
+                      isDragOver
+                        ? 'border-primary-500 bg-primary-50 shadow-medium'
+                        : 'border-secondary-200 hover:border-primary-300 hover:bg-primary-50/30'
+                    }`}
+                    onDragOver={handleDragOver}
+                    onDragLeave={handleDragLeave}
+                    onDrop={handleDrop}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <Upload className={`w-12 h-12 mx-auto mb-4 ${
+                      isDragOver ? 'text-primary-500' : 'text-secondary-400 group-hover:text-primary-500'
+                    } transition-colors duration-300`} />
+                    <p className={`text-lg mb-2 font-medium ${
+                      isDragOver ? 'text-primary-600' : 'text-secondary-600 group-hover:text-primary-600'
+                    } transition-colors duration-300`}>
+                      {isDragOver ? 'Drop your image here' : 'Click to upload or drag and drop'}
+                    </p>
+                    <p className="text-sm text-secondary-500">
+                      PNG, JPG up to 10MB
+                    </p>
+                  </div>
+                )}
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileInputChange}
+                  className="hidden"
+                />
+
+                {error && (
+                  <p className="mt-3 text-sm text-error-600 bg-error-50 border border-error-200 rounded-xl p-3">{error}</p>
+                )}
+              </div>
+
+              {/* Privacy Settings */}
+              <div className="flex items-center justify-between p-6 bg-gradient-to-r from-primary-50 to-accent-50 rounded-2xl border border-primary-200">
+                <div>
+                  <h4 className="font-semibold text-secondary-900 mb-2">Make trip public</h4>
+                  <p className="text-secondary-600">Allow others to view and copy your itinerary</p>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={tripData.isPublic}
+                    onChange={(e) => handleInputChange('isPublic', e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-12 h-6 bg-secondary-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-secondary-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
+                </label>
+              </div>
+
+              {/* Form Actions */}
+              <div className="flex items-center space-x-4 pt-6">
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="btn-primary group flex items-center disabled:opacity-50"
+                >
+                  {isLoading ? (
+                    <>
+                      <div className="loading-spinner mr-3"></div>
+                      <span>Creating Adventure...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-5 h-5 mr-2 group-hover:animate-pulse" />
+                      <span>Create Adventure</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleBackToTrips}
+                  className="btn-secondary"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
           </div>
 
-          {/* Inspiration */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-            <h3 className="font-semibold text-gray-900 mb-4">Get Inspired</h3>
-            <div className="grid grid-cols-2 gap-3">
-              {inspirationImages.map((image, index) => (
-                <div key={index} className="relative group cursor-pointer">
-                  <img
-                    src={image}
-                    alt={`Inspiration ${index + 1}`}
-                    className="w-full h-20 object-cover rounded-lg group-hover:scale-105 transition-transform"
-                  />
-                  <div className="absolute inset-0 bg-black bg-opacity-20 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          {/* Sidebar */}
+          <div 
+            ref={sidebarRef.elementRef as React.RefObject<HTMLDivElement>}
+            className={`space-y-6 ${sidebarRef.isVisible ? 'animate-fade-in-up' : ''}`}
+          >
+            {/* Travel Tips */}
+            <div className="card p-6">
+              <div className="flex items-center space-x-3 mb-6">
+                <div className="w-10 h-10 bg-warning-100 rounded-2xl flex items-center justify-center">
+                  <Lightbulb className="w-5 h-5 text-warning-600" />
                 </div>
-              ))}
+                <h3 className="text-xl font-bold text-secondary-900">Planning Tips</h3>
+              </div>
+              <ul className="space-y-4 text-sm text-secondary-600">
+                {[
+                  'Research visa requirements early',
+                  'Book accommodations 2-3 months ahead',
+                  'Add 20% buffer to your budget',
+                  'Check local weather patterns'
+                ].map((tip, index) => (
+                  <li key={index} className="flex items-start space-x-3">
+                    <div className="w-2 h-2 bg-primary-500 rounded-full mt-2 flex-shrink-0"></div>
+                    <span>{tip}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <button
-              onClick={() => onNavigate(ROUTES.CITY_SEARCH)}
-              className="w-full mt-4 text-blue-600 hover:text-blue-700 text-sm font-medium"
-            >
-              Explore Destinations →
-            </button>
+
+            {/* Inspiration */}
+            <div className="card p-6">
+              <div className="flex items-center space-x-3 mb-6">
+                <div className="w-10 h-10 bg-accent-100 rounded-2xl flex items-center justify-center">
+                  <Compass className="w-5 h-5 text-accent-600" />
+                </div>
+                <h3 className="text-xl font-bold text-secondary-900">Get Inspired</h3>
+              </div>
+              <div className="grid grid-cols-2 gap-3 mb-6">
+                {inspirationImages.map((image, index) => (
+                  <div key={index} className="relative group cursor-pointer">
+                    <img
+                      src={image}
+                      alt={`Inspiration ${index + 1}`}
+                      className="w-full h-24 object-cover rounded-xl group-hover:scale-105 transition-transform duration-300"
+                    />
+                    <div className="absolute inset-0 bg-black/20 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  </div>
+                ))}
+              </div>
+              <button
+                onClick={() => onNavigate(ROUTES.CITY_SEARCH)}
+                className="btn-secondary w-full group"
+              >
+                <Globe className="w-4 h-4 mr-2 group-hover:rotate-12 transition-transform duration-300" />
+                Explore Destinations
+              </button>
+            </div>
           </div>
         </div>
       </div>

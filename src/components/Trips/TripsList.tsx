@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiFetch } from '../../utils/api';
-import { MapPin, Calendar, Image as ImageIcon, Plus, Eye, Edit, Share, MoreVertical, Clock, DollarSign, Users } from 'lucide-react';
+import { MapPin, Calendar, Image as ImageIcon, Plus, Eye, Edit, Share, MoreVertical, Clock, DollarSign, Users, Sparkles, Globe, Plane, Zap, Grid3X3, CalendarDays, List, ArrowLeft } from 'lucide-react';
 import { ROUTES } from '../../utils/navigation';
 import { formatCurrencyForUser, getUserPreferredCurrency } from '../../utils/currency';
+import { useScrollAnimation, useStaggeredAnimation } from '../../utils/useScrollAnimation';
 
 interface TripsListProps {
   onNavigate: (screen: any) => void;
@@ -27,6 +28,13 @@ const TripsList: React.FC<TripsListProps> = ({ onNavigate }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'grid' | 'calendar' | 'list'>('grid');
   const navigate = useNavigate();
+  
+  const headerRef = useScrollAnimation();
+  const toggleRef = useScrollAnimation();
+  const contentRef = useScrollAnimation();
+  const statsRef = useScrollAnimation();
+  const animatedTrips = useStaggeredAnimation(trips.length, 100);
+  const animatedStats = useStaggeredAnimation(4, 150);
 
   useEffect(() => {
     fetchTrips();
@@ -99,33 +107,47 @@ const TripsList: React.FC<TripsListProps> = ({ onNavigate }) => {
   };
 
   // Helper functions for calendar view
+  const [currentMonth, setCurrentMonth] = useState(new Date());
+  
   const generateCalendarDays = () => {
-    if (trips.length === 0) return [];
+    const year = currentMonth.getFullYear();
+    const month = currentMonth.getMonth();
     
-    // Find the earliest start date and latest end date across all trips
-    let earliestDate = new Date();
-    let latestDate = new Date();
+    // Get first day of month and last day of month
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
     
-    trips.forEach(trip => {
-      if (trip.start_date) {
-        const startDate = new Date(trip.start_date);
-        if (startDate < earliestDate) {
-          earliestDate = startDate;
-        }
-      }
-      if (trip.end_date) {
-        const endDate = new Date(trip.end_date);
-        if (endDate > latestDate) {
-          latestDate = endDate;
-        }
-      }
-    });
+    // Get the day of week for first day (0 = Sunday, 1 = Monday, etc.)
+    const firstDayOfWeek = firstDay.getDay();
     
-    // Generate calendar days for the entire range
+    // Calculate how many days from previous month to show
+    const daysFromPrevMonth = firstDayOfWeek;
+    
+    // Calculate how many days from next month to show to complete the grid
+    const totalDaysInGrid = 42; // 6 rows × 7 days
+    const daysFromNextMonth = totalDaysInGrid - daysFromPrevMonth - lastDay.getDate();
+    
     const days = [];
-    for (let d = new Date(earliestDate); d <= latestDate; d.setDate(d.getDate() + 1)) {
-      days.push(new Date(d));
+    
+    // Add days from previous month
+    for (let i = daysFromPrevMonth - 1; i >= 0; i--) {
+      const date = new Date(year, month - 1, lastDay.getDate() - i);
+      days.push({ date, isCurrentMonth: false, isToday: false });
     }
+    
+    // Add days from current month
+    for (let i = 1; i <= lastDay.getDate(); i++) {
+      const date = new Date(year, month, i);
+      const isToday = date.toDateString() === new Date().toDateString();
+      days.push({ date, isCurrentMonth: true, isToday });
+    }
+    
+    // Add days from next month
+    for (let i = 1; i <= daysFromNextMonth; i++) {
+      const date = new Date(year, month + 1, i);
+      days.push({ date, isCurrentMonth: false, isToday: false });
+    }
+    
     return days;
   };
 
@@ -142,11 +164,19 @@ const TripsList: React.FC<TripsListProps> = ({ onNavigate }) => {
 
   if (isLoading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex items-center justify-center min-h-96">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <p className="text-gray-600">Loading your trips...</p>
+      <div className="min-h-screen bg-gradient-secondary relative overflow-hidden">
+        {/* Animated Background Elements */}
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary-200/20 rounded-full mix-blend-multiply filter blur-3xl animate-float"></div>
+          <div className="absolute bottom-0 right-1/4 w-80 h-80 bg-accent-200/20 rounded-full mix-blend-multiply filter blur-3xl animate-float" style={{ animationDelay: '2s' }}></div>
+        </div>
+        
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
+          <div className="flex items-center justify-center min-h-96">
+            <div className="text-center">
+              <div className="loading-spinner mx-auto mb-6"></div>
+              <p className="text-secondary-600 text-lg">Loading your adventures...</p>
+            </div>
           </div>
         </div>
       </div>
@@ -154,343 +184,404 @@ const TripsList: React.FC<TripsListProps> = ({ onNavigate }) => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Your Trips</h1>
-          <p className="text-gray-600 mt-1">Plan, organize, and share your adventures</p>
-        </div>
-        <button
-          onClick={handleCreateTrip}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-medium flex items-center space-x-2 transition-colors"
+    <div className="min-h-screen bg-gradient-secondary relative overflow-hidden">
+      {/* Animated Background Elements */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary-200/20 rounded-full mix-blend-multiply filter blur-3xl animate-float"></div>
+        <div className="absolute bottom-0 right-1/4 w-80 h-80 bg-accent-200/20 rounded-full mix-blend-multiply filter blur-3xl animate-float" style={{ animationDelay: '2s' }}></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-primary-100/10 rounded-full animate-pulse-slow blur-3xl"></div>
+      </div>
+      
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
+        {/* Header */}
+        <div 
+          ref={headerRef.elementRef as React.RefObject<HTMLDivElement>}
+          className={`mb-8 ${headerRef.isVisible ? 'animate-fade-in-down' : ''}`}
         >
-          <Plus className="w-5 h-5" />
-          <span>Create New Trip</span>
-        </button>
-      </div>
-
-      {/* View Toggle */}
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center space-x-1 bg-gray-100 rounded-xl p-1">
-          <button
-            onClick={() => setViewMode('grid')}
-            className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
-              viewMode === 'grid'
-                ? 'bg-white text-blue-600 shadow-sm'
-                : 'text-gray-600 hover:text-gray-900'
-            }`}
-          >
-            Grid View
-          </button>
-          <button
-            onClick={() => setViewMode('calendar')}
-            className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
-              viewMode === 'calendar'
-                ? 'bg-white text-blue-600 shadow-sm'
-                : 'text-gray-600 hover:text-gray-900'
-            }`}
-          >
-            Calendar View
-          </button>
-          <button
-            onClick={() => setViewMode('list')}
-            className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
-              viewMode === 'list'
-                ? 'bg-white text-blue-600 shadow-sm'
-                : 'text-gray-600 hover:text-gray-900'
-            }`}
-          >
-            List View
-          </button>
-        </div>
-      </div>
-
-      {error && (
-        <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
-          <p className="text-red-700">{error}</p>
-        </div>
-      )}
-
-
-
-
-
-      {trips.length === 0 ? (
-        <div className="text-center py-16">
-          <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
-            <ImageIcon className="w-12 h-12 text-gray-400" />
-          </div>
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">No trips yet</h3>
-          <p className="text-gray-600 mb-6 max-w-md mx-auto">
-            Start planning your next adventure by creating your first trip. You can add destinations, activities, and share your itinerary with friends.
-          </p>
-          <button
-            onClick={handleCreateTrip}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-medium flex items-center space-x-2 mx-auto"
-          >
-            <Plus className="w-5 h-5" />
-            <span>Create Your First Trip</span>
-          </button>
-        </div>
-      ) : (
-        <>
-          {/* Grid View */}
-          {viewMode === 'grid' && (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {trips.map((trip) => (
-                <div 
-                  key={trip.id} 
-                  className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-200 cursor-pointer group"
-                  onClick={() => handleTripClick(trip)}
-                >
-                  {/* Cover Image */}
-                  <div className="h-48 bg-gray-100 relative overflow-hidden">
-                    {trip.cover_image ? (
-                      <img
-                        src={trip.cover_image}
-                        alt={trip.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-gray-400 bg-gradient-to-br from-gray-50 to-gray-100">
-                        <ImageIcon className="w-12 h-12" />
-                      </div>
-                    )}
-                    
-                    {/* Public Badge */}
-                    {trip.is_public && (
-                      <div className="absolute top-3 right-3 bg-blue-500 text-white text-xs px-2 py-1 rounded-full flex items-center space-x-1">
-                        <Users className="w-3 h-3" />
-                        <span>Public</span>
-                      </div>
-                    )}
-
-                    {/* Action Buttons Overlay */}
-                    <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-200 flex items-center justify-center">
-                      <div className="flex items-center space-x-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                        <button
-                          onClick={(e) => handleViewTrip(trip, e)}
-                          className="p-2 bg-white rounded-full shadow-lg hover:bg-gray-50 transition-colors"
-                          title="View Trip"
-                        >
-                          <Eye className="w-4 h-4 text-gray-700" />
-                        </button>
-                        <button
-                          onClick={(e) => handleEditTrip(trip, e)}
-                          className="p-2 bg-white rounded-full shadow-lg hover:bg-gray-50 transition-colors"
-                          title="Edit Trip"
-                        >
-                          <Edit className="w-4 h-4 text-gray-700" />
-                        </button>
-                        <button
-                          onClick={(e) => handleShareTrip(trip, e)}
-                          className="p-2 bg-white rounded-full shadow-lg hover:bg-gray-50 transition-colors"
-                          title="Share Trip"
-                        >
-                          <Share className="w-4 h-4 text-gray-700" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  {/* Trip Info */}
-                  <div className="p-6">
-                    <h3 className="font-bold text-gray-900 mb-2 line-clamp-2 text-lg">
-                      {trip.title}
-                    </h3>
-                    
-                    {trip.description && (
-                      <p className="text-sm text-gray-600 mb-4 line-clamp-2">
-                        {trip.description}
-                      </p>
-                    )}
-                    
-                    <div className="space-y-3">
-                      {/* Dates and Duration */}
-                      {trip.start_date && trip.end_date && (
-                        <div className="flex items-center justify-between text-sm">
-                          <div className="flex items-center space-x-2 text-gray-600">
-                            <Calendar className="w-4 h-4" />
-                            <span>{formatDate(trip.start_date)} - {formatDate(trip.end_date)}</span>
-                          </div>
-                          <div className="flex items-center space-x-1 text-gray-500">
-                            <Clock className="w-3 h-3" />
-                            <span>{getTripDuration(trip.start_date, trip.end_date)} days</span>
-                          </div>
-                        </div>
-                      )}
-                      
-                      {/* Destinations */}
-                      {trip.destinations && (
-                        <div className="flex items-center space-x-2 text-sm text-gray-600">
-                          <MapPin className="w-4 h-4 flex-shrink-0" />
-                          <span className="truncate">{trip.destinations}</span>
-                        </div>
-                      )}
-                      
-                      {/* Budget */}
-                      {trip.estimated_budget && (
-                        <div className="flex items-center space-x-2 text-sm">
-                           {/* <DollarSign className="w-4 h-4 text-green-600" /> */}
-                          <span className="font-semibold text-green-600">
-                            {formatCurrencyForUser(trip.estimated_budget, 'USD', getUserPreferredCurrency())}
-                          </span>
-                          <span className="text-gray-500">budget</span>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Quick Actions */}
-                    <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between">
-                      <div className="flex items-center space-x-2">
-                        <button
-                          onClick={(e) => handleViewTrip(trip, e)}
-                          className="text-blue-600 hover:text-blue-700 text-sm font-medium"
-                        >
-                          View Details
-                        </button>
-                      </div>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          // Show more options menu
-                        }}
-                        className="p-1 hover:bg-gray-100 rounded"
-                      >
-                        <MoreVertical className="w-4 h-4 text-gray-400" />
-                      </button>
-                    </div>
-                  </div>
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div className="flex items-center space-x-4 group">
+              <div className="relative">
+                <div className="w-16 h-16 bg-primary-100 rounded-2xl flex items-center justify-center">
+                  <Plane className="w-8 h-8 text-primary-600" />
                 </div>
-              ))}
-            </div>
-          )}
-
-          {/* Calendar View */}
-          {viewMode === 'calendar' && trips.length > 0 && (
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-              <div className="grid grid-cols-7 gap-1 mb-4">
-                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
-                  <div key={day} className="text-center py-2 text-sm font-medium text-gray-600">
-                    {day}
-                  </div>
-                ))}
+                <div className="absolute -top-2 -right-2 w-4 h-4 bg-accent-500 rounded-full animate-pulse"></div>
               </div>
-              
-              <div className="grid grid-cols-7 gap-1">
-                {generateCalendarDays().map((date, index) => {
-                  const tripsOnDate = getTripsForDate(date);
-                  const isToday = date.toDateString() === new Date().toDateString();
-                  const hasTrips = tripsOnDate.length > 0;
-                  
-                  return (
+              <div>
+                <h1 className="text-4xl font-bold text-secondary-900 gradient-text mb-2">
+                  Your Adventures
+                </h1>
+                <p className="text-lg text-secondary-600 flex items-center">
+                  <Sparkles className="w-5 h-5 mr-2 text-accent-500 animate-pulse" />
+                  Plan, organize, and share your incredible journeys
+                </p>
+              </div>
+            </div>
+            
+            <button
+              onClick={handleCreateTrip}
+              className="btn-primary group flex items-center hover:shadow-glow"
+            >
+              <Plus className="w-5 h-5 mr-2 group-hover:rotate-90 transition-transform duration-300" />
+              <span>Create New Trip</span>
+            </button>
+          </div>
+        </div>
+
+        {/* View Toggle */}
+        <div 
+          ref={toggleRef.elementRef as React.RefObject<HTMLDivElement>}
+          className={`flex items-center justify-between mb-8 ${toggleRef.isVisible ? 'animate-fade-in-up' : ''}`}
+        >
+          <div className="flex items-center space-x-1 bg-secondary-100 rounded-2xl p-1">
+            {[
+              { mode: 'grid', icon: Grid3X3, label: 'Grid View' },
+              { mode: 'calendar', icon: CalendarDays, label: 'Calendar View' },
+              { mode: 'list', icon: List, label: 'List View' }
+            ].map(({ mode, icon: Icon, label }) => (
+              <button
+                key={mode}
+                onClick={() => setViewMode(mode as 'grid' | 'calendar' | 'list')}
+                className={`px-4 py-2 text-sm font-medium rounded-xl transition-all duration-300 flex items-center space-x-2 ${
+                  viewMode === mode
+                    ? 'bg-white text-primary-600 shadow-medium'
+                    : 'text-secondary-600 hover:text-secondary-900 hover:bg-white/50'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {error && (
+          <div className="mb-8 p-6 bg-error-50 border border-error-200 rounded-2xl animate-fade-in-up">
+            <p className="text-error-700 text-center font-medium">{error}</p>
+          </div>
+        )}
+
+        <div 
+          ref={contentRef.elementRef as React.RefObject<HTMLDivElement>}
+          className={`${contentRef.isVisible ? 'animate-fade-in-up' : ''}`}
+        >
+          {trips.length === 0 ? (
+            <div className="text-center py-20">
+              <div className="w-32 h-32 bg-secondary-100 rounded-full flex items-center justify-center mx-auto mb-8">
+                <Globe className="w-16 h-16 text-secondary-400" />
+              </div>
+              <h3 className="text-3xl font-bold text-secondary-900 mb-4">No adventures yet</h3>
+              <p className="text-secondary-600 mb-8 max-w-md mx-auto text-lg leading-relaxed">
+                Start planning your next incredible journey by creating your first trip. Add destinations, activities, and share your itinerary with friends.
+              </p>
+              <button
+                onClick={handleCreateTrip}
+                className="btn-primary group text-lg px-8 py-4"
+              >
+                <Zap className="w-5 h-5 mr-2 group-hover:animate-pulse" />
+                <span>Create Your First Adventure</span>
+              </button>
+            </div>
+          ) : (
+            <>
+              {/* Grid View */}
+              {viewMode === 'grid' && (
+                <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+                  {trips.map((trip, index) => (
                     <div 
-                      key={index} 
-                      className={`min-h-32 p-2 border border-gray-200 rounded-lg ${
-                        isToday ? 'bg-blue-50 border-blue-300' : ''
-                      } ${hasTrips ? 'bg-green-50' : ''}`}
+                      key={trip.id} 
+                      className={`card overflow-hidden cursor-pointer group hover:shadow-strong transition-all duration-500 transform ${
+                        animatedTrips[index] 
+                          ? 'opacity-100 translate-y-0' 
+                          : 'opacity-0 translate-y-8'
+                      }`}
+                      style={{ transitionDelay: `${index * 100}ms` }}
+                      onClick={() => handleTripClick(trip)}
                     >
-                      <div className="text-sm font-medium text-gray-900 mb-2">
-                        {date.getDate()}
+                      {/* Cover Image */}
+                      <div className="h-56 bg-secondary-100 relative overflow-hidden">
+                        {trip.cover_image ? (
+                          <img
+                            src={trip.cover_image}
+                            alt={trip.title}
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-secondary-400 bg-gradient-to-br from-secondary-50 to-secondary-100">
+                            <ImageIcon className="w-16 h-16" />
+                          </div>
+                        )}
+                        
+                        {/* Public Badge */}
+                        {trip.is_public && (
+                          <div className="absolute top-4 right-4 bg-primary-500 text-white text-xs px-3 py-1 rounded-full flex items-center space-x-2 shadow-lg">
+                            <Users className="w-3 h-3" />
+                            <span>Public</span>
+                          </div>
+                        )}
+
+                        {/* Action Buttons Overlay */}
+                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all duration-300 flex items-center justify-center">
+                          <div className="flex items-center space-x-3 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-4 group-hover:translate-y-0">
+                            <button
+                              onClick={(e) => handleViewTrip(trip, e)}
+                              className="p-3 bg-white rounded-full shadow-lg hover:bg-secondary-50 transition-all duration-300 transform hover:scale-110"
+                              title="View Trip"
+                            >
+                              <Eye className="w-5 h-5 text-secondary-700" />
+                            </button>
+                            <button
+                              onClick={(e) => handleEditTrip(trip, e)}
+                              className="p-3 bg-white rounded-full shadow-lg hover:bg-secondary-50 transition-all duration-300 transform hover:scale-110"
+                              title="Edit Trip"
+                            >
+                              <Edit className="w-5 h-5 text-secondary-700" />
+                            </button>
+                            <button
+                              onClick={(e) => handleShareTrip(trip, e)}
+                              className="p-3 bg-white rounded-full shadow-lg hover:bg-secondary-50 transition-all duration-300 transform hover:scale-110"
+                              title="Share Trip"
+                            >
+                              <Share className="w-5 h-5 text-secondary-700" />
+                            </button>
+                          </div>
+                        </div>
                       </div>
                       
-                      {tripsOnDate.map((trip, tripIndex) => (
-                        <div 
-                          key={tripIndex}
-                          className="text-xs p-1 rounded mb-1 cursor-pointer hover:bg-white transition-colors bg-blue-100 text-blue-800"
-                          title={`${trip.title} - ${trip.destinations || 'Multiple destinations'}`}
-                          onClick={() => handleTripClick(trip)}
-                        >
-                          <div className="font-medium truncate">{trip.title}</div>
-                          <div className="truncate">{trip.destinations || 'Multiple destinations'}</div>
-                        </div>
-                      ))}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* List View */}
-          {viewMode === 'list' && trips.length > 0 && (
-            <div className="space-y-4">
-              {trips.map((trip) => (
-                <div key={trip.id} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-                  <div className="bg-gradient-to-r from-blue-50 to-teal-50 p-4 border-b border-gray-100">
-                    <h3 className="text-lg font-semibold text-gray-900">{trip.title}</h3>
-                    <p className="text-sm text-gray-600">{trip.description || 'No description available'}</p>
-                  </div>
-                  
-                  <div className="divide-y divide-gray-100">
-                    <div className="p-4 hover:bg-gray-50 transition-colors cursor-pointer" onClick={() => handleTripClick(trip)}>
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-3">
-                          <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                            <Calendar className="w-6 h-6 text-blue-600" />
-                          </div>
-                          <div>
-                            <h4 className="font-medium text-gray-900">{trip.title}</h4>
-                            <p className="text-sm text-gray-600">{trip.destinations || 'Multiple destinations'}</p>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-sm text-gray-600">
-                            {trip.start_date && trip.end_date ? `${formatDate(trip.start_date)} - ${formatDate(trip.end_date)}` : 'Dates TBD'}
-                          </div>
+                      {/* Trip Info */}
+                      <div className="p-6">
+                        <h3 className="font-bold text-secondary-900 mb-3 text-xl group-hover:text-primary-600 transition-colors">
+                          {trip.title}
+                        </h3>
+                        
+                        {trip.description && (
+                          <p className="text-secondary-600 mb-4 line-clamp-2 leading-relaxed">
+                            {trip.description}
+                          </p>
+                        )}
+                        
+                        <div className="space-y-4">
+                          {/* Dates and Duration */}
+                          {trip.start_date && trip.end_date && (
+                            <div className="flex items-center justify-between text-sm">
+                              <div className="flex items-center space-x-2 text-secondary-600">
+                                <Calendar className="w-4 h-4" />
+                                <span>{formatDate(trip.start_date)} - {formatDate(trip.end_date)}</span>
+                              </div>
+                              <div className="flex items-center space-x-2 text-secondary-500">
+                                <Clock className="w-4 h-4" />
+                                <span className="font-medium">{getTripDuration(trip.start_date, trip.end_date)} days</span>
+                              </div>
+                            </div>
+                          )}
+                          
+                          {/* Destinations */}
+                          {trip.destinations && (
+                            <div className="flex items-center space-x-2 text-sm text-secondary-600">
+                              <MapPin className="w-4 h-4 flex-shrink-0" />
+                              <span className="truncate">{trip.destinations}</span>
+                            </div>
+                          )}
+                          
+                          {/* Budget */}
                           {trip.estimated_budget && (
-                            <div className="font-medium text-green-600">
-                              {formatCurrencyForUser(trip.estimated_budget, 'USD', getUserPreferredCurrency())}
+                            <div className="flex items-center space-x-2 text-sm">
+                              <DollarSign className="w-4 h-4 text-success-600" />
+                              <span className="font-semibold text-success-600">
+                                {formatCurrencyForUser(trip.estimated_budget, 'USD', getUserPreferredCurrency())}
+                              </span>
+                              <span className="text-secondary-500">budget</span>
                             </div>
                           )}
                         </div>
+
+                        {/* Quick Actions */}
+                        <div className="mt-6 pt-4 border-t border-secondary-200 flex items-center justify-between">
+
+                        </div>
                       </div>
                     </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Calendar View */}
+              {viewMode === 'calendar' && trips.length > 0 && (
+                <div className="card p-8">
+                  {/* Calendar Header with Navigation */}
+                  <div className="flex items-center justify-between mb-6">
+                    <h3 className="text-xl font-bold text-secondary-900">
+                      {currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                    </h3>
+                    <div className="flex items-center space-x-2">
+                      <button
+                        onClick={() => {
+                          const newMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1);
+                          setCurrentMonth(newMonth);
+                        }}
+                        className="p-2 hover:bg-secondary-100 rounded-xl transition-colors duration-300"
+                      >
+                        <ArrowLeft className="w-4 h-4 text-secondary-600" />
+                      </button>
+                      <button
+                        onClick={() => setCurrentMonth(new Date())}
+                        className="px-3 py-2 text-sm font-medium text-secondary-600 hover:text-secondary-900 hover:bg-secondary-100 rounded-xl transition-colors duration-300"
+                      >
+                        Month
+                      </button>
+                      <button
+                        onClick={() => {
+                          const newMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1);
+                          setCurrentMonth(newMonth);
+                        }}
+                        className="p-2 hover:bg-secondary-100 rounded-xl transition-colors duration-300"
+                      >
+                        <ArrowLeft className="w-4 h-4 text-secondary-600 rotate-180" />
+                      </button>
+                    </div>
+                  </div>
+                  
+                  {/* Day Headers */}
+                  <div className="grid grid-cols-7 gap-2 mb-4">
+                    {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
+                      <div key={day} className="text-center py-3 text-sm font-semibold text-secondary-600">
+                        {day}
+                      </div>
+                    ))}
+                  </div>
+                  
+                  {/* Calendar Grid */}
+                  <div className="grid grid-cols-7 gap-2">
+                    {generateCalendarDays().map((dayData, index) => {
+                      const tripsOnDate = getTripsForDate(dayData.date);
+                      const hasTrips = tripsOnDate.length > 0;
+                      
+                      return (
+                        <div 
+                          key={index} 
+                          className={`min-h-32 p-3 border border-secondary-200 rounded-xl transition-all duration-300 ${
+                            dayData.isToday ? 'bg-primary-50 border-primary-300 shadow-medium' : ''
+                          } ${!dayData.isCurrentMonth ? 'bg-secondary-50 text-secondary-400' : ''} ${
+                            hasTrips ? 'bg-success-50 border-success-200' : ''
+                          }`}
+                        >
+                          <div className={`text-sm font-semibold mb-2 ${
+                            dayData.isCurrentMonth ? 'text-secondary-900' : 'text-secondary-400'
+                          }`}>
+                            {dayData.date.getDate()}
+                          </div>
+                          
+                          {tripsOnDate.map((trip, tripIndex) => (
+                            <div 
+                              key={tripIndex}
+                              className="text-xs p-2 rounded-lg mb-2 cursor-pointer hover:bg-white transition-all duration-300 bg-primary-100 text-primary-800 border border-primary-200 hover:border-primary-300"
+                              title={`${trip.title} - ${trip.destinations || 'Multiple destinations'}`}
+                              onClick={() => handleTripClick(trip)}
+                            >
+                              <div className="font-semibold truncate">{trip.title}</div>
+                              <div className="truncate opacity-80">{trip.destinations || 'Multiple destinations'}</div>
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
-              ))}
-            </div>
-          )}
+              )}
 
-          {/* Quick Stats */}
-          {trips.length > 0 && (
-            <div className="mt-12 grid grid-cols-1 md:grid-cols-4 gap-6">
-              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 text-center">
-                <div className="text-2xl font-bold text-blue-600 mb-1">{trips.length}</div>
-                <div className="text-sm text-gray-600">Total Trips</div>
-              </div>
-              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 text-center">
-                <div className="text-2xl font-bold text-green-600 mb-1">
-                  {trips.filter(t => t.is_public).length}
+              {/* List View */}
+              {viewMode === 'list' && trips.length > 0 && (
+                <div className="space-y-6">
+                  {trips.map((trip, index) => (
+                    <div 
+                      key={trip.id} 
+                      className={`card overflow-hidden transition-all duration-500 transform ${
+                        animatedTrips[index] 
+                          ? 'opacity-100 translate-x-0' 
+                          : 'opacity-0 translate-x-8'
+                      }`}
+                      style={{ transitionDelay: `${index * 100}ms` }}
+                    >
+                      <div className="bg-gradient-to-r from-primary-50 to-accent-50 p-6 border-b border-secondary-200">
+                        <h3 className="text-xl font-bold text-secondary-900">{trip.title}</h3>
+                        <p className="text-secondary-600 mt-2">{trip.description || 'No description available'}</p>
+                      </div>
+                      
+                      <div className="p-6 hover:bg-secondary-50/50 transition-colors duration-300 cursor-pointer" onClick={() => handleTripClick(trip)}>
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center space-x-4">
+                            <div className="w-16 h-16 bg-primary-100 rounded-2xl flex items-center justify-center">
+                              <Calendar className="w-8 h-8 text-primary-600" />
+                            </div>
+                            <div>
+                              <h4 className="font-semibold text-secondary-900 text-lg">{trip.title}</h4>
+                              <p className="text-secondary-600">{trip.destinations || 'Multiple destinations'}</p>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-sm text-secondary-600">
+                              {trip.start_date && trip.end_date ? `${formatDate(trip.start_date)} - ${formatDate(trip.end_date)}` : 'Dates TBD'}
+                            </div>
+                            {trip.estimated_budget && (
+                              <div className="font-bold text-success-600 text-lg">
+                                {formatCurrencyForUser(trip.estimated_budget, 'USD', getUserPreferredCurrency())}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-                <div className="text-sm text-gray-600">Public Trips</div>
-              </div>
-              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 text-center">
-                <div className="text-2xl font-bold text-purple-600 mb-1">
-                  {trips.reduce((total, trip) => {
-                    if (trip.start_date && trip.end_date) {
-                      return total + getTripDuration(trip.start_date, trip.end_date);
-                    }
-                    return total;
-                  }, 0)}
+              )}
+
+              {/* Quick Stats */}
+              {trips.length > 0 && (
+                <div 
+                  ref={statsRef.elementRef as React.RefObject<HTMLDivElement>}
+                  className={`mt-16 grid grid-cols-1 md:grid-cols-4 gap-6 ${statsRef.isVisible ? 'animate-fade-in-up' : ''}`}
+                >
+                  {[
+                    { value: trips.length, label: 'Total Trips', color: 'primary', icon: Plane },
+                    { value: trips.filter(t => t.is_public).length, label: 'Public Trips', color: 'success', icon: Users },
+                    { value: trips.reduce((total, trip) => {
+                        if (trip.start_date && trip.end_date) {
+                          return total + getTripDuration(trip.start_date, trip.end_date);
+                        }
+                        return total;
+                      }, 0), label: 'Total Days', color: 'accent', icon: Calendar },
+                    { value: formatCurrencyForUser(
+                        trips.reduce((total, trip) => total + (trip.estimated_budget || 0), 0),
+                        'USD',
+                        getUserPreferredCurrency()
+                      ), label: 'Total Budget', color: 'warning', icon: DollarSign }
+                  ].map((stat, index) => {
+                    const Icon = stat.icon;
+                    return (
+                      <div 
+                        key={index}
+                        className={`card p-6 text-center group hover:shadow-glow transition-all duration-500 transform ${
+                          animatedStats[index] 
+                            ? 'opacity-100 translate-y-0' 
+                            : 'opacity-0 translate-y-8'
+                        }`}
+                        style={{ transitionDelay: `${index * 150}ms` }}
+                      >
+                        <div className={`w-16 h-16 ${stat.color === 'primary' ? 'bg-primary-100' : stat.color === 'success' ? 'bg-success-100' : stat.color === 'accent' ? 'bg-accent-100' : 'bg-warning-100'} rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300`}>
+                          <Icon className={`w-8 h-8 ${stat.color === 'primary' ? 'text-primary-600' : stat.color === 'success' ? 'text-success-600' : stat.color === 'accent' ? 'text-accent-600' : 'text-warning-600'}`} />
+                        </div>
+                        <div className={`text-3xl font-bold ${stat.color === 'primary' ? 'text-primary-600' : stat.color === 'success' ? 'text-success-600' : stat.color === 'accent' ? 'text-accent-600' : 'text-warning-600'} mb-2`}>
+                          {stat.value}
+                        </div>
+                        <div className="text-secondary-600 font-medium">{stat.label}</div>
+                      </div>
+                    );
+                  })}
                 </div>
-                <div className="text-sm text-gray-600">Total Days</div>
-              </div>
-              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 text-center">
-                <div className="text-2xl font-bold text-orange-600 mb-1">
-                  {formatCurrencyForUser(
-                    trips.reduce((total, trip) => total + (trip.estimated_budget || 0), 0),
-                    'USD',
-                    getUserPreferredCurrency()
-                  )}
-                </div>
-                <div className="text-sm text-gray-600">Total Budget</div>
-              </div>
-            </div>
+              )}
+            </>
           )}
-        </>
-      )}
+        </div>
+      </div>
     </div>
   );
 };

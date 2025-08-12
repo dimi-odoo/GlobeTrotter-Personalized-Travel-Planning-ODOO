@@ -217,33 +217,7 @@ const SharedItineraryView: React.FC<SharedItineraryViewProps> = ({ onNavigate })
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-teal-500 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-lg">G</span>
-              </div>
-              <span className="text-xl font-bold text-gray-900">GlobeTrotter</span>
-            </div>
-            <div className="flex items-center space-x-3">
-              <button
-                onClick={() => onNavigate(ROUTES.LOGIN)}
-                className="text-gray-600 hover:text-gray-900 font-medium"
-              >
-                Sign In
-              </button>
-              <button
-                onClick={() => onNavigate(ROUTES.SIGNUP)}
-                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-medium transition-colors"
-              >
-                Join Free
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+     
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Trip Hero */}
@@ -283,76 +257,14 @@ const SharedItineraryView: React.FC<SharedItineraryViewProps> = ({ onNavigate })
           </div>
         </div>
 
-        {/* Creator Info & Stats */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-8">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <img
-                src={tripData.creator.avatar}
-                alt={tripData.creator.name}
-                className="w-12 h-12 rounded-full object-cover"
-              />
-              <div>
-                <h3 className="font-semibold text-gray-900">Created by {tripData.creator.name}</h3>
-                <p className="text-sm text-gray-600">{tripData.creator.followers.toLocaleString()} followers</p>
-              </div>
-            </div>
-            
-            <div className="flex items-center space-x-6 text-sm text-gray-600">
-              <div className="text-center">
-                <div className="font-semibold text-gray-900">{tripData.stats.likes}</div>
-                <div>Likes</div>
-              </div>
-              <div className="text-center">
-                <div className="font-semibold text-gray-900">{tripData.stats.shares}</div>
-                <div>Shares</div>
-              </div>
-              <div className="text-center">
-                <div className="font-semibold text-gray-900">{tripData.stats.views}</div>
-                <div>Views</div>
-              </div>
-              <div className="text-center">
-                <div className="font-semibold text-gray-900">{tripData.stats.copies}</div>
-                <div>Copies</div>
-              </div>
-            </div>
-          </div>
-        </div>
+
 
         {/* Action Buttons */}
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center space-x-3">
-            <button
-              onClick={handleLike}
-              className={`flex items-center space-x-2 px-4 py-2 rounded-xl font-medium transition-colors ${
-                isLiked 
-                  ? 'bg-red-100 text-red-600 hover:bg-red-200' 
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              <Heart className={`w-4 h-4 ${isLiked ? 'fill-current' : ''}`} />
-              <span>{isLiked ? 'Liked' : 'Like'}</span>
-            </button>
+
             
-            <button
-              onClick={() => setShowShareModal(true)}
-              className="flex items-center space-x-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-xl font-medium hover:bg-gray-200 transition-colors"
-            >
-              <Share2 className="w-4 h-4" />
-              <span>Share</span>
-            </button>
-            
-            <button
-              onClick={copyToClipboard}
-              className={`flex items-center space-x-2 px-4 py-2 rounded-xl font-medium transition-colors ${
-                copied 
-                  ? 'bg-green-100 text-green-600' 
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              <Copy className="w-4 h-4" />
-              <span>{copied ? 'Copied!' : 'Copy Link'}</span>
-            </button>
+
           </div>
           
           <button
@@ -360,7 +272,7 @@ const SharedItineraryView: React.FC<SharedItineraryViewProps> = ({ onNavigate })
             className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-xl font-medium flex items-center space-x-2 transition-colors"
           >
             <Copy className="w-4 h-4" />
-            <span>Copy This Trip</span>
+            <span>Copy Link</span>
           </button>
         </div>
 

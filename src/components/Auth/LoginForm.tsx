@@ -51,9 +51,9 @@ const LoginForm: React.FC<LoginFormProps> = ({ onLogin, onSwitchToSignup }) => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center py-6 sm:py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center py-6 sm:py-12 px-4 sm:px-6 lg:px-8 relative">
       {/* Animated Background */}
-      <div className="absolute inset-0 z-0">
+      <div className="absolute inset-0 z-0 pointer-events-none">
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{
@@ -94,7 +94,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onLogin, onSwitchToSignup }) => {
         {/* Login Form */}
         <div 
           ref={formRef.elementRef as React.RefObject<HTMLDivElement>}
-          className={`glass-effect rounded-3xl shadow-2xl p-8 sm:p-10 border border-white/30 backdrop-blur-xl ${formRef.isVisible ? 'animate-scale-in' : ''}`}
+          className={`bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl p-8 sm:p-10 border border-white/30 relative z-20 ${formRef.isVisible ? 'animate-scale-in' : ''}`}
         >
           <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
             <div className="animate-fade-in-up animate-delay-600">
@@ -109,10 +109,9 @@ const LoginForm: React.FC<LoginFormProps> = ({ onLogin, onSwitchToSignup }) => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="input-field pl-12 pr-4 group-hover:shadow-medium focus:shadow-glow"
+                  className="w-full px-4 py-3 pl-12 pr-4 border border-secondary-200 rounded-xl focus:ring-4 focus:ring-primary-200 focus:border-primary-500 transition-all duration-300 bg-white text-secondary-900 placeholder-secondary-400"
                   placeholder="Enter your email"
                 />
-                <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-primary-500/0 via-primary-500/5 to-accent-500/0 opacity-0 group-focus-within:opacity-100 transition-opacity duration-300"></div>
               </div>
             </div>
 
@@ -128,7 +127,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onLogin, onSwitchToSignup }) => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="input-field pl-12 pr-12 group-hover:shadow-medium focus:shadow-glow"
+                  className="w-full px-4 py-3 pl-12 pr-12 border border-secondary-200 rounded-xl focus:ring-4 focus:ring-primary-200 focus:border-primary-500 transition-all duration-300 bg-white text-secondary-900 placeholder-secondary-400"
                   placeholder="Enter your password"
                 />
                 <button
@@ -138,7 +137,6 @@ const LoginForm: React.FC<LoginFormProps> = ({ onLogin, onSwitchToSignup }) => {
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
-                <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-primary-500/0 via-primary-500/5 to-accent-500/0 opacity-0 group-focus-within:opacity-100 transition-opacity duration-300"></div>
               </div>
             </div>
 
@@ -163,7 +161,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onLogin, onSwitchToSignup }) => {
               disabled={isLoading}
               className="btn-primary w-full group relative overflow-hidden animate-fade-in-up animate-delay-900"
             >
-              <span className="relative z-10 flex items-center justify-center">
+              <span className="relative z-50 flex items-center justify-center">
                 {isLoading ? (
                   <>
                     <div className="loading-spinner mr-3"></div>
@@ -187,7 +185,6 @@ const LoginForm: React.FC<LoginFormProps> = ({ onLogin, onSwitchToSignup }) => {
               Demo Credentials:
             </p>
             <div className="space-y-2 text-xs text-secondary-600">
-              <p><strong>User:</strong> user@demo.com / password123</p>
               <p><strong>Admin:</strong> admin@demo.com / password123</p>
             </div>
           </div>
