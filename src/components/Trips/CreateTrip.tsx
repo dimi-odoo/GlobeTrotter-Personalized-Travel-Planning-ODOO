@@ -449,29 +449,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ onNavigate }) => {
             ref={sidebarRef.elementRef as React.RefObject<HTMLDivElement>}
             className={`space-y-6 ${sidebarRef.isVisible ? 'animate-fade-in-up' : ''}`}
           >
-            {/* Travel Tips */}
-            <div className="card p-6">
-              <div className="flex items-center space-x-3 mb-6">
-                <div className="w-10 h-10 bg-warning-100 rounded-2xl flex items-center justify-center">
-                  <Lightbulb className="w-5 h-5 text-warning-600" />
-                </div>
-                <h3 className="text-xl font-bold text-secondary-900">Planning Tips</h3>
-              </div>
-              <ul className="space-y-4 text-sm text-secondary-600">
-                {[
-                  'Research visa requirements early',
-                  'Book accommodations 2-3 months ahead',
-                  'Add 20% buffer to your budget',
-                  'Check local weather patterns'
-                ].map((tip, index) => (
-                  <li key={index} className="flex items-start space-x-3">
-                    <div className="w-2 h-2 bg-primary-500 rounded-full mt-2 flex-shrink-0"></div>
-                    <span>{tip}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
+           
             {/* Inspiration */}
             <div className="card p-6">
               <div className="flex items-center space-x-3 mb-6">

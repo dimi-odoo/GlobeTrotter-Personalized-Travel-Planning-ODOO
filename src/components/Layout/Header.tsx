@@ -75,11 +75,11 @@ const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, onLogout, us
 
   return (
     <header className="bg-white/95 backdrop-blur-sm shadow-lg border-b border-gray-200/50 sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-0 sm:px-2 lg:px-4">
         <div className="flex justify-between items-center h-14 sm:h-16">
           {/* Logo */}
           <div 
-            className="flex items-center space-x-3 cursor-pointer hover:opacity-80 transition-opacity"
+            className="flex items-center space-x-3 cursor-pointer hover:opacity-80 transition-opacity -ml-6 sm:-ml-3"
             onClick={() => handleNavigation(ROUTES.DASHBOARD)}
           >
             <img 

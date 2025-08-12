@@ -595,29 +595,26 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             <button
               key={index}
               onClick={action.onClick}
-              className={`group relative overflow-hidden rounded-2xl p-6 text-left text-white transition-all duration-500 transform hover:scale-105 hover:shadow-strong ${
+              className={`group relative overflow-hidden rounded-2xl p-6 text-left bg-white border-2 border-secondary-200 hover:border-primary-300 transition-all duration-500 transform hover:scale-105 hover:shadow-strong ${
                 animatedActions[index] 
                   ? 'opacity-100 translate-y-0' 
                   : 'opacity-0 translate-y-8'
               }`}
               style={{ 
-                transitionDelay: `${action.delay * 200}ms`,
-                background: `linear-gradient(135deg, var(--tw-gradient-stops))`,
-                '--tw-gradient-from': action.gradient.split(' ')[1],
-                '--tw-gradient-to': action.gradient.split(' ')[3]
-              } as any}
+                transitionDelay: `${action.delay * 200}ms`
+              }}
             >
               <div className="relative z-10">
                 <div className="flex items-center justify-between mb-4">
-                  <action.icon className="w-8 h-8 opacity-90" />
-                  <ArrowRight className="w-5 h-5 opacity-70 group-hover:translate-x-1 transition-transform duration-300" />
+                  <action.icon className={`w-8 h-8 ${action.gradient.includes('primary') ? 'text-primary-600' : action.gradient.includes('success') ? 'text-success-600' : 'text-accent-600'} opacity-95`} />
+                  <ArrowRight className={`w-5 h-5 ${action.gradient.includes('primary') ? 'text-primary-600' : action.gradient.includes('success') ? 'text-success-600' : 'text-accent-600'} opacity-80 group-hover:translate-x-1 transition-transform duration-300`} />
                 </div>
-                <h3 className="text-xl font-bold mb-2">{action.title}</h3>
-                <p className="text-white/90 text-sm">{action.description}</p>
+                <h3 className={`text-xl font-bold mb-2 ${action.gradient.includes('primary') ? 'text-primary-600' : action.gradient.includes('success') ? 'text-success-600' : 'text-accent-600'}`}>{action.title}</h3>
+                <p className="text-secondary-600 text-sm font-medium">{action.description}</p>
               </div>
               
               {/* Hover effect overlay */}
-              <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              <div className={`absolute inset-0 ${action.gradient.includes('primary') ? 'bg-primary-50' : action.gradient.includes('success') ? 'bg-success-50' : 'bg-accent-50'} opacity-0 group-hover:opacity-100 transition-opacity duration-300`}></div>
             </button>
           ))}
         </div>
