@@ -303,17 +303,7 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
             <p className="text-gray-600 mt-1">{trip.description || 'Your amazing adventure'}</p>
           </div>
           <div className="flex items-center space-x-3">
-            <button className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-xl font-medium flex items-center space-x-2 transition-colors">
-              <Download className="w-4 h-4" />
-              <span>Export</span>
-            </button>
-            <button 
-              onClick={handleShareItinerary}
-              className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl font-medium flex items-center space-x-2 transition-colors"
-            >
-              <Share className="w-4 h-4" />
-              <span>Public View</span>
-            </button>
+
             <button 
               onClick={copyToClipboard}
               className="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-xl font-medium flex items-center space-x-2 transition-colors"
@@ -371,14 +361,7 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
           <div className="flex items-center space-x-4">
             {trip.is_public && (
               <div className="flex items-center space-x-2">
-                <span className="px-3 py-1 bg-green-100 text-green-800 text-sm rounded-full font-medium">Public Trip</span>
-                <button 
-                  onClick={copyToClipboard}
-                  className="bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-2 rounded-full text-sm font-medium flex items-center space-x-1 transition-colors"
-                >
-                  <Copy className="w-3 h-3" />
-                  <span>Copy Trip</span>
-                </button>
+
               </div>
             )}
             <div className="text-sm text-gray-600 bg-blue-50 px-3 py-2 rounded-lg">
