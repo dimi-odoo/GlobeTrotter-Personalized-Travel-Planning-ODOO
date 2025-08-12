@@ -16,7 +16,7 @@ import {
   createActivity,
   deleteActivity
 } from '../../utils/api';
-import { formatCurrencyForUser, getUserPreferredCurrency } from '../../utils/currency';
+import { formatCurrencyForUser, getUserPreferredCurrency, convertCurrency, formatCurrency } from '../../utils/currency';
 import ActivitySelectionModal from './ActivitySelectionModal';
 
 interface ItineraryBuilderProps {
@@ -268,19 +268,32 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
     try {
       const day = itinerary[dayIndex];
       
-      // Calculate the cost of the new activity
-      const newActivityCost = parseFloat(activityData.price.replace('$', ''));
+      // Calculate the cost of the new activity in USD (assuming activityData.price is in USD)
+      const newActivityCostUSD = parseFloat(activityData.price.replace('$', ''));
       
-      // Calculate current total trip cost
+      // Get user's preferred currency for budget comparison
+      const userCurrency = getUserPreferredCurrency();
+      
+      // Convert new activity cost to user's preferred currency
+      const newActivityCostInUserCurrency = convertCurrency(newActivityCostUSD, 'USD', userCurrency);
+      
+      // Calculate current total trip cost in user's preferred currency
       const currentTotalCost = getTotalTripCost();
       
+      // Convert trip budget to user's preferred currency if it exists
+      let tripBudgetInUserCurrency = 0;
+      if (trip.estimated_budget) {
+        // Assuming trip budget is stored in USD, convert to user currency
+        tripBudgetInUserCurrency = convertCurrency(trip.estimated_budget, 'USD', userCurrency);
+      }
+      
       // Check if adding this activity would exceed the budget
-      if (trip.estimated_budget && (currentTotalCost + newActivityCost) > trip.estimated_budget) {
+      if (tripBudgetInUserCurrency > 0 && (currentTotalCost + newActivityCostInUserCurrency) > tripBudgetInUserCurrency) {
         // Show budget warning modal
         setExceedingActivity({
           ...activityData,
           dayIndex,
-          wouldExceedBy: (currentTotalCost + newActivityCost) - trip.estimated_budget
+          wouldExceedBy: (currentTotalCost + newActivityCostInUserCurrency) - tripBudgetInUserCurrency
         });
         setBudgetWarningModal(true);
         return;
@@ -311,7 +324,7 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
         location: activityData.city,
         duration_minutes: parseInt(activityData.duration.split(' ')[0]) * 60, // Convert hours to minutes
         cost_amount: parseFloat(activityData.price.replace('$', '')),
-        currency: 'USD',
+        currency: 'USD', // Store original currency
         image_url: activityData.image,
         is_featured: false,
         time: '09:00', // Default time
@@ -340,7 +353,7 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
             location: activityData.city,
             duration_minutes: parseInt(activityData.duration.split(' ')[0]) * 60,
             cost_amount: parseFloat(activityData.price.replace('$', '')),
-            currency: 'USD',
+            currency: 'USD', // Store original currency in database
             image_url: activityData.image,
             is_featured: false
           });
@@ -377,20 +390,20 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
   const getTotalDayCost = (activities: Activity[]) => {
     const userCurrency = getUserPreferredCurrency();
     return activities.reduce((total, activity) => {
-      const convertedAmount = formatCurrencyForUser(activity.cost_amount || 0, activity.currency || 'INR', userCurrency);
-      // Extract numeric value from formatted string
-      const numericValue = parseFloat(convertedAmount.replace(/[^\d.,]/g, '').replace(',', '.'));
-      return total + (isNaN(numericValue) ? 0 : numericValue);
+      // Convert activity cost to user's preferred currency
+      const convertedAmount = convertCurrency(
+        activity.cost_amount || 0, 
+        activity.currency || 'USD', 
+        userCurrency
+      );
+      return total + convertedAmount;
     }, 0);
   };
 
   const getTotalTripCost = () => {
-    const userCurrency = getUserPreferredCurrency();
     return itinerary.reduce((total, day) => {
       const dayCost = getTotalDayCost(day.activities);
-      const convertedDayCost = formatCurrencyForUser(dayCost, 'USD', userCurrency);
-      const numericValue = parseFloat(convertedDayCost.replace(/[^\d.,]/g, '').replace(',', '.'));
-      return total + numericValue;
+      return total + dayCost;
     }, 0);
   };
 
@@ -585,16 +598,16 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
           <div>
             <h1 className="text-3xl font-bold text-gray-900">{trip.title}</h1>
             <p className="text-gray-600 mt-1">{trip.description || 'Build your perfect itinerary'}</p>
-            {trip.estimated_budget && getTotalTripCost() > trip.estimated_budget && (
+            {trip.estimated_budget && getTotalTripCost() > convertCurrency(trip.estimated_budget, 'USD', getUserPreferredCurrency()) && (
               <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg">
                 <div className="flex items-center space-x-2">
                   <AlertTriangle className="w-5 h-5 text-red-500" />
                   <span className="text-red-800 font-medium">Budget Exceeded!</span>
                 </div>
                 <p className="text-red-700 text-sm mt-1">
-                  Your current activities cost {formatCurrencyForUser(getTotalTripCost(), 'USD', getUserPreferredCurrency())}, 
-                  which is {formatCurrencyForUser(getTotalTripCost() - trip.estimated_budget, 'USD', getUserPreferredCurrency())} 
-                  over your budget of {formatCurrencyForUser(trip.estimated_budget, 'USD', getUserPreferredCurrency())}.
+                  Your current activities cost {formatCurrency(getTotalTripCost(), getUserPreferredCurrency())}, 
+                  which is {formatCurrency(getTotalTripCost() - convertCurrency(trip.estimated_budget, 'USD', getUserPreferredCurrency()), getUserPreferredCurrency())} 
+                  over your budget of {formatCurrency(convertCurrency(trip.estimated_budget, 'USD', getUserPreferredCurrency()), getUserPreferredCurrency())}.
                 </p>
               </div>
             )}
@@ -660,15 +673,15 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-lg font-semibold text-gray-900">Budget Overview</h3>
                   <div className={`px-3 py-1 rounded-full text-sm font-medium ${
-                    getTotalTripCost() > trip.estimated_budget
+                    getTotalTripCost() > convertCurrency(trip.estimated_budget, 'USD', getUserPreferredCurrency())
                       ? 'bg-red-100 text-red-800'
-                      : getTotalTripCost() > trip.estimated_budget * 0.8
+                      : getTotalTripCost() > convertCurrency(trip.estimated_budget, 'USD', getUserPreferredCurrency()) * 0.8
                       ? 'bg-yellow-100 text-yellow-800'
                       : 'bg-green-100 text-green-800'
                   }`}>
-                    {getTotalTripCost() > trip.estimated_budget
+                    {getTotalTripCost() > convertCurrency(trip.estimated_budget, 'USD', getUserPreferredCurrency())
                       ? 'Over Budget'
-                      : getTotalTripCost() > trip.estimated_budget * 0.8
+                      : getTotalTripCost() > convertCurrency(trip.estimated_budget, 'USD', getUserPreferredCurrency()) * 0.8
                       ? 'Near Limit'
                       : 'On Track'}
                   </div>
@@ -678,23 +691,22 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
                   <div className="text-center">
                     <p className="text-sm text-gray-600 mb-1">Total Spent</p>
                     <p className="text-2xl font-bold text-blue-600">
-                      {formatCurrencyForUser(getTotalTripCost(), 'USD', getUserPreferredCurrency())}
+                      {formatCurrency(getTotalTripCost(), getUserPreferredCurrency())}
                     </p>
                   </div>
                   <div className="text-center">
                     <p className="text-sm text-gray-600 mb-1">Trip Budget</p>
                     <p className="text-2xl font-bold text-gray-900">
-                      {formatCurrencyForUser(trip.estimated_budget, 'USD', getUserPreferredCurrency())}
+                      {formatCurrency(convertCurrency(trip.estimated_budget, 'USD', getUserPreferredCurrency()), getUserPreferredCurrency())}
                     </p>
                   </div>
                   <div className="text-center">
                     <p className="text-sm text-gray-600 mb-1">Remaining</p>
                     <p className={`text-2xl font-bold ${
-                      (trip.estimated_budget - getTotalTripCost()) < 0 ? 'text-red-600' : 'text-green-600'
+                      (convertCurrency(trip.estimated_budget, 'USD', getUserPreferredCurrency()) - getTotalTripCost()) < 0 ? 'text-red-600' : 'text-green-600'
                     }`}>
-                      {formatCurrencyForUser(
-                        Math.max(0, trip.estimated_budget - getTotalTripCost()),
-                        'USD',
+                      {formatCurrency(
+                        Math.max(0, convertCurrency(trip.estimated_budget, 'USD', getUserPreferredCurrency()) - getTotalTripCost()),
                         getUserPreferredCurrency()
                       )}
                     </p>
@@ -704,19 +716,19 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
                 <div className="mt-4">
                   <div className="flex justify-between text-sm text-gray-600 mb-2">
                     <span>Budget Usage</span>
-                    <span>{Math.round((getTotalTripCost() / trip.estimated_budget) * 100)}%</span>
+                    <span>{Math.round((getTotalTripCost() / convertCurrency(trip.estimated_budget, 'USD', getUserPreferredCurrency())) * 100)}%</span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-3">
                     <div 
                       className={`h-3 rounded-full transition-all ${
-                        (getTotalTripCost() / trip.estimated_budget) > 1 
+                        (getTotalTripCost() / convertCurrency(trip.estimated_budget, 'USD', getUserPreferredCurrency())) > 1 
                           ? 'bg-red-500' 
-                          : (getTotalTripCost() / trip.estimated_budget) > 0.8 
+                          : (getTotalTripCost() / convertCurrency(trip.estimated_budget, 'USD', getUserPreferredCurrency())) > 0.8 
                             ? 'bg-yellow-500' 
                             : 'bg-blue-500'
                       }`}
                       style={{ 
-                        width: `${Math.min(100, (getTotalTripCost() / trip.estimated_budget) * 100)}%` 
+                        width: `${Math.min(100, (getTotalTripCost() / convertCurrency(trip.estimated_budget, 'USD', getUserPreferredCurrency())) * 100)}%` 
                       }}
                     ></div>
                   </div>
@@ -745,22 +757,21 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
                     <div className="text-right">
                       <p className="text-sm text-gray-600">Daily Budget</p>
                       <p className={`text-xl font-bold ${
-                        trip.estimated_budget && getTotalDayCost(day.activities) > (trip.estimated_budget / itinerary.length)
+                        trip.estimated_budget && getTotalDayCost(day.activities) > (convertCurrency(trip.estimated_budget, 'USD', getUserPreferredCurrency()) / itinerary.length)
                           ? 'text-red-600'
                           : 'text-blue-600'
                       }`}>
-                        ${getTotalDayCost(day.activities)}
+                        {formatCurrency(getTotalDayCost(day.activities), getUserPreferredCurrency())}
                       </p>
                       {trip.estimated_budget && (
                         <>
                           <div className="text-xs text-gray-500">
-                            {formatCurrencyForUser(
-                              Math.max(0, (trip.estimated_budget / itinerary.length) - getTotalDayCost(day.activities)),
-                              'USD',
+                            {formatCurrency(
+                              Math.max(0, (convertCurrency(trip.estimated_budget, 'USD', getUserPreferredCurrency()) / itinerary.length) - getTotalDayCost(day.activities)),
                               getUserPreferredCurrency()
                             )} remaining
                           </div>
-                          {getTotalDayCost(day.activities) > (trip.estimated_budget / itinerary.length) && (
+                          {getTotalDayCost(day.activities) > (convertCurrency(trip.estimated_budget, 'USD', getUserPreferredCurrency()) / itinerary.length) && (
                             <div className="text-xs text-red-500 flex items-center space-x-1 mt-1">
                               <AlertTriangle className="w-3 h-3" />
                               <span>Over daily budget</span>
@@ -923,9 +934,8 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
                 <div className="flex justify-between">
                   <span className="text-gray-600">Total Budget</span>
                   <span className="text-lg font-bold text-blue-600">
-                    {formatCurrencyForUser(
-                      itinerary.reduce((total, day) => total + getTotalDayCost(day.activities), 0),
-                      getUserPreferredCurrency(),
+                    {formatCurrency(
+                      getTotalTripCost(),
                       getUserPreferredCurrency()
                     )}
                   </span>
@@ -935,9 +945,8 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
                     <div className="flex justify-between text-sm mt-2">
                       <span className="text-gray-600">Trip Budget:</span>
                       <span className="font-medium">
-                        {formatCurrencyForUser(
-                          trip.estimated_budget,
-                          'USD',
+                        {formatCurrency(
+                          convertCurrency(trip.estimated_budget, 'USD', getUserPreferredCurrency()),
                           getUserPreferredCurrency()
                         )}
                       </span>
@@ -945,11 +954,10 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">Remaining:</span>
                       <span className={`font-medium ${
-                        (trip.estimated_budget - getTotalTripCost()) < 0 ? 'text-red-600' : 'text-green-600'
+                        (convertCurrency(trip.estimated_budget, 'USD', getUserPreferredCurrency()) - getTotalTripCost()) < 0 ? 'text-red-600' : 'text-green-600'
                       }`}>
-                        {formatCurrencyForUser(
-                          Math.max(0, trip.estimated_budget - getTotalTripCost()),
-                          'USD',
+                        {formatCurrency(
+                          Math.max(0, convertCurrency(trip.estimated_budget, 'USD', getUserPreferredCurrency()) - getTotalTripCost()),
                           getUserPreferredCurrency()
                         )}
                       </span>
@@ -958,19 +966,19 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
                       <div className="w-full bg-gray-200 rounded-full h-2">
                         <div 
                           className={`h-2 rounded-full transition-all ${
-                            (getTotalTripCost() / trip.estimated_budget) > 1 
+                            (getTotalTripCost() / convertCurrency(trip.estimated_budget, 'USD', getUserPreferredCurrency())) > 1 
                               ? 'bg-red-500' 
-                              : (getTotalTripCost() / trip.estimated_budget) > 0.8 
+                              : (getTotalTripCost() / convertCurrency(trip.estimated_budget, 'USD', getUserPreferredCurrency())) > 0.8 
                                 ? 'bg-yellow-500' 
                                 : 'bg-blue-500'
                           }`}
                           style={{ 
-                            width: `${Math.min(100, (getTotalTripCost() / trip.estimated_budget) * 100)}%` 
+                            width: `${Math.min(100, (getTotalTripCost() / convertCurrency(trip.estimated_budget, 'USD', getUserPreferredCurrency())) * 100)}%` 
                           }}
                         ></div>
                       </div>
                       <div className="text-xs text-gray-500 mt-1 text-center">
-                        {Math.round((getTotalTripCost() / trip.estimated_budget) * 100)}% used
+                        {Math.round((getTotalTripCost() / convertCurrency(trip.estimated_budget, 'USD', getUserPreferredCurrency())) * 100)}% used
                       </div>
                     </div>
                   </>
@@ -1055,9 +1063,8 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600">Current Total Cost:</span>
                 <span className="font-medium">
-                  {formatCurrencyForUser(
+                  {formatCurrency(
                     getTotalTripCost(),
-                    'USD',
                     getUserPreferredCurrency()
                   )}
                 </span>
@@ -1065,9 +1072,8 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600">Trip Budget:</span>
                 <span className="font-medium">
-                  {formatCurrencyForUser(
-                    trip?.estimated_budget || 0,
-                    'USD',
+                  {formatCurrency(
+                    convertCurrency(trip?.estimated_budget || 0, 'USD', getUserPreferredCurrency()),
                     getUserPreferredCurrency()
                   )}
                 </span>
@@ -1075,9 +1081,8 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600">Would Exceed By:</span>
                 <span className="font-medium text-red-600">
-                  {formatCurrencyForUser(
+                  {formatCurrency(
                     exceedingActivity.wouldExceedBy,
-                    'USD',
                     getUserPreferredCurrency()
                   )}
                 </span>
@@ -1119,7 +1124,7 @@ const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({ onNavigate }) => {
         onClose={() => setIsActivityModalOpen(false)}
         onActivitySelect={handleActivitySelect}
         selectedDayIndex={selectedDayForActivity}
-        tripBudget={trip?.estimated_budget}
+        tripBudget={trip?.estimated_budget ? convertCurrency(trip.estimated_budget, 'USD', getUserPreferredCurrency()) : undefined}
         currentTotalCost={getTotalTripCost()}
       />
     </div>

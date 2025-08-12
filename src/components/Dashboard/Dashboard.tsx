@@ -1,9 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Calendar, MapPin, TrendingUp, Users, Clock, ArrowRight, Star, DollarSign, Thermometer, Sparkles, Globe, Plane, Compass, Zap } from 'lucide-react';
+import { Plus, Calendar, MapPin, TrendingUp, Users, Clock, ArrowRight, Star, DollarSign, Thermometer, Sparkles, Globe, Plane, Compass, Zap, BarChart3, PieChart, LineChart } from 'lucide-react';
 import { ROUTES } from '../../utils/navigation';
 import { getTrips, Trip } from '../../utils/api';
 import { useScrollAnimation, useStaggeredAnimation } from '../../utils/useScrollAnimation';
+import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, ArcElement, BarElement } from 'chart.js';
+import { Line, Bar, Pie, Doughnut } from 'react-chartjs-2';
+
+// Register Chart.js components
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  BarElement,
+  ArcElement,
+  Title,
+  Tooltip,
+  Legend
+);
 
 interface DashboardProps {
   onNavigate: (screen: any) => void;
@@ -20,6 +35,14 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
   const contentRef = useScrollAnimation();
   const animatedStats = useStaggeredAnimation(4, 150);
   const animatedActions = useStaggeredAnimation(3, 200);
+
+  // Add scroll animation hooks for charts
+  const chartsHeaderRef = useScrollAnimation();
+  const budgetChartRef = useScrollAnimation();
+  const tripStatusChartRef = useScrollAnimation();
+  const monthlyChartRef = useScrollAnimation();
+  const destinationChartRef = useScrollAnimation();
+  const animatedCharts = useStaggeredAnimation(4, 200);
 
   // Popular destinations data from CitySearch.tsx
   const popularDestinations = [
@@ -134,6 +157,225 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       completed_trips: completedTrips,
       total_budget: totalBudget,
       average_rating: 4.7 // This would come from user reviews/ratings
+    };
+  };
+
+  // Prepare chart data for budget analysis
+  const prepareBudgetChartData = (trips: Trip[]) => {
+    if (trips.length === 0) {
+      return {
+        labels: ['No trips yet'],
+        datasets: [{
+          label: 'Budget',
+          data: [0],
+          backgroundColor: 'rgba(59, 130, 246, 0.2)',
+          borderColor: 'rgba(59, 130, 246, 1)',
+          borderWidth: 2,
+          tension: 0.4
+        }]
+      };
+    }
+
+    const sortedTrips = [...trips].sort((a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime());
+    
+    return {
+      labels: sortedTrips.map(trip => trip.title.length > 15 ? trip.title.substring(0, 15) + '...' : trip.title),
+      datasets: [{
+        label: 'Estimated Budget ($)',
+        data: sortedTrips.map(trip => trip.estimated_budget || 0),
+        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+        borderColor: 'rgba(59, 130, 246, 1)',
+        borderWidth: 2,
+        tension: 0.4,
+        fill: true
+      }]
+    };
+  };
+
+  // Prepare chart data for trip status distribution
+  const prepareTripStatusData = (trips: Trip[]) => {
+    if (trips.length === 0) {
+      return {
+        labels: ['No trips'],
+        datasets: [{
+          data: [1],
+          backgroundColor: ['rgba(156, 163, 175, 0.8)'],
+          borderColor: ['rgba(156, 163, 175, 1)'],
+          borderWidth: 2
+        }]
+      };
+    }
+
+    const now = new Date();
+    const completed = trips.filter(trip => trip.end_date && new Date(trip.end_date) < now).length;
+    const upcoming = trips.filter(trip => trip.start_date && new Date(trip.start_date) > now).length;
+    const ongoing = trips.filter(trip => {
+      if (!trip.start_date || !trip.end_date) return false;
+      const start = new Date(trip.start_date);
+      const end = new Date(trip.end_date);
+      return start <= now && end >= now;
+    }).length;
+
+    return {
+      labels: ['Completed', 'Upcoming', 'Ongoing'],
+      datasets: [{
+        data: [completed, upcoming, ongoing],
+        backgroundColor: [
+          'rgba(34, 197, 94, 0.8)',
+          'rgba(59, 130, 246, 0.8)',
+          'rgba(245, 158, 11, 0.8)'
+        ],
+        borderColor: [
+          'rgba(34, 197, 94, 1)',
+          'rgba(59, 130, 246, 1)',
+          'rgba(245, 158, 11, 1)'
+        ],
+        borderWidth: 2
+      }]
+    };
+  };
+
+  // Prepare chart data for destination breakdown
+  const prepareDestinationData = (trips: Trip[]) => {
+    if (trips.length === 0) {
+      return {
+        labels: ['No destinations'],
+        datasets: [{
+          data: [1],
+          backgroundColor: ['rgba(156, 163, 175, 0.8)'],
+          borderColor: ['rgba(156, 163, 175, 1)'],
+          borderWidth: 2
+        }]
+      };
+    }
+
+    const destinationCounts: { [key: string]: number } = {};
+    
+    trips.forEach(trip => {
+      if (trip.destinations) {
+        const destinations = trip.destinations.split(',').map(d => d.trim());
+        destinations.forEach(dest => {
+          if (dest) {
+            destinationCounts[dest] = (destinationCounts[dest] || 0) + 1;
+          }
+        });
+      }
+    });
+
+    const sortedDestinations = Object.entries(destinationCounts)
+      .sort(([,a], [,b]) => b - a)
+      .slice(0, 8); // Top 8 destinations
+
+    const colors = [
+      'rgba(59, 130, 246, 0.8)',   // Blue
+      'rgba(34, 197, 94, 0.8)',    // Green
+      'rgba(245, 158, 11, 0.8)',   // Yellow
+      'rgba(239, 68, 68, 0.8)',    // Red
+      'rgba(147, 51, 234, 0.8)',   // Purple
+      'rgba(236, 72, 153, 0.8)',   // Pink
+      'rgba(16, 185, 129, 0.8)',   // Emerald
+      'rgba(249, 115, 22, 0.8)'    // Orange
+    ];
+
+    return {
+      labels: sortedDestinations.map(([dest]) => dest),
+      datasets: [{
+        data: sortedDestinations.map(([, count]) => count),
+        backgroundColor: colors.slice(0, sortedDestinations.length),
+        borderColor: colors.slice(0, sortedDestinations.length).map(color => color.replace('0.8', '1')),
+        borderWidth: 2
+      }]
+    };
+  };
+
+  // Prepare chart data for monthly trip distribution
+  const prepareMonthlyTripData = (trips: Trip[]) => {
+    if (trips.length === 0) {
+      return {
+        labels: ['No trips'],
+        datasets: [{
+          label: 'Trips',
+          data: [0],
+          backgroundColor: 'rgba(147, 51, 234, 0.2)',
+          borderColor: 'rgba(147, 51, 234, 1)',
+          borderWidth: 2
+        }]
+      };
+    }
+
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const monthlyCounts = new Array(12).fill(0);
+
+    trips.forEach(trip => {
+      if (trip.start_date) {
+        const month = new Date(trip.start_date).getMonth();
+        monthlyCounts[month]++;
+      }
+    });
+
+    return {
+      labels: monthNames,
+      datasets: [{
+        label: 'Trips Started',
+        data: monthlyCounts,
+        backgroundColor: 'rgba(147, 51, 234, 0.2)',
+        borderColor: 'rgba(147, 51, 234, 1)',
+        borderWidth: 2,
+        borderRadius: 4,
+        borderSkipped: false
+      }]
+    };
+  };
+
+  // Prepare budget insights and statistics
+  const getBudgetInsights = (trips: Trip[]) => {
+    if (trips.length === 0) {
+      return {
+        averageBudget: 0,
+        highestBudget: 0,
+        lowestBudget: 0,
+        budgetTrend: 'stable',
+        budgetEfficiency: 0
+      };
+    }
+
+    const budgets = trips.map(trip => trip.estimated_budget || 0).filter(budget => budget > 0);
+    
+    if (budgets.length === 0) {
+      return {
+        averageBudget: 0,
+        highestBudget: 0,
+        lowestBudget: 0,
+        budgetTrend: 'stable',
+        budgetEfficiency: 0
+      };
+    }
+
+    const averageBudget = budgets.reduce((sum, budget) => sum + budget, 0) / budgets.length;
+    const highestBudget = Math.max(...budgets);
+    const lowestBudget = Math.min(...budgets);
+    
+    // Calculate budget trend (comparing recent vs older trips)
+    const sortedTrips = [...trips].sort((a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime());
+    const recentTrips = sortedTrips.slice(-Math.min(3, sortedTrips.length));
+    const olderTrips = sortedTrips.slice(0, Math.min(3, sortedTrips.length));
+    
+    const recentAvg = recentTrips.reduce((sum, trip) => sum + (trip.estimated_budget || 0), 0) / recentTrips.length;
+    const olderAvg = olderTrips.reduce((sum, trip) => sum + (trip.estimated_budget || 0), 0) / olderTrips.length;
+    
+    let budgetTrend = 'stable';
+    if (recentAvg > olderAvg * 1.1) budgetTrend = 'increasing';
+    else if (recentAvg < olderAvg * 0.9) budgetTrend = 'decreasing';
+
+    // Budget efficiency (average budget per trip)
+    const budgetEfficiency = averageBudget;
+
+    return {
+      averageBudget,
+      highestBudget,
+      lowestBudget,
+      budgetTrend,
+      budgetEfficiency
     };
   };
 
@@ -537,6 +779,305 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
                     </div>
                   </div>
                 ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Charts and Analytics Section */}
+        <div className="mb-8 sm:mb-12">
+          <div 
+            ref={chartsHeaderRef.elementRef as React.RefObject<HTMLDivElement>}
+            className={`flex items-center justify-between mb-6 transform transition-all duration-700 ${
+              chartsHeaderRef.isVisible 
+                ? 'animate-fade-in-up opacity-100 translate-y-0' 
+                : 'opacity-0 translate-y-8'
+            }`}
+          >
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 bg-gradient-to-br from-primary-500 to-accent-500 rounded-2xl flex items-center justify-center transform transition-all duration-500 hover:scale-110 hover:rotate-3">
+                <BarChart3 className="w-5 h-5 text-white" />
+              </div>
+              <h2 className="text-2xl font-bold text-secondary-900">Your Travel Analytics</h2>
+            </div>
+            <div className="flex items-center space-x-2 text-sm text-secondary-600">
+              <div className="w-3 h-3 bg-primary-500 rounded-full animate-pulse"></div>
+              <span>Real-time data from your trips</span>
+            </div>
+          </div>
+
+          {/* Chart Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-6">
+            {/* Budget Analysis - Line Chart */}
+            <div 
+              ref={budgetChartRef.elementRef as React.RefObject<HTMLDivElement>}
+              className={`lg:col-span-2 card p-6 transform transition-all duration-700 ${
+                budgetChartRef.isVisible 
+                  ? 'animate-fade-in-up opacity-100 translate-y-0' 
+                  : 'opacity-0 translate-y-8'
+              }`}
+              style={{ transitionDelay: '100ms' }}
+            >
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold text-secondary-900 flex items-center group">
+                  <DollarSign className="w-5 h-5 mr-2 text-primary-600 transform transition-all duration-300 group-hover:scale-110 group-hover:rotate-12" />
+                  Budget Analysis
+                </h3>
+                <span className="text-sm text-secondary-500">
+                  Total: ${dashboardStats.total_budget.toLocaleString()}
+                </span>
+              </div>
+              <div className="h-64">
+                <Line 
+                  data={prepareBudgetChartData(userTrips)}
+                  options={{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                      legend: {
+                        display: false
+                      },
+                      tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleColor: 'white',
+                        bodyColor: 'white',
+                        borderColor: 'rgba(59, 130, 246, 0.5)',
+                        borderWidth: 1
+                      }
+                    },
+                    scales: {
+                      y: {
+                        beginAtZero: true,
+                        grid: {
+                          color: 'rgba(0, 0, 0, 0.05)'
+                        },
+                        ticks: {
+                          callback: (value) => {
+                            return '$' + value.toLocaleString();
+                          }
+                        }
+                      },
+                      x: {
+                        grid: {
+                          color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                      }
+                    }
+                  }}
+                />
+              </div>
+              
+              {/* Budget Insights Cards */}
+              {userTrips.length > 0 && (
+                <div className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-4">
+                  {(() => {
+                    const insights = getBudgetInsights(userTrips);
+                    return (
+                      <>
+                        <div className="text-center p-3 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl transform transition-all duration-500 hover:scale-105 hover:shadow-medium">
+                          <div className="text-lg font-bold text-blue-600">
+                            ${insights.averageBudget.toLocaleString()}
+                          </div>
+                          <div className="text-xs text-blue-700">Average Budget</div>
+                        </div>
+                        <div className="text-center p-3 bg-gradient-to-br from-green-50 to-green-100 rounded-xl transform transition-all duration-500 hover:scale-105 hover:shadow-medium">
+                          <div className="text-lg font-bold text-green-600">
+                            ${insights.highestBudget.toLocaleString()}
+                          </div>
+                          <div className="text-xs text-green-700">Highest Budget</div>
+                        </div>
+                        <div className="text-center p-3 bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-xl transform transition-all duration-500 hover:scale-105 hover:shadow-medium">
+                          <div className="text-lg font-bold text-yellow-600">
+                            ${insights.lowestBudget.toLocaleString()}
+                          </div>
+                          <div className="text-xs text-yellow-700">Lowest Budget</div>
+                        </div>
+                        <div className="text-center p-3 bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl transform transition-all duration-500 hover:scale-105 hover:shadow-medium">
+                          <div className="text-lg font-bold text-purple-600 capitalize">
+                            {insights.budgetTrend}
+                          </div>
+                          <div className="text-xs text-purple-700">Budget Trend</div>
+                        </div>
+                      </>
+                    );
+                  })()}
+                </div>
+              )}
+            </div>
+
+            {/* Trip Status Distribution - Pie Chart */}
+            <div 
+              ref={tripStatusChartRef.elementRef as React.RefObject<HTMLDivElement>}
+              className={`card p-6 transform transition-all duration-700 ${
+                tripStatusChartRef.isVisible 
+                  ? 'animate-fade-in-up opacity-100 translate-y-0' 
+                  : 'opacity-0 translate-y-8'
+              }`}
+              style={{ transitionDelay: '300ms' }}
+            >
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold text-secondary-900 flex items-center group">
+                  <PieChart className="w-5 h-5 mr-2 text-success-600 transform transition-all duration-300 group-hover:scale-110 group-hover:rotate-12" />
+                  Trip Status
+                </h3>
+                <span className="text-sm text-secondary-500">
+                  {userTrips.length} total
+                </span>
+              </div>
+              <div className="h-64 flex items-center justify-center">
+                <Pie 
+                  data={prepareTripStatusData(userTrips)}
+                  options={{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                      legend: {
+                        position: 'bottom',
+                        labels: {
+                          padding: 20,
+                          usePointStyle: true
+                        }
+                      },
+                      tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleColor: 'white',
+                        bodyColor: 'white'
+                      }
+                    }
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* Monthly Trip Distribution - Bar Chart */}
+            <div 
+              ref={monthlyChartRef.elementRef as React.RefObject<HTMLDivElement>}
+              className={`card p-6 transform transition-all duration-700 ${
+                monthlyChartRef.isVisible 
+                  ? 'animate-fade-in-up opacity-100 translate-y-0' 
+                  : 'opacity-0 translate-y-8'
+              }`}
+              style={{ transitionDelay: '500ms' }}
+            >
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold text-secondary-900 flex items-center group">
+                  <LineChart className="w-5 h-5 mr-2 text-accent-600 transform transition-all duration-300 group-hover:scale-110 group-hover:rotate-12" />
+                  Monthly Trips
+                </h3>
+                <span className="text-sm text-secondary-500">
+                  {new Date().getFullYear()}
+                </span>
+              </div>
+              <div className="h-64">
+                <Bar 
+                  data={prepareMonthlyTripData(userTrips)}
+                  options={{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                      legend: {
+                        display: false
+                      },
+                      tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleColor: 'white',
+                        bodyColor: 'white',
+                        borderColor: 'rgba(147, 51, 234, 0.5)',
+                        borderWidth: 1
+                      }
+                    },
+                    scales: {
+                      y: {
+                        beginAtZero: true,
+                        grid: {
+                          color: 'rgba(0, 0, 0, 0.05)'
+                        },
+                        ticks: {
+                          stepSize: 1
+                        }
+                      },
+                      x: {
+                        grid: {
+                          color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                      }
+                    }
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Destination Breakdown - Doughnut Chart */}
+          <div 
+            ref={destinationChartRef.elementRef as React.RefObject<HTMLDivElement>}
+            className={`mt-6 transform transition-all duration-700 ${
+              destinationChartRef.isVisible 
+                ? 'animate-fade-in-up opacity-100 translate-y-0' 
+                : 'opacity-0 translate-y-8'
+            }`}
+            style={{ transitionDelay: '700ms' }}
+          >
+            <div className="card p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold text-secondary-900 flex items-center group">
+                  <MapPin className="w-5 h-5 mr-2 text-warning-600 transform transition-all duration-300 group-hover:scale-110 group-hover:rotate-12" />
+                  Top Destinations
+                </h3>
+                <span className="text-sm text-secondary-500">
+                  Based on trip frequency
+                </span>
+              </div>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+                <div className="h-80 flex items-center justify-center">
+                  <Doughnut 
+                    data={prepareDestinationData(userTrips)}
+                    options={{
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: {
+                          position: 'right',
+                          labels: {
+                            padding: 20,
+                            usePointStyle: true,
+                            font: {
+                              size: 12
+                            }
+                          }
+                        },
+                        tooltip: {
+                          backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                          titleColor: 'white',
+                          bodyColor: 'white'
+                        }
+                      },
+                      cutout: '60%'
+                    }}
+                  />
+                </div>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="text-center p-4 bg-gradient-to-br from-primary-50 to-primary-100 rounded-xl transform transition-all duration-500 hover:scale-105 hover:shadow-medium">
+                      <div className="text-2xl font-bold text-primary-600">{dashboardStats.cities_visited}</div>
+                      <div className="text-sm text-primary-700">Cities Visited</div>
+                    </div>
+                    <div className="text-center p-4 bg-gradient-to-br from-success-50 to-success-100 rounded-xl transform transition-all duration-500 hover:scale-105 hover:shadow-medium">
+                      <div className="text-2xl font-bold text-success-600">{dashboardStats.travel_days}</div>
+                      <div className="text-sm text-success-700">Travel Days</div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="text-center p-4 bg-gradient-to-br from-accent-50 to-accent-100 rounded-xl transform transition-all duration-500 hover:scale-105 hover:shadow-medium">
+                      <div className="text-2xl font-bold text-accent-600">{dashboardStats.shared_trips}</div>
+                      <div className="text-sm text-accent-700">Shared Trips</div>
+                    </div>
+                    <div className="text-center p-4 bg-gradient-to-br from-warning-50 to-warning-100 rounded-xl transform transition-all duration-500 hover:scale-105 hover:shadow-medium">
+                      <div className="text-2xl font-bold text-warning-600">{dashboardStats.completed_trips}</div>
+                      <div className="text-sm text-warning-700">Completed</div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

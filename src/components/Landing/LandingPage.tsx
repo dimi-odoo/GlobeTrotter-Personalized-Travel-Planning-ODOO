@@ -4,7 +4,11 @@ import { MapPin, Calendar, Users, Globe, ArrowRight, Sparkles, Star, Zap, Shield
 import { useScrollAnimation, useStaggeredAnimation } from '../../utils/useScrollAnimation';
 import { getHomepageStats } from '../../utils/api';
 
-const LandingPage: React.FC = () => {
+interface LandingPageProps {
+  isAuthenticated?: boolean;
+}
+
+const LandingPage: React.FC<LandingPageProps> = ({ isAuthenticated = false }) => {
   const heroRef = useScrollAnimation();
   const featuresRef = useScrollAnimation();
   const ctaRef = useScrollAnimation();
@@ -75,29 +79,31 @@ const LandingPage: React.FC = () => {
               Discover destinations, plan activities, and share adventures with fellow travelers.
             </p>
 
-            {/* CTA Buttons with hover effects */}
-            <div className="flex flex-col sm:flex-row gap-6 justify-center animate-fade-in animate-delay-700">
-              <Link
-                to="/signup"
-                className="btn-primary group relative overflow-hidden"
-              >
-                <span className="relative z-10 flex items-center">
-                  Get Started Free
-                  <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
-                </span>
-                <div className="absolute inset-0 bg-gradient-to-r from-primary-700 to-accent-700 transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></div>
-              </Link>
-              
-              <Link
-                to="/login"
-                className="btn-secondary group hover:shadow-glow"
-              >
-                <span className="flex items-center">
-                  Sign In
-                  <Shield className="ml-2 h-5 w-5 text-primary-600" />
-                </span>
-              </Link>
-            </div>
+            {/* CTA Buttons with hover effects - Only show for non-authenticated users */}
+            {!isAuthenticated && (
+              <div className="flex flex-col sm:flex-row gap-6 justify-center animate-fade-in animate-delay-700">
+                <Link
+                  to="/signup"
+                  className="btn-primary group relative overflow-hidden"
+                >
+                  <span className="relative z-10 flex items-center">
+                    Get Started Free
+                    <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
+                  </span>
+                  <div className="absolute inset-0 bg-gradient-to-r from-primary-700 to-accent-700 transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></div>
+                </Link>
+                
+                <Link
+                  to="/login"
+                  className="btn-secondary group hover:shadow-glow"
+                >
+                  <span className="flex items-center">
+                    Sign In
+                    <Shield className="ml-2 h-5 w-5 text-primary-600" />
+                  </span>
+                </Link>
+              </div>
+            )}
 
             {/* Trust indicators */}
             <div className="mt-12 flex items-center justify-center space-x-8 text-secondary-500 animate-fade-in animate-delay-1000">
@@ -240,27 +246,30 @@ const LandingPage: React.FC = () => {
             </p>
           </div>
           
-          <div className="flex flex-col sm:flex-row gap-6 justify-center">
-            <Link
-              to="/signup"
-              className="btn-primary bg-white text-primary-600 hover:bg-secondary-50 hover:shadow-strong transform hover:scale-105 transition-all duration-300"
-            >
-              <span className="flex items-center">
-                Create Your First Trip
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </span>
-            </Link>
-            
-            <Link
-              to="/login"
-              className="btn-secondary border-2 border-white/30 bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm"
-            >
-              <span className="flex items-center">
-                Sign In to Continue
-                <Shield className="ml-2 h-5 w-5" />
-              </span>
-            </Link>
-          </div>
+                    {/* CTA Buttons - Only show for non-authenticated users */}
+          {!isAuthenticated && (
+            <div className="flex flex-col sm:flex-row gap-6 justify-center">
+              <Link
+                to="/signup"
+                className="btn-primary bg-white text-primary-600 hover:bg-secondary-50 hover:shadow-strong transform hover:scale-105 transition-all duration-300"
+              >
+                <span className="flex items-center">
+                  Create Your First Trip
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </span>
+              </Link>
+
+              <Link
+                to="/login"
+                className="btn-secondary border-2 border-white/30 bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm"
+              >
+                <span className="flex items-center">
+                  Sign In to Continue
+                  <Shield className="ml-2 h-5 w-5" />
+                </span>
+              </Link>
+            </div>
+          )}
           
           {/* Trust badges */}
           <div className="mt-12 flex items-center justify-center space-x-8 text-white/70">

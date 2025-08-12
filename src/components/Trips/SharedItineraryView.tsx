@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Share2, Copy, Heart, Download, MapPin, Calendar, Clock, DollarSign, Users, Star, Facebook, Twitter, Instagram, Mail, Link } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Share2, Copy, Heart, Download, MapPin, Calendar, Clock, DollarSign, Users, Star, Facebook, Twitter, Instagram, Mail, Link, Sparkles, Plane, Globe, Zap, ArrowLeft, Check } from 'lucide-react';
 import { ROUTES } from '../../utils/navigation';
+import { useScrollAnimation, useStaggeredAnimation } from '../../utils/useScrollAnimation';
 
 interface SharedItineraryViewProps {
   onNavigate: (screen: any) => void;
@@ -26,15 +27,39 @@ const SharedItineraryView: React.FC<SharedItineraryViewProps> = ({ onNavigate })
   const [copied, setCopied] = useState(false);
   const [trip, setTrip] = useState<Trip | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [shareUrl, setShareUrl] = useState('');
   const navigate = useNavigate();
+  const { tripId } = useParams();
+  
+  const headerRef = useScrollAnimation();
+  const heroRef = useScrollAnimation();
+  const actionsRef = useScrollAnimation();
+  const itineraryRef = useScrollAnimation();
+  const ctaRef = useScrollAnimation();
 
-  // Load trip data from localStorage
+  // Load trip data from localStorage or URL params
   useEffect(() => {
-    const tripData = localStorage.getItem('currentTrip');
+    let tripData = null;
+    
+    // First try to get from URL params (for shared links)
+    if (tripId) {
+      // In a real app, you'd fetch trip data from the backend using tripId
+      // For now, we'll try to get from localStorage as fallback
+      tripData = localStorage.getItem('currentTrip');
+    } else {
+      // Get from localStorage (for direct navigation)
+      tripData = localStorage.getItem('currentTrip');
+    }
+    
     if (tripData) {
       try {
         const parsedTrip = JSON.parse(tripData);
         setTrip(parsedTrip);
+        
+        // Generate shareable URL
+        const baseUrl = window.location.origin;
+        const shareableUrl = `${baseUrl}/shared-trip/${parsedTrip.id}`;
+        setShareUrl(shareableUrl);
       } catch (error) {
         console.error('Error parsing trip data:', error);
         // Redirect back to trips list if there's an error
@@ -45,111 +70,53 @@ const SharedItineraryView: React.FC<SharedItineraryViewProps> = ({ onNavigate })
       navigate(ROUTES.TRIPS);
     }
     setIsLoading(false);
-  }, [navigate]);
+  }, [navigate, tripId]);
 
-  // Sample trip data for display (in a real app, this would come from the backend)
+  // Use real trip data, no fake examples
   const tripData = {
-    id: 'european-adventure-2024',
-    title: trip?.title || 'Amazing Trip',
-    description: trip?.description || 'A fantastic journey through beautiful destinations',
-    dates: trip ? `${new Date(trip.start_date).toLocaleDateString()} - ${new Date(trip.end_date).toLocaleDateString()}` : 'TBD',
-    duration: trip ? `${Math.ceil((new Date(trip.end_date).getTime() - new Date(trip.start_date).getTime()) / (1000 * 60 * 60 * 24))} days` : 'TBD',
-    budget: trip?.estimated_budget ? `$${trip.estimated_budget.toLocaleString()}` : 'TBD',
-    cities: trip?.destinations ? trip.destinations.split(',').map(city => city.trim()) : ['Multiple destinations'],
+    id: trip?.id || 'trip',
+    title: trip?.title || 'Trip Title',
+    description: trip?.description || 'Trip description',
+    dates: trip ? `${new Date(trip.start_date).toLocaleDateString()} - ${new Date(trip.end_date).toLocaleDateString()}` : 'Dates TBD',
+    duration: trip ? `${Math.ceil((new Date(trip.end_date).getTime() - new Date(trip.start_date).getTime()) / (1000 * 60 * 60 * 24))} days` : 'Duration TBD',
+    budget: trip?.estimated_budget ? `$${trip.estimated_budget.toLocaleString()}` : 'Budget TBD',
+    cities: trip?.destinations ? trip.destinations.split(',').map(city => city.trim()) : ['Destinations TBD'],
     coverImage: trip?.cover_image || 'https://images.pexels.com/photos/1194713/pexels-photo-1194713.jpeg?auto=compress&cs=tinysrgb&w=800',
-    creator: {
-      name: 'John Doe',
-      avatar: 'https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=100',
-      followers: 1247
-    },
-    stats: {
-      likes: 89,
-      shares: 23,
-      views: 456,
-      copies: 12
-    },
-    shareUrl: `https://globetrotter.app/trip/${trip?.id || 'trip'}`,
     tags: ['Travel', 'Adventure', 'Culture', 'Food', 'Exploration']
   };
 
-  const itinerary = [
-    {
-      date: '2024-03-15',
-      day: 'Day 1',
-      city: 'Paris',
-      activities: [
-        {
-          id: 1,
-          title: 'Arrival & Check-in',
-          type: 'accommodation',
-          time: '14:00',
-          duration: '2 hours',
-          location: 'Hotel Le Marais',
-          cost: '$150',
-          description: 'Arrive at Charles de Gaulle Airport and check into hotel',
-          image: 'https://images.pexels.com/photos/164595/pexels-photo-164595.jpeg?auto=compress&cs=tinysrgb&w=300',
-          rating: 4.5,
-          reviews: 234
-        },
-        {
-          id: 2,
-          title: 'Eiffel Tower Visit',
-          type: 'sightseeing',
-          time: '16:30',
-          duration: '3 hours',
-          location: 'Champ de Mars',
-          cost: '$25',
-          description: 'Visit the iconic Eiffel Tower and enjoy sunset views',
-          image: 'https://images.pexels.com/photos/1194713/pexels-photo-1194713.jpeg?auto=compress&cs=tinysrgb&w=300',
-          rating: 4.8,
-          reviews: 15420
-        }
-      ]
-    },
-    {
-      date: '2024-03-16',
-      day: 'Day 2',
-      city: 'Paris',
-      activities: [
-        {
-          id: 3,
-          title: 'Louvre Museum',
-          type: 'museum',
-          time: '09:00',
-          duration: '4 hours',
-          location: 'Rue de Rivoli',
-          cost: '$20',
-          description: 'Explore world-famous artworks including the Mona Lisa',
-          image: 'https://images.pexels.com/photos/2675266/pexels-photo-2675266.jpeg?auto=compress&cs=tinysrgb&w=300',
-          rating: 4.7,
-          reviews: 8934
-        }
-      ]
-    }
-  ];
+  // For now, show a message that itinerary details will be available when the backend is connected
+  // In a real app, this would fetch itinerary data from the backend using the trip ID
+  const itinerary: any[] = [];
 
   const activityTypes = {
-    sightseeing: { color: 'bg-blue-100 text-blue-800', icon: '🏛️' },
-    activity: { color: 'bg-green-100 text-green-800', icon: '🎯' },
-    dining: { color: 'bg-orange-100 text-orange-800', icon: '🍽️' },
-    accommodation: { color: 'bg-purple-100 text-purple-800', icon: '🏨' },
-    museum: { color: 'bg-red-100 text-red-800', icon: '🎨' },
-    transport: { color: 'bg-gray-100 text-gray-800', icon: '🚗' }
+    sightseeing: { color: 'bg-primary-100 text-primary-800', icon: '🏛️' },
+    activity: { color: 'bg-success-100 text-success-800', icon: '🎯' },
+    dining: { color: 'bg-warning-100 text-warning-800', icon: '🍽️' },
+    accommodation: { color: 'bg-accent-100 text-accent-800', icon: '🏨' },
+    museum: { color: 'bg-error-100 text-error-800', icon: '🎨' },
+    transport: { color: 'bg-secondary-100 text-secondary-800', icon: '🚗' }
   };
 
   const getTotalCost = () => {
-    return itinerary.reduce((total, day) => 
-      total + day.activities.reduce((dayTotal, activity) => 
+    return itinerary.reduce((total: number, day: any) => 
+      total + day.activities.reduce((dayTotal: number, activity: any) => 
         dayTotal + parseFloat(activity.cost.replace('$', '')), 0), 0);
   };
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <div className="flex items-center justify-center min-h-96">
+      <div className="min-h-screen bg-gradient-secondary relative overflow-hidden">
+        {/* Animated Background Elements */}
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary-200/20 rounded-full mix-blend-multiply filter blur-3xl animate-float"></div>
+          <div className="absolute bottom-0 right-1/4 w-80 h-80 bg-accent-200/20 rounded-full mix-blend-multiply filter blur-3xl animate-float" style={{ animationDelay: '2s' }}></div>
+        </div>
+        
+        <div className="flex items-center justify-center min-h-96 relative z-10">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <p className="text-gray-600">Loading trip data...</p>
+            <div className="loading-spinner mx-auto mb-6"></div>
+            <p className="text-secondary-600 text-lg">Loading your adventure...</p>
           </div>
         </div>
       </div>
@@ -158,14 +125,27 @@ const SharedItineraryView: React.FC<SharedItineraryViewProps> = ({ onNavigate })
 
   if (!trip) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <div className="text-center py-16">
-          <p className="text-gray-600">No trip data found. Please select a trip from your trips list.</p>
+      <div className="min-h-screen bg-gradient-secondary relative overflow-hidden">
+        {/* Animated Background Elements */}
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary-200/20 rounded-full mix-blend-multiply filter blur-3xl animate-float"></div>
+          <div className="absolute bottom-0 right-1/4 w-80 h-80 bg-accent-200/20 rounded-full mix-blend-multiply filter blur-3xl animate-float" style={{ animationDelay: '2s' }}></div>
+        </div>
+        
+        <div className="text-center py-20 relative z-10">
+          <div className="w-32 h-32 bg-secondary-100 rounded-full flex items-center justify-center mx-auto mb-8">
+            <Globe className="w-16 h-16 text-secondary-400" />
+          </div>
+          <h3 className="text-3xl font-bold text-secondary-900 mb-4">Trip Not Found</h3>
+          <p className="text-secondary-600 mb-8 max-w-md mx-auto text-lg">
+            The trip you're looking for doesn't exist or has been removed.
+          </p>
           <button
             onClick={() => onNavigate(ROUTES.TRIPS)}
-            className="mt-4 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-xl font-medium"
+            className="btn-primary"
           >
-            Back to Trips
+            <Plane className="w-5 h-5 mr-2" />
+            Explore Trips
           </button>
         </div>
       </div>
@@ -182,106 +162,178 @@ const SharedItineraryView: React.FC<SharedItineraryViewProps> = ({ onNavigate })
   };
 
   const handleShare = (platform: string) => {
-    const url = encodeURIComponent(tripData.shareUrl);
+    const url = encodeURIComponent(shareUrl);
     const text = encodeURIComponent(`Check out this amazing trip: ${tripData.title}`);
     
-    let shareUrl = '';
+    let shareUrl_platform = '';
     switch (platform) {
       case 'facebook':
-        shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${url}`;
+        shareUrl_platform = `https://www.facebook.com/sharer/sharer.php?u=${url}`;
         break;
       case 'twitter':
-        shareUrl = `https://twitter.com/intent/tweet?url=${url}&text=${text}`;
+        shareUrl_platform = `https://twitter.com/intent/tweet?url=${url}&text=${text}`;
         break;
       case 'instagram':
         // Instagram doesn't support direct sharing via URL
         break;
       case 'email':
-        shareUrl = `mailto:?subject=${encodeURIComponent(tripData.title)}&body=${text}%0A%0A${url}`;
+        shareUrl_platform = `mailto:?subject=${encodeURIComponent(tripData.title)}&body=${text}%0A%0A${url}`;
         break;
       default:
         break;
     }
     
-    if (shareUrl) {
-      window.open(shareUrl, '_blank');
+    if (shareUrl_platform) {
+      window.open(shareUrl_platform, '_blank');
     }
     setShowShareModal(false);
   };
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(tripData.shareUrl);
+    navigator.clipboard.writeText(shareUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-     
+    <div className="min-h-screen bg-gradient-secondary relative overflow-hidden">
+      {/* Animated Background Elements */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary-200/20 rounded-full mix-blend-multiply filter blur-3xl animate-float"></div>
+        <div className="absolute bottom-0 right-1/4 w-80 h-80 bg-accent-200/20 rounded-full mix-blend-multiply filter blur-3xl animate-float" style={{ animationDelay: '2s' }}></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-primary-100/10 rounded-full animate-pulse-slow blur-3xl"></div>
+      </div>
+      
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
+        {/* Header */}
+        <div 
+          ref={headerRef.elementRef as React.RefObject<HTMLDivElement>}
+          className={`mb-8 ${headerRef.isVisible ? 'animate-fade-in-down' : ''}`}
+        >
+          <div className="flex items-center justify-between">
+            <button
+              onClick={() => onNavigate(ROUTES.TRIPS)}
+              className="btn-secondary p-3 hover:shadow-medium transition-all duration-300 group"
+            >
+              <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform duration-300" />
+            </button>
+            
+            <div className="flex items-center space-x-4">
+              <div className="relative">
+                <div className="w-12 h-12 bg-primary-100 rounded-2xl flex items-center justify-center">
+                  <Share2 className="w-6 h-6 text-primary-600" />
+                </div>
+                <div className="absolute -top-2 -right-2 w-4 h-4 bg-accent-500 rounded-full animate-pulse"></div>
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-secondary-900">Shared Itinerary</h1>
+                <p className="text-secondary-600">View and share this amazing trip plan</p>
+              </div>
+            </div>
+          </div>
+        </div>
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Trip Hero */}
-        <div className="relative h-80 rounded-2xl overflow-hidden mb-8">
+        <div 
+          ref={heroRef.elementRef as React.RefObject<HTMLDivElement>}
+          className={`relative h-96 rounded-3xl overflow-hidden mb-8 ${heroRef.isVisible ? 'animate-fade-in-up' : ''}`}
+        >
           <img
             src={tripData.coverImage}
             alt={tripData.title}
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
-          <div className="absolute bottom-6 left-6 right-6 text-white">
-            <div className="flex items-center justify-between mb-4">
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+          <div className="absolute bottom-8 left-8 right-8 text-white">
+            <div className="flex items-center justify-between mb-6">
               <div>
-                <h1 className="text-4xl font-bold mb-2">{tripData.title}</h1>
-                <p className="text-lg opacity-90">{tripData.description}</p>
+                <h1 className="text-5xl font-bold mb-3 gradient-text">{tripData.title}</h1>
+                <p className="text-xl opacity-90 max-w-2xl">{tripData.description}</p>
               </div>
               <div className="text-right">
-                <div className="text-3xl font-bold">${getTotalCost().toLocaleString()}</div>
+                <div className="text-4xl font-bold text-accent-400">${getTotalCost().toLocaleString()}</div>
                 <div className="text-sm opacity-80">Total Budget</div>
               </div>
             </div>
             
-            <div className="flex items-center space-x-6 text-sm">
+            <div className="flex items-center space-x-8 text-sm">
               <div className="flex items-center space-x-2">
-                <Calendar className="w-5 h-5" />
-                <span>{tripData.dates}</span>
+                <Calendar className="w-5 h-5 text-accent-400" />
+                <span className="font-medium">{tripData.dates}</span>
               </div>
               <div className="flex items-center space-x-2">
-                <MapPin className="w-5 h-5" />
-                <span>{tripData.cities.join(', ')}</span>
+                <MapPin className="w-5 h-5 text-accent-400" />
+                <span className="font-medium">{tripData.cities.join(', ')}</span>
               </div>
               <div className="flex items-center space-x-2">
-                <Clock className="w-5 h-5" />
-                <span>{tripData.duration}</span>
+                <Clock className="w-5 h-5 text-accent-400" />
+                <span className="font-medium">{tripData.duration}</span>
               </div>
             </div>
           </div>
         </div>
 
-
-
         {/* Action Buttons */}
-        <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center space-x-3">
-
+        <div 
+          ref={actionsRef.elementRef as React.RefObject<HTMLDivElement>}
+          className={`flex items-center justify-between mb-8 ${actionsRef.isVisible ? 'animate-fade-in-up' : ''}`}
+        >
+          <div className="flex items-center space-x-4">
+            <button
+              onClick={handleLike}
+              className={`p-3 rounded-2xl transition-all duration-300 flex items-center space-x-2 ${
+                isLiked 
+                  ? 'bg-error-100 text-error-600 hover:bg-error-200' 
+                  : 'bg-secondary-100 text-secondary-600 hover:bg-secondary-200'
+              }`}
+            >
+              <Heart className={`w-5 h-5 ${isLiked ? 'fill-current' : ''}`} />
+              <span className="font-medium">{isLiked ? 'Liked' : 'Like'}</span>
+            </button>
             
-
+            <button
+              onClick={() => setShowShareModal(true)}
+              className="btn-secondary group"
+            >
+              <Share2 className="w-5 h-5 mr-2 group-hover:rotate-12 transition-transform duration-300" />
+              <span>Share</span>
+            </button>
           </div>
           
-          <button
-            onClick={handleCopyTrip}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-xl font-medium flex items-center space-x-2 transition-colors"
-          >
-            <Copy className="w-4 h-4" />
-            <span>Copy Link</span>
-          </button>
+          <div className="flex items-center space-x-3">
+            <button
+              onClick={copyToClipboard}
+              className={`btn-primary group ${copied ? 'bg-success-600 hover:bg-success-700' : ''}`}
+            >
+              {copied ? (
+                <>
+                  <Check className="w-5 h-5 mr-2" />
+                  <span>Copied!</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-5 h-5 mr-2 group-hover:animate-pulse" />
+                  <span>Copy Link</span>
+                </>
+              )}
+            </button>
+            
+            <button
+              onClick={handleCopyTrip}
+              className="btn-secondary group"
+            >
+              <Download className="w-5 h-5 mr-2 group-hover:animate-bounce" />
+              <span>Copy Trip</span>
+            </button>
+          </div>
         </div>
 
         {/* Tags */}
-        <div className="flex items-center space-x-2 mb-8">
+        <div className="flex items-center space-x-3 mb-8">
           {tripData.tags.map((tag, index) => (
             <span
               key={index}
-              className="px-3 py-1 bg-blue-100 text-blue-800 text-sm rounded-full font-medium"
+              className="px-4 py-2 bg-primary-100 text-primary-800 text-sm rounded-full font-medium hover:bg-primary-200 transition-colors duration-300"
             >
               #{tag}
             </span>
@@ -289,104 +341,146 @@ const SharedItineraryView: React.FC<SharedItineraryViewProps> = ({ onNavigate })
         </div>
 
         {/* Itinerary */}
-        <div className="space-y-6">
-          {itinerary.map((day, dayIndex) => (
-            <div key={dayIndex} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-              <div className="bg-gradient-to-r from-blue-50 to-teal-50 p-6 border-b border-gray-100">
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">{day.day}</h2>
-                <div className="flex items-center space-x-4 text-gray-600">
-                  <div className="flex items-center space-x-2">
-                    <MapPin className="w-4 h-4" />
-                    <span className="font-medium">{day.city}</span>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Calendar className="w-4 h-4" />
-                    <span>{new Date(day.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</span>
+        <div 
+          ref={itineraryRef.elementRef as React.RefObject<HTMLDivElement>}
+          className={`space-y-6 ${itineraryRef.isVisible ? 'animate-fade-in-up' : ''}`}
+        >
+          {itinerary.length > 0 ? (
+            itinerary.map((day, dayIndex) => (
+              <div key={dayIndex} className="card overflow-hidden">
+                <div className="bg-gradient-to-r from-primary-50 to-accent-50 p-6 border-b border-secondary-200">
+                  <h2 className="text-2xl font-bold text-secondary-900 mb-3">{day.day}</h2>
+                  <div className="flex items-center space-x-6 text-secondary-600">
+                    <div className="flex items-center space-x-2">
+                      <MapPin className="w-5 h-5" />
+                      <span className="font-medium">{day.city}</span>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Calendar className="w-5 h-5" />
+                      <span>{new Date(day.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-              
-              <div className="p-6 space-y-4">
-                {day.activities.map((activity) => {
-                  const activityStyle = activityTypes[activity.type as keyof typeof activityTypes];
-                  return (
-                    <div key={activity.id} className="flex items-start space-x-4 p-4 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors">
-                      <img
-                        src={activity.image}
-                        alt={activity.title}
-                        className="w-20 h-20 rounded-lg object-cover"
-                      />
-                      <div className="flex-1">
-                        <div className="flex items-center justify-between mb-2">
-                          <div className="flex items-center space-x-2">
-                            <span className="text-lg">{activityStyle.icon}</span>
-                            <h3 className="text-lg font-semibold text-gray-900">{activity.title}</h3>
-                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${activityStyle.color}`}>
-                              {activity.type}
-                            </span>
+                
+                <div className="p-6 space-y-4">
+                  {day.activities.map((activity: any) => {
+                    const activityStyle = activityTypes[activity.type as keyof typeof activityTypes];
+                    return (
+                      <div key={activity.id} className="flex items-start space-x-4 p-6 border border-secondary-200 rounded-2xl hover:shadow-medium transition-all duration-300 group">
+                        <img
+                          src={activity.image}
+                          alt={activity.title}
+                          className="w-24 h-24 rounded-2xl object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                        <div className="flex-1">
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center space-x-3">
+                              <span className="text-2xl">{activityStyle.icon}</span>
+                              <h3 className="text-xl font-semibold text-secondary-900">{activity.title}</h3>
+                              <span className={`px-3 py-1 rounded-full text-sm font-medium ${activityStyle.color}`}>
+                                {activity.type}
+                              </span>
+                            </div>
+                            <div className="text-right">
+                              <div className="text-xl font-bold text-success-600">{activity.cost}</div>
+                              <div className="flex items-center space-x-2 text-sm text-secondary-600">
+                                <Star className="w-4 h-4 text-warning-400 fill-current" />
+                                <span>{activity.rating}</span>
+                                <span>({activity.reviews.toLocaleString()})</span>
+                              </div>
+                            </div>
                           </div>
-                          <div className="text-right">
-                            <div className="text-lg font-bold text-green-600">{activity.cost}</div>
-                            <div className="flex items-center space-x-1 text-sm text-gray-600">
-                              <Star className="w-4 h-4 text-yellow-400 fill-current" />
-                              <span>{activity.rating}</span>
-                              <span>({activity.reviews.toLocaleString()})</span>
+                          
+                          <p className="text-secondary-600 mb-4 text-lg leading-relaxed">{activity.description}</p>
+                          
+                          <div className="flex items-center space-x-8 text-sm text-secondary-600">
+                            <div className="flex items-center space-x-2">
+                              <Clock className="w-4 h-4" />
+                              <span className="font-medium">{activity.time}</span>
+                            </div>
+                            <span className="font-medium">Duration: {activity.duration}</span>
+                            <div className="flex items-center space-x-2">
+                              <MapPin className="w-4 h-4" />
+                              <span className="font-medium">{activity.location}</span>
                             </div>
                           </div>
                         </div>
-                        
-                        <p className="text-gray-600 mb-3">{activity.description}</p>
-                        
-                        <div className="flex items-center space-x-6 text-sm text-gray-600">
-                          <div className="flex items-center space-x-1">
-                            <Clock className="w-4 h-4" />
-                            <span>{activity.time}</span>
-                          </div>
-                          <span>Duration: {activity.duration}</span>
-                          <div className="flex items-center space-x-1">
-                            <MapPin className="w-4 h-4" />
-                            <span>{activity.location}</span>
-                          </div>
-                        </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="card p-12 text-center">
+              <div className="w-24 h-24 bg-secondary-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <Calendar className="w-12 h-12 text-secondary-400" />
+              </div>
+              <h3 className="text-2xl font-bold text-secondary-900 mb-4">Itinerary Coming Soon</h3>
+              <p className="text-secondary-600 mb-6 max-w-md mx-auto text-lg">
+                The detailed day-by-day itinerary for this trip will be available soon. 
+                This feature is currently being developed to provide you with comprehensive trip planning.
+              </p>
+              <div className="flex items-center justify-center space-x-4">
+                <button
+                  onClick={() => onNavigate(ROUTES.SIGNUP)}
+                  className="btn-primary"
+                >
+                  <Zap className="w-5 h-5 mr-2" />
+                  Get Notified
+                </button>
+                <button
+                  onClick={() => onNavigate(ROUTES.CITY_SEARCH)}
+                  className="btn-secondary"
+                >
+                  <Globe className="w-5 h-5 mr-2" />
+                  Explore Destinations
+                </button>
               </div>
             </div>
-          ))}
+          )}
         </div>
 
         {/* Call to Action */}
-        <div className="bg-gradient-to-r from-blue-600 to-teal-600 rounded-2xl p-8 text-center text-white mt-12">
-          <h2 className="text-2xl font-bold mb-4">Create Your Own Adventure</h2>
-          <p className="text-blue-100 mb-6">Start planning your next trip with GlobeTrotter</p>
-          <div className="flex items-center justify-center space-x-4">
-            <button
-              onClick={() => onNavigate(ROUTES.SIGNUP)}
-              className="bg-white text-blue-600 px-6 py-3 rounded-xl font-medium hover:bg-gray-100 transition-colors"
-            >
-              Get Started Free
-            </button>
-            <button
-              onClick={() => onNavigate(ROUTES.CITY_SEARCH)}
-              className="border border-white text-white px-6 py-3 rounded-xl font-medium hover:bg-white hover:text-blue-600 transition-colors"
-            >
-              Explore Destinations
-            </button>
+        <div 
+          ref={ctaRef.elementRef as React.RefObject<HTMLDivElement>}
+          className={`bg-gradient-to-r from-primary-600 to-accent-600 rounded-3xl p-10 text-center text-white mt-16 ${ctaRef.isVisible ? 'animate-fade-in-up' : ''}`}
+        >
+          <div className="max-w-2xl mx-auto">
+            <h2 className="text-4xl font-bold mb-4">Create Your Own Adventure</h2>
+            <p className="text-primary-100 mb-8 text-lg leading-relaxed">
+              Start planning your next incredible journey with GlobeTrotter. 
+              Build itineraries, discover activities, and share your adventures with friends.
+            </p>
+            <div className="flex items-center justify-center space-x-4">
+              <button
+                onClick={() => onNavigate(ROUTES.SIGNUP)}
+                className="bg-white text-primary-600 px-8 py-4 rounded-2xl font-semibold hover:bg-secondary-50 transition-all duration-300 transform hover:scale-105 shadow-lg"
+              >
+                <Zap className="w-5 h-5 mr-2 inline" />
+                Get Started Free
+              </button>
+              <button
+                onClick={() => onNavigate(ROUTES.CITY_SEARCH)}
+                className="border-2 border-white text-white px-8 py-4 rounded-2xl font-semibold hover:bg-white hover:text-primary-600 transition-all duration-300 transform hover:scale-105"
+              >
+                <Globe className="w-5 h-5 mr-2 inline" />
+                Explore Destinations
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Share Modal */}
       {showShareModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-2xl p-6 max-w-md w-full mx-4">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
+          <div className="card p-8 max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-xl font-semibold text-gray-900">Share This Trip</h3>
+              <h3 className="text-2xl font-bold text-secondary-900">Share This Trip</h3>
               <button
                 onClick={() => setShowShareModal(false)}
-                className="text-gray-400 hover:text-gray-600"
+                className="p-2 hover:bg-secondary-100 rounded-xl transition-colors duration-300"
               >
                 ✕
               </button>
@@ -395,50 +489,56 @@ const SharedItineraryView: React.FC<SharedItineraryViewProps> = ({ onNavigate })
             <div className="grid grid-cols-2 gap-4 mb-6">
               <button
                 onClick={() => handleShare('facebook')}
-                className="flex items-center space-x-3 p-4 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
+                className="flex items-center space-x-3 p-4 border border-secondary-200 rounded-2xl hover:bg-secondary-50 transition-all duration-300 group"
               >
-                <Facebook className="w-6 h-6 text-blue-600" />
+                <Facebook className="w-6 h-6 text-blue-600 group-hover:scale-110 transition-transform duration-300" />
                 <span className="font-medium">Facebook</span>
               </button>
               
               <button
                 onClick={() => handleShare('twitter')}
-                className="flex items-center space-x-3 p-4 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
+                className="flex items-center space-x-3 p-4 border border-secondary-200 rounded-2xl hover:bg-secondary-50 transition-all duration-300 group"
               >
-                <Twitter className="w-6 h-6 text-blue-400" />
+                <Twitter className="w-6 h-6 text-blue-400 group-hover:scale-110 transition-transform duration-300" />
                 <span className="font-medium">Twitter</span>
               </button>
               
               <button
                 onClick={() => handleShare('instagram')}
-                className="flex items-center space-x-3 p-4 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
+                className="flex items-center space-x-3 p-4 border border-secondary-200 rounded-2xl hover:bg-secondary-50 transition-all duration-300 group"
               >
-                <Instagram className="w-6 h-6 text-pink-600" />
+                <Instagram className="w-6 h-6 text-pink-600 group-hover:scale-110 transition-transform duration-300" />
                 <span className="font-medium">Instagram</span>
               </button>
               
               <button
                 onClick={() => handleShare('email')}
-                className="flex items-center space-x-3 p-4 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
+                className="flex items-center space-x-3 p-4 border border-secondary-200 rounded-2xl hover:bg-secondary-50 transition-all duration-300 group"
               >
-                <Mail className="w-6 h-6 text-gray-600" />
+                <Mail className="w-6 h-6 text-secondary-600 group-hover:scale-110 transition-transform duration-300" />
                 <span className="font-medium">Email</span>
               </button>
             </div>
             
-            <div className="flex items-center space-x-2 p-3 bg-gray-50 rounded-lg">
+            <div className="flex items-center space-x-2 p-4 bg-secondary-50 rounded-2xl border border-secondary-200">
               <input
                 type="text"
-                value={tripData.shareUrl}
+                value={shareUrl}
                 readOnly
-                className="flex-1 bg-transparent text-sm"
+                className="flex-1 bg-transparent text-sm font-mono"
               />
               <button
                 onClick={copyToClipboard}
-                className="text-blue-600 hover:text-blue-700"
+                className="text-primary-600 hover:text-primary-700 p-2 hover:bg-secondary-100 rounded-xl transition-colors duration-300"
               >
                 <Copy className="w-4 h-4" />
               </button>
+            </div>
+            
+            <div className="mt-4 text-center">
+              <p className="text-sm text-secondary-600">
+                Anyone with this link can view your trip plan, even without signing up!
+              </p>
             </div>
           </div>
         </div>

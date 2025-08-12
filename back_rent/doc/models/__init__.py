@@ -6,6 +6,7 @@ from .activity import Activity
 from .budget import Budget
 from .venue import Venue
 from .booking import Booking
+from .saved_destination import SavedDestination
 
 __all__ = [
     "User",
@@ -15,5 +16,6 @@ __all__ = [
     "Activity",
     "Budget",
     "Venue",
-    "Booking"
+    "Booking",
+    "SavedDestination"
 ]

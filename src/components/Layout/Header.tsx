@@ -52,6 +52,7 @@ const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, onLogout, us
   };
 
   const navigationItems = [
+    { key: 'home', label: 'Home', path: ROUTES.HOME, show: true },
     { key: 'dashboard', label: 'Dashboard', path: ROUTES.DASHBOARD, show: true },
     { key: 'trips', label: 'My Trips', path: ROUTES.TRIPS, show: true },
     { key: 'city-search', label: 'Explore Cities', path: ROUTES.CITY_SEARCH, show: true },

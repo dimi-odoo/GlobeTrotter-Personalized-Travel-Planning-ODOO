@@ -4,6 +4,7 @@ import Header from './components/Layout/Header';
 import MobileNav from './components/Layout/MobileNav';
 import Footer from './components/Layout/Footer';
 import PublicLayout from './components/Layout/PublicLayout';
+import { useScrollToTop } from './utils/useScrollToTop';
 
 import LoginForm from './components/Auth/LoginForm';
 import SignupForm from './components/Auth/SignupForm';
@@ -13,6 +14,7 @@ import CreateTrip from './components/Trips/CreateTrip';
 import ItineraryBuilder from './components/Trips/ItineraryBuilder';
 import ItineraryView from './components/Trips/ItineraryView';
 import SharedItineraryView from './components/Trips/SharedItineraryView';
+import PublicSharedTrip from './components/Trips/PublicSharedTrip';
 import CitySearch from './components/Search/CitySearch';
 import ActivitySearch from './components/Search/ActivitySearch';
 
@@ -20,7 +22,7 @@ import UserProfile from './components/Profile/UserProfile';
 import AdminDashboard from './components/Admin/AdminDashboard';
 import TermsAndConditions from './components/Legal/TermsAndConditions';
 import PrivacyPolicy from './components/Legal/PrivacyPolicy';
-import LandingPage from './components/Landing/LandingPage';
+import HomePage from './components/Landing/HomePage';
 import { authUtils } from './utils/auth';
 import { ROUTES } from './utils/navigation';
 
@@ -48,6 +50,9 @@ const AuthenticatedLayout = ({ children }: { children: React.ReactNode }) => {
   const navigate = useNavigate();
   const authData = authUtils.getAuth();
   const [userRole, setUserRole] = useState<'user' | 'admin'>(authData?.role || 'user');
+  
+  // Auto-scroll to top on route change and page refresh
+  useScrollToTop();
 
   const handleLogout = () => {
     authUtils.clearAuth();
@@ -63,6 +68,7 @@ const AuthenticatedLayout = ({ children }: { children: React.ReactNode }) => {
 
   const getCurrentScreen = (pathname: string): string => {
     const pathMap: { [key: string]: string } = {
+      [ROUTES.HOME]: 'home',
       [ROUTES.DASHBOARD]: 'dashboard',
       [ROUTES.TRIPS]: 'trips',
       [ROUTES.CREATE_TRIP]: 'create-trip',
@@ -183,11 +189,7 @@ function App() {
           } />
           
           {/* Landing Page */}
-          <Route path="/" element={
-            <PublicLayout>
-              <LandingPage />
-            </PublicLayout>
-          } />
+          <Route path="/" element={<HomePage />} />
           
           {/* Legal Pages */}
           <Route path="/terms" element={
@@ -200,6 +202,9 @@ function App() {
               <PrivacyPolicy />
             </PublicLayout>
           } />
+          
+          {/* Public Shared Trip Route - No Authentication Required */}
+          <Route path="/shared-trip/:tripId" element={<PublicSharedTrip />} />
 
           {/* Protected Routes */}
           <Route path="/dashboard" element={

@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { User, Settings, Globe, Bell, Shield, CreditCard, MapPin, Calendar, Save, Edit, Trash2 } from 'lucide-react';
+import { User, Settings, Globe, Bell, Shield, CreditCard, MapPin, Calendar, Save, Edit, Trash2, Star, TrendingUp, Thermometer } from 'lucide-react';
 import ConfirmationModal from './ConfirmationModal';
 import ChangePasswordModal from './ChangePasswordModal';
 import { getUserProfile, updateUserProfile, UserProfile as UserProfileType, getTrips, Trip, deleteUserAccount, clearAccessToken } from '../../utils/api';
@@ -39,6 +39,8 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
   });
 
   const [userTrips, setUserTrips] = useState<Trip[]>([]);
+
+  const [isLoadingDestinations, setIsLoadingDestinations] = useState(false);
 
   // Calculate travel stats from actual user trips (same as TripsList)
   const calculateTravelStats = () => {
@@ -115,7 +117,7 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
       setIsLoading(true);
       setError(null);
       
-      // Fetch both profile and user trips in parallel (same as TripsList)
+      // Fetch profile and user trips in parallel
       const [userData, tripsData] = await Promise.all([
         getUserProfile(),
         getTrips() // Get actual user trips using the same function as TripsList
@@ -232,6 +234,8 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
     }
   };
 
+
+
   const handleDeleteProfile = async () => {
     try {
       setIsSaving(true);
@@ -280,29 +284,7 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
     navigate(ROUTES.CITY_SEARCH);
   };
 
-  const savedDestinations = [
-    {
-      id: 1,
-      name: 'Tokyo',
-      country: 'Japan',
-      image: 'https://images.pexels.com/photos/161401/fushimi-inari-taisha-shrine-kyoto-japan-temple-161401.jpeg?auto=compress&cs=tinysrgb&w=200',
-      savedDate: '2024-02-15'
-    },
-    {
-      id: 2,
-      name: 'Barcelona',
-      country: 'Spain',
-      image: 'https://images.pexels.com/photos/1388030/pexels-photo-1388030.jpeg?auto=compress&cs=tinysrgb&w=200',
-      savedDate: '2024-01-28'
-    },
-    {
-      id: 3,
-      name: 'Santorini',
-      country: 'Greece',
-      image: 'https://images.pexels.com/photos/161901/santorini-travel-island-limestone-161901.jpeg?auto=compress&cs=tinysrgb&w=200',
-      savedDate: '2024-01-20'
-    }
-  ];
+
 
   const travelStatsDisplay = [
     { label: 'Countries Visited', value: calculateTravelStats().totalCountries.toString(), icon: Globe },
@@ -314,8 +296,7 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
   const menuItems = [
     { key: 'profile', label: 'Profile Information', icon: User },
     { key: 'preferences', label: 'Travel Preferences', icon: Settings },
-    { key: 'privacy', label: 'Privacy & Security', icon: Shield },
-    { key: 'destinations', label: 'Saved Destinations', icon: MapPin }
+    { key: 'privacy', label: 'Privacy & Security', icon: Shield }
   ];
 
   if (isLoading) {
@@ -692,43 +673,7 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
               </div>
             )}
 
-            {/* Saved Destinations */}
-            {activeSection === 'destinations' && (
-              <div>
-                <h2 className="text-xl font-semibold text-gray-900 mb-6">Saved Destinations</h2>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {savedDestinations.map((destination) => (
-                    <div key={destination.id} className="border border-gray-200 rounded-xl overflow-hidden hover:shadow-md transition-shadow">
-                      <img
-                        src={destination.image}
-                        alt={destination.name}
-                        className="w-full h-32 object-cover"
-                      />
-                      <div className="p-4">
-                        <h3 className="font-medium text-gray-900">{destination.name}</h3>
-                        <p className="text-sm text-gray-600">{destination.country}</p>
-                        <p className="text-xs text-gray-500 mt-2">
-                          Saved {new Date(destination.savedDate).toLocaleDateString()}
-                        </p>
-                        <button className="w-full mt-3 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors">
-                          Add to Trip
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
 
-                <div className="text-center mt-8">
-                  <button
-                    onClick={handleExploreDestinations}
-                    className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-3 rounded-xl font-medium transition-colors"
-                  >
-                    Explore More Destinations
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
         </div>
       </div>

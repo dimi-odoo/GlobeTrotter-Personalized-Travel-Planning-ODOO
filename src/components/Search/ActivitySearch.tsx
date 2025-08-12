@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Filter, Clock, DollarSign, Star, Users, MapPin, Plus } from 'lucide-react';
+import { Search, Filter, Clock, DollarSign, Star, Users, MapPin, Plus, Sparkles, TrendingUp, Heart } from 'lucide-react';
 import { searchUtils, type SearchFilters, type SearchHistoryItem } from '../../utils/search';
 import { ROUTES } from '../../utils/navigation';
 import { formatCurrencyForUser, getUserPreferredCurrency, parsePrice } from '../../utils/currency';
@@ -19,22 +19,31 @@ const ActivitySearch: React.FC<ActivitySearchProps> = ({ onNavigate }) => {
   const [minRating, setMinRating] = useState<number>(0);
   const [sortBy, setSortBy] = useState<'relevance' | 'priceAsc' | 'priceDesc' | 'rating' | 'duration'>('relevance');
   const [history, setHistory] = useState<SearchHistoryItem[]>(searchUtils.getHistory('activity'));
+  const [isSearching, setIsSearching] = useState(false);
+  const [favoriteActivities, setFavoriteActivities] = useState<Set<number>>(new Set());
   const navigate = useNavigate();
 
   const handleAddToItinerary = (activity: any) => {
     console.log('handleAddToItinerary called with activity:', activity);
-    // Store the selected activity in localStorage for ItineraryBuilder to pick up
     localStorage.setItem('selectedActivity', JSON.stringify(activity));
-    
-    // Show success message
     alert(`"${activity.title}" has been added to your trip!`);
-    
-    console.log('Navigating back to:', ROUTES.ITINERARY_BUILDER);
     navigate(ROUTES.ITINERARY_BUILDER);
   };
 
   const handleViewCities = () => {
     navigate(ROUTES.CITY_SEARCH);
+  };
+
+  const toggleFavorite = (activityId: number) => {
+    setFavoriteActivities(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(activityId)) {
+        newSet.delete(activityId);
+      } else {
+        newSet.add(activityId);
+      }
+      return newSet;
+    });
   };
 
   const activityTypes = ['All', 'Sightseeing', 'Museums', 'Food & Dining', 'Adventure', 'Entertainment', 'Shopping', 'Culture', 'Transport', 'Accommodation'];
@@ -369,11 +378,9 @@ const ActivitySearch: React.FC<ActivitySearchProps> = ({ onNavigate }) => {
     }
   ];
 
-  // Using imported parsePrice function from currency utils
-
+  // Helper functions
   function durationMatches(durationLabel: string, selected: string): boolean {
     if (selected === 'All') return true;
-    // crude mapping from label to minutes
     const map: Record<string, { min?: number; max?: number }> = {
       '< 1 hour': { max: 60 },
       '1-2 hours': { min: 60, max: 120 },
@@ -385,7 +392,6 @@ const ActivitySearch: React.FC<ActivitySearchProps> = ({ onNavigate }) => {
     if (!sel) return true;
     const nums = durationLabel.match(/\d+(?:\.\d+)?/g);
     if (!nums) return true;
-    // heuristic: take first number in hours
     const hours = Number(nums[0]);
     const mins = hours * 60;
     if (sel.min != null && mins < sel.min) return false;
@@ -437,12 +443,12 @@ const ActivitySearch: React.FC<ActivitySearchProps> = ({ onNavigate }) => {
   }, [activities, searchQuery, selectedType, selectedDuration, selectedBudget, minRating, sortBy]);
 
   const getCurrentFilters = (): SearchFilters => ({ selectedType, selectedDuration, selectedBudget, minRating, sortBy });
-  
+
   const handleExecuteSearch = () => {
     const next = searchUtils.addHistory('activity', searchQuery, getCurrentFilters());
     setHistory(next);
   };
-  
+
   const applyHistory = (query: string, filters: SearchFilters) => {
     setSearchQuery(query);
     const f: any = filters;
@@ -452,7 +458,7 @@ const ActivitySearch: React.FC<ActivitySearchProps> = ({ onNavigate }) => {
     if (typeof f.minRating === 'number') setMinRating(f.minRating);
     if (typeof f.sortBy === 'string') setSortBy(f.sortBy as any);
   };
-  
+
   const handleClearHistory = () => {
     searchUtils.clearHistory('activity');
     setHistory([]);
@@ -460,119 +466,189 @@ const ActivitySearch: React.FC<ActivitySearchProps> = ({ onNavigate }) => {
 
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty) {
-      case 'Easy': return 'bg-green-100 text-green-800';
-      case 'Moderate': return 'bg-yellow-100 text-yellow-800';
-      case 'Hard': return 'bg-red-100 text-red-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'Easy': return 'bg-green-500/90';
+      case 'Moderate': return 'bg-yellow-500/90';
+      case 'Hard': return 'bg-red-500/90';
+      default: return 'bg-gray-500/90';
     }
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Header */}
-      <div className="mb-8">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Find Activities</h1>
-            <p className="text-gray-600">Discover amazing experiences for your trip</p>
-          </div>
-          <button
-            onClick={() => navigate(ROUTES.ITINERARY_BUILDER)}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-medium flex items-center space-x-2 transition-colors"
-          >
-            <span>←</span>
-            <span>Back to Itinerary</span>
-          </button>
-        </div>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
+      {/* Animated Background Elements */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-blue-200 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob"></div>
+        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-purple-200 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-2000"></div>
+        <div className="absolute top-40 left-40 w-80 h-80 bg-pink-200 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-4000"></div>
       </div>
 
-      {/* Search and Filters */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* Search Bar */}
-          <div className="lg:col-span-2 relative">
-            <Search className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search activities or locations..."
-              className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-            />
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Enhanced Header */}
+        <div className="mb-12 text-center">
+          <div className="inline-flex items-center space-x-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-3 rounded-full mb-6 animate-fade-in-up">
+            <Sparkles className="w-5 h-5 animate-pulse" />
+            <span className="font-semibold">Discover Amazing Experiences</span>
           </div>
+          
+          <h1 className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-gray-900 via-blue-800 to-purple-800 bg-clip-text text-transparent mb-6 animate-fade-in-up animation-delay-200">
+            Find Your Perfect
+            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">
+              Adventure
+            </span>
+          </h1>
+          
+          <p className="text-xl text-gray-600 max-w-2xl mx-auto mb-8 animate-fade-in-up animation-delay-400">
+            Explore thousands of curated activities, tours, and experiences worldwide. 
+            From hidden gems to iconic landmarks, create memories that last a lifetime.
+          </p>
 
-          {/* Type Filter */}
-          <select
-            value={selectedType}
-            onChange={(e) => setSelectedType(e.target.value)}
-            className="px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-          >
-            {activityTypes.map(type => (
-              <option key={type} value={type}>{type}</option>
-            ))}
-          </select>
-
-          {/* Duration Filter */}
-          <select
-            value={selectedDuration}
-            onChange={(e) => setSelectedDuration(e.target.value)}
-            className="px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-          >
-            {durations.map(duration => (
-              <option key={duration} value={duration}>{duration}</option>
-            ))}
-          </select>
-
-          {/* Budget Filter */}
-          <select
-            value={selectedBudget}
-            onChange={(e) => setSelectedBudget(e.target.value)}
-            className="px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all col-start-1 md:col-start-auto"
-          >
-            {budgets.map(budget => (
-              <option key={budget} value={budget}>{budget}</option>
-            ))}
-          </select>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-in-up animation-delay-600">
+            <button
+              onClick={() => navigate(ROUTES.ITINERARY_BUILDER)}
+              className="group bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 hover:shadow-2xl flex items-center space-x-3"
+            >
+              <span className="group-hover:rotate-180 transition-transform duration-300">←</span>
+              <span>Back to Itinerary</span>
+            </button>
+            
+            <button
+              onClick={handleViewCities}
+              className="group bg-white hover:bg-gray-50 text-gray-700 px-8 py-4 rounded-2xl font-semibold text-lg border-2 border-gray-200 hover:border-blue-300 transition-all duration-300 transform hover:scale-105 hover:shadow-xl flex items-center space-x-3"
+            >
+              <MapPin className="w-5 h-5 group-hover:text-blue-600 transition-colors" />
+              <span>Explore Cities</span>
+            </button>
+          </div>
         </div>
         
-        {/* Advanced Filters */}
-        <div className="mt-6 pt-6 border-t border-gray-200">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Min Rating: {minRating.toFixed(1)}</label>
-              <input 
-                type="range" 
-                min={0} 
-                max={5} 
-                step={0.1} 
-                value={minRating} 
-                onChange={(e) => setMinRating(Number(e.target.value))} 
-                className="w-full" 
-              />
+        {/* Enhanced Search and Filters */}
+        <div className="bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 p-8 mb-12 animate-fade-in-up animation-delay-800">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            {/* Enhanced Search Bar */}
+            <div className="lg:col-span-2 relative group">
+              <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-500 rounded-2xl blur opacity-20 group-hover:opacity-40 transition-opacity duration-300"></div>
+              <div className="relative bg-white rounded-2xl border-2 border-gray-100 group-hover:border-blue-300 transition-all duration-300">
+                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-6 h-6 text-gray-400 group-hover:text-blue-500 transition-colors duration-300" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search activities, locations, or experiences..."
+                  className="w-full pl-14 pr-6 py-4 bg-transparent border-none outline-none text-lg placeholder-gray-400 group-hover:placeholder-gray-500 transition-all duration-300"
+                />
+              </div>
             </div>
-            <div className="md:col-span-2 flex items-end justify-end gap-3">
-              <button 
-                onClick={handleExecuteSearch}
-                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-medium"
+
+            {/* Enhanced Type Filter */}
+            <div className="relative group">
+              <div className="absolute inset-0 bg-gradient-to-r from-green-500 to-blue-500 rounded-2xl blur opacity-20 group-hover:opacity-40 transition-opacity duration-300"></div>
+              <select
+                value={selectedType}
+                onChange={(e) => setSelectedType(e.target.value)}
+                className="relative w-full px-4 py-4 bg-white border-2 border-gray-100 rounded-2xl focus:ring-4 focus:ring-green-200 focus:border-green-400 outline-none transition-all duration-300 group-hover:border-green-300 cursor-pointer"
               >
-                Search
+                {activityTypes.map(type => (
+                  <option key={type} value={type}>{type}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Enhanced Duration Filter */}
+            <div className="relative group">
+              <div className="absolute inset-0 bg-gradient-to-r from-orange-500 to-red-500 rounded-2xl blur opacity-20 group-hover:opacity-40 transition-opacity duration-300"></div>
+              <select
+                value={selectedDuration}
+                onChange={(e) => setSelectedDuration(e.target.value)}
+                className="relative w-full px-4 py-4 bg-white border-2 border-gray-100 rounded-2xl focus:ring-4 focus:ring-orange-200 focus:border-orange-400 outline-none transition-all duration-300 group-hover:border-orange-300 cursor-pointer"
+              >
+                {durations.map(duration => (
+                  <option key={duration} value={duration}>{duration}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Advanced Filters Row */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            {/* Budget Filter */}
+            <div className="relative group">
+              <div className="absolute inset-0 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl blur opacity-20 group-hover:opacity-40 transition-opacity duration-300"></div>
+              <select
+                value={selectedBudget}
+                onChange={(e) => setSelectedBudget(e.target.value)}
+                className="relative w-full px-4 py-4 bg-white border-2 border-gray-100 rounded-2xl focus:ring-4 focus:ring-purple-200 focus:border-purple-400 outline-none transition-all duration-300 group-hover:border-purple-300 cursor-pointer"
+              >
+                {budgets.map(budget => (
+                  <option key={budget} value={budget}>{budget}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Rating Filter */}
+            <div className="relative group">
+              <div className="absolute inset-0 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-2xl blur opacity-20 group-hover:opacity-40 transition-opacity duration-300"></div>
+              <div className="relative bg-white border-2 border-gray-100 rounded-2xl p-4 group-hover:border-yellow-300 transition-all duration-300">
+                <label className="block text-sm font-medium text-gray-700 mb-3">Min Rating: {minRating.toFixed(1)} ⭐</label>
+                <input
+                  type="range" 
+                  min={0} 
+                  max={5} 
+                  step={0.1} 
+                  value={minRating} 
+                  onChange={(e) => setMinRating(Number(e.target.value))} 
+                  className="w-full h-2 bg-gradient-to-r from-yellow-200 to-orange-200 rounded-lg appearance-none cursor-pointer slider"
+                />
+              </div>
+            </div>
+
+            {/* Search Button */}
+            <div className="relative group">
+              <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-500 rounded-2xl blur opacity-20 group-hover:opacity-40 transition-opacity duration-300"></div>
+              <button 
+                onClick={() => {
+                  setIsSearching(true);
+                  handleExecuteSearch();
+                  setTimeout(() => setIsSearching(false), 1000);
+                }}
+                disabled={isSearching}
+                className="relative w-full px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold text-lg rounded-2xl transition-all duration-300 transform hover:scale-105 hover:shadow-2xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-3"
+              >
+                {isSearching ? (
+                  <>
+                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-white"></div>
+                    <span>Searching...</span>
+                  </>
+                ) : (
+                  <>
+                    <Search className="w-6 h-6" />
+                    <span>Search Activities</span>
+                  </>
+                )}
               </button>
             </div>
           </div>
-          
-          {/* Search History */}
+
+          {/* Enhanced Search History */}
           {history.length > 0 && (
-            <div className="mt-4">
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="text-sm font-semibold text-gray-700">Recent Searches</h3>
-                <button onClick={handleClearHistory} className="text-xs text-gray-500 hover:text-gray-700">Clear All</button>
+            <div className="border-t border-gray-200 pt-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold text-gray-800 flex items-center space-x-2">
+                  <TrendingUp className="w-5 h-5 text-blue-600" />
+                  <span>Recent Searches</span>
+                </h3>
+                <button 
+                  onClick={handleClearHistory} 
+                  className="text-sm text-gray-500 hover:text-red-600 transition-colors duration-200 hover:scale-105 transform"
+                >
+                  Clear All
+                </button>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-3">
                 {history.slice(0, 6).map((h) => (
                   <button
                     key={h.id}
                     onClick={() => applyHistory(h.query, h.filters)}
-                    className="px-3 py-1 rounded-full text-xs bg-gray-100 hover:bg-gray-200 text-gray-700"
+                    className="px-4 py-2 bg-gradient-to-r from-gray-100 to-gray-200 hover:from-blue-100 hover:to-purple-100 text-gray-700 hover:text-blue-700 rounded-full text-sm font-medium transition-all duration-300 transform hover:scale-105 hover:shadow-lg border border-gray-200 hover:border-blue-300"
                     title={h.query}
                   >
                     {h.query || 'Untitled'}
@@ -582,131 +658,216 @@ const ActivitySearch: React.FC<ActivitySearchProps> = ({ onNavigate }) => {
             </div>
           )}
         </div>
-      </div>
 
-      {/* Results */}
-      <div className="flex justify-between items-center mb-6">
-        <p className="text-gray-600">
-          {filteredActivities.length} activities found
-        </p>
-        <select 
-          value={sortBy} 
-          onChange={(e) => setSortBy(e.target.value as typeof sortBy)} 
-          className="px-3 py-2 border border-gray-200 rounded-lg text-sm"
-        >
-          <option value="relevance">Sort by Relevance</option>
-          <option value="priceAsc">Sort by Price: Low to High</option>
-          <option value="priceDesc">Sort by Price: High to Low</option>
-          <option value="rating">Sort by Rating</option>
-          <option value="duration">Sort by Duration</option>
-        </select>
-      </div>
+        {/* Enhanced Results Header */}
+        <div className="flex flex-col sm:flex-row items-center justify-between mb-8 animate-fade-in-up animation-delay-1000">
+          <div className="flex items-center space-x-4 mb-4 sm:mb-0">
+            <div className="bg-gradient-to-r from-blue-500 to-purple-500 text-white px-6 py-3 rounded-2xl font-semibold text-lg shadow-lg">
+              {filteredActivities.length} Activities Found
+            </div>
+            <div className="text-gray-600 text-lg">
+              Ready to explore amazing experiences
+            </div>
+          </div>
+          
+          <div className="relative group">
+            <div className="absolute inset-0 bg-gradient-to-r from-green-500 to-blue-500 rounded-2xl blur opacity-20 group-hover:opacity-40 transition-opacity duration-300"></div>
+            <select 
+              value={sortBy} 
+              onChange={(e) => setSortBy(e.target.value as typeof sortBy)} 
+              className="relative px-6 py-3 bg-white border-2 border-gray-100 rounded-2xl text-lg font-medium focus:ring-4 focus:ring-green-200 focus:border-green-400 outline-none transition-all duration-300 group-hover:border-green-300 cursor-pointer shadow-lg"
+            >
+              <option value="relevance">Sort by Relevance</option>
+              <option value="priceAsc">Price: Low to High</option>
+              <option value="priceDesc">Price: High to Low</option>
+              <option value="rating">Highest Rated</option>
+              <option value="duration">Shortest Duration</option>
+            </select>
+          </div>
+        </div>
 
-      {/* Activities Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {filteredActivities.map((activity) => (
-          <div key={activity.id} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow">
-            <div className="md:flex">
-              {/* Activity Image */}
-              <div className="md:w-1/3">
-                <div className="h-48 md:h-full relative">
+        {/* Enhanced Activities Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 animate-fade-in-up animation-delay-1200">
+          {filteredActivities.map((activity, index) => (
+            <div 
+              key={activity.id} 
+              className="group bg-white/90 backdrop-blur-xl rounded-3xl shadow-xl border border-white/20 overflow-hidden hover:shadow-2xl transition-all duration-500 transform hover:scale-105 hover:-translate-y-2 animate-fade-in-up"
+              style={{ animationDelay: `${1200 + (index * 100)}ms` }}
+            >
+              <div className="relative">
+                {/* Activity Image with Overlay */}
+                <div className="h-64 relative overflow-hidden">
                   <img
                     src={activity.image}
                     alt={activity.title}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                   />
-                  <div className="absolute top-4 left-4">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${getDifficultyColor(activity.difficulty)}`}>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                  
+                  {/* Floating Badges */}
+                  <div className="absolute top-4 left-4 flex space-x-2">
+                    <span className={`px-3 py-1 rounded-full text-xs font-bold text-white ${getDifficultyColor(activity.difficulty)} backdrop-blur-sm`}>
                       {activity.difficulty}
                     </span>
+                    {activity.type === 'Food & Dining' && (
+                      <div className="px-3 py-1 rounded-full bg-orange-500/90 backdrop-blur-sm flex items-center space-x-1">
+                        <img 
+                          src="/assests/fork plate restaurent.png" 
+                          alt="Food" 
+                          className="w-4 h-4 object-contain"
+                        />
+                        <span className="text-xs font-bold text-white">Food</span>
+                      </div>
+                    )}
                   </div>
+                  
+                  {/* Favorite Button */}
+                  <button
+                    onClick={() => toggleFavorite(activity.id)}
+                    className={`absolute top-4 right-4 p-2 rounded-full backdrop-blur-sm transition-all duration-300 transform hover:scale-110 ${
+                      favoriteActivities.has(activity.id) 
+                        ? 'bg-red-500 text-white shadow-lg' 
+                        : 'bg-white/20 text-white hover:bg-white/30'
+                    }`}
+                  >
+                    <Heart className={`w-5 h-5 ${favoriteActivities.has(activity.id) ? 'fill-current' : ''}`} />
+                  </button>
                 </div>
-              </div>
 
-              {/* Activity Content */}
-              <div className="md:w-2/3 p-6">
-                <div className="flex justify-between items-start mb-3">
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-1">{activity.title}</h3>
-                    <div className="flex items-center space-x-2 text-sm text-gray-600">
-                      <MapPin className="w-4 h-4" />
-                      <span>{activity.city}</span>
-                      <div className="flex items-center space-x-1">
-                        {activity.type === 'Food & Dining' && activity.foodIcon && (
-                          <img 
-                            src={activity.foodIcon} 
-                            alt="Food & Dining" 
-                            className="w-4 h-4 object-contain"
-                          />
-                        )}
-                        <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">
-                          {activity.type}
-                        </span>
+                {/* Activity Content */}
+                <div className="p-8">
+                  {/* Header Section */}
+                  <div className="flex justify-between items-start mb-6">
+                    <div className="flex-1">
+                      <h3 className="text-2xl font-bold text-gray-900 mb-3 group-hover:text-blue-600 transition-colors duration-300">
+                        {activity.title}
+                      </h3>
+                      <div className="flex items-center space-x-4 text-gray-600 mb-4">
+                        <div className="flex items-center space-x-2">
+                          <MapPin className="w-5 h-5 text-blue-500" />
+                          <span className="font-medium">{activity.city}</span>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Clock className="w-5 h-5 text-green-500" />
+                          <span className="font-medium">{activity.duration}</span>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    {/* Price Section */}
+                    <div className="text-right">
+                      <div className="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-6 py-3 rounded-2xl shadow-lg">
+                        <p className="text-3xl font-bold">
+                          {formatCurrencyForUser(parsePrice(activity.price), 'USD', getUserPreferredCurrency())}
+                        </p>
+                        <p className="text-sm opacity-90">per person</p>
                       </div>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <p className="text-2xl font-bold text-green-600">
-                      {formatCurrencyForUser(parsePrice(activity.price), 'USD', getUserPreferredCurrency())}
-                    </p>
-                    <p className="text-xs text-gray-500">per person</p>
-                  </div>
-                </div>
 
-                <p className="text-gray-600 text-sm mb-4 line-clamp-2">{activity.description}</p>
+                  {/* Description */}
+                  <p className="text-gray-600 text-lg mb-6 leading-relaxed">
+                    {activity.description}
+                  </p>
 
-                {/* Activity Stats */}
-                <div className="flex items-center space-x-6 text-sm text-gray-600 mb-4">
-                  <div className="flex items-center space-x-1">
-                    <Star className="w-4 h-4 text-yellow-500" />
-                    <span className="font-medium">{activity.rating}</span>
-                    <span>({activity.reviews.toLocaleString()})</span>
+                  {/* Enhanced Stats */}
+                  <div className="grid grid-cols-3 gap-4 mb-6">
+                    <div className="text-center p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl border border-blue-200">
+                      <div className="flex items-center justify-center space-x-2 mb-2">
+                        <Star className="w-5 h-5 text-yellow-500 fill-current" />
+                        <span className="text-2xl font-bold text-blue-900">{activity.rating}</span>
+                      </div>
+                      <p className="text-sm text-blue-700">({activity.reviews.toLocaleString()} reviews)</p>
+                    </div>
+                    
+                    <div className="text-center p-4 bg-gradient-to-br from-green-50 to-green-100 rounded-2xl border border-green-200">
+                      <div className="flex items-center justify-center space-x-2 mb-2">
+                        <Users className="w-5 h-5 text-green-600" />
+                        <span className="text-2xl font-bold text-green-900">{activity.groupSize}</span>
+                      </div>
+                      <p className="text-sm text-green-700">Group size</p>
+                    </div>
+                    
+                    <div className="text-center p-4 bg-gradient-to-br from-purple-50 to-purple-100 rounded-2xl border border-purple-200">
+                      <div className="flex items-center justify-center space-x-2 mb-2">
+                        <Clock className="w-5 h-5 text-purple-600" />
+                        <span className="text-2xl font-bold text-purple-900">{activity.duration}</span>
+                      </div>
+                      <p className="text-sm text-purple-700">Duration</p>
+                    </div>
                   </div>
-                  <div className="flex items-center space-x-1">
-                    <Clock className="w-4 h-4" />
-                    <span>{activity.duration}</span>
-                  </div>
-                  <div className="flex items-center space-x-1">
-                    <Users className="w-4 h-4" />
-                    <span>{activity.groupSize}</span>
-                  </div>
-                </div>
 
-                {/* Highlights */}
-                <div className="mb-4">
-                  <p className="text-xs font-medium text-gray-700 mb-2">Highlights:</p>
-                  <div className="flex flex-wrap gap-1">
-                    {activity.highlights.map((highlight, index) => (
-                      <span key={index} className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-md">
-                        {highlight}
-                      </span>
-                    ))}
+                  {/* Highlights */}
+                  <div className="mb-8">
+                    <h4 className="text-lg font-semibold text-gray-800 mb-4 flex items-center space-x-2">
+                      <Sparkles className="w-5 h-5 text-yellow-500" />
+                      <span>Highlights</span>
+                    </h4>
+                    <div className="flex flex-wrap gap-3">
+                      {activity.highlights.map((highlight, index) => (
+                        <span 
+                          key={index} 
+                          className="px-4 py-2 bg-gradient-to-r from-gray-100 to-gray-200 hover:from-blue-100 hover:to-purple-100 text-gray-700 hover:text-blue-700 rounded-full text-sm font-medium transition-all duration-300 transform hover:scale-105 border border-gray-200 hover:border-blue-300"
+                        >
+                          {highlight}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                </div>
 
-                {/* Actions */}
-                <div className="flex items-center justify-between pt-4 border-t border-gray-100">
-                  <button className="text-blue-600 hover:text-blue-700 text-sm font-medium">
-                    View Details
-                  </button>
-                  <div className="flex items-center space-x-3">
-                    <button className="bg-gray-100 hover:bg-gray-200 text-gray-700 p-2 rounded-lg transition-colors">
-                      <Plus className="w-4 h-4" />
+                  {/* Action Buttons */}
+                  <div className="flex items-center justify-between pt-6 border-t border-gray-100">
+                    <button className="text-blue-600 hover:text-blue-700 text-lg font-semibold transition-colors duration-300 hover:scale-105 transform">
+                      View Details
                     </button>
-                                         <button
-                       onClick={() => handleAddToItinerary(activity)}
-                       className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
-                     >
-                       Add to Trip
-                     </button>
+                    
+                    <div className="flex items-center space-x-4">
+                      <button className="p-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-2xl transition-all duration-300 transform hover:scale-110 hover:shadow-lg">
+                        <Plus className="w-6 h-6" />
+                      </button>
+                      
+                      <button
+                        onClick={() => handleAddToItinerary(activity)}
+                        className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4 rounded-2xl text-lg font-semibold transition-all duration-300 transform hover:scale-105 hover:shadow-2xl flex items-center space-x-3"
+                      >
+                        <Plus className="w-5 h-5" />
+                        <span>Add to Trip</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
 
+        {/* No Results State */}
+        {filteredActivities.length === 0 && (
+          <div className="text-center py-20 animate-fade-in-up animation-delay-1400">
+            <div className="bg-white/80 backdrop-blur-xl rounded-3xl p-12 shadow-2xl border border-white/20">
+              <div className="w-24 h-24 bg-gradient-to-r from-blue-100 to-purple-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <Search className="w-12 h-12 text-blue-600" />
+              </div>
+              <h3 className="text-2xl font-bold text-gray-900 mb-4">No Activities Found</h3>
+              <p className="text-gray-600 text-lg mb-8 max-w-md mx-auto">
+                Try adjusting your search criteria or explore different categories to discover amazing experiences.
+              </p>
+              <button
+                onClick={() => {
+                  setSearchQuery('');
+                  setSelectedType('All');
+                  setSelectedDuration('All');
+                  setSelectedBudget('All');
+                  setMinRating(0);
+                }}
+                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4 rounded-2xl text-lg font-semibold transition-all duration-300 transform hover:scale-105 hover:shadow-2xl"
+              >
+                Clear Filters
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

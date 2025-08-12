@@ -173,6 +173,17 @@ export default {
           '50%': { transform: 'translate(100%, 100%)' },
         },
       },
+      animationDelay: {
+        '200': '200ms',
+        '400': '400ms',
+        '600': '600ms',
+        '800': '800ms',
+        '1000': '1000ms',
+        '1200': '1200ms',
+        '1400': '1400ms',
+        '2000': '2000ms',
+        '4000': '4000ms',
+      },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
         'gradient-conic': 'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
