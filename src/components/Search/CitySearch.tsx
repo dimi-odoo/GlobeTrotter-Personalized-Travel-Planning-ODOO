@@ -493,56 +493,38 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
             {/* Filter Row */}
             <div className="flex flex-col sm:flex-row gap-4">
               {/* Region Filter */}
-              <div className="flex-1">
+              <div className="flex-1 max-w-xs">
                 <label className="block text-sm font-medium text-gray-700 mb-2">Region</label>
-                <div className="relative group">
-                  <select
-                    value={selectedRegion}
-                    onChange={(e) => setSelectedRegion(e.target.value)}
-                    className="w-full px-4 py-3 bg-gradient-to-r from-white to-gray-50 border border-gray-200 rounded-2xl focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all duration-300 appearance-none cursor-pointer pr-12 shadow-sm hover:shadow-lg hover:border-blue-300 group-hover:scale-[1.02] backdrop-blur-sm"
-                  >
-                    {regions.map(region => (
-                      <option key={region} value={region}>{region}</option>
-                    ))}
-                  </select>
-                  <div className="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none">
-                    <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-md group-hover:shadow-lg transition-all duration-300 group-hover:scale-110">
-                      <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
-                      </svg>
-                    </div>
-                  </div>
-                </div>
+                <select
+                  value={selectedRegion}
+                  onChange={(e) => setSelectedRegion(e.target.value)}
+                  className="w-full px-3 py-2.5 bg-white border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-blue-100/50 focus:border-blue-400 transition-all duration-300 appearance-none cursor-pointer pr-10 shadow-lg hover:shadow-xl hover:border-blue-300 font-medium text-gray-700"
+                >
+                  {regions.map(region => (
+                    <option key={region} value={region} className="py-2 px-3 rounded-lg">{region}</option>
+                  ))}
+                </select>
               </div>
 
               {/* Budget Filter */}
-              <div className="flex-1">
+              <div className="flex-1 max-w-xs">
                 <label className="block text-sm font-medium text-gray-700 mb-2">Budget Range</label>
-                <div className="relative group">
-                  <select
-                    value={selectedBudget}
-                    onChange={(e) => setSelectedBudget(e.target.value)}
-                    className="w-full px-4 py-3 bg-gradient-to-r from-white to-gray-50 border border-gray-200 rounded-2xl focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all duration-300 appearance-none cursor-pointer pr-12 shadow-sm hover:shadow-lg hover:border-blue-300 group-hover:scale-[1.02] backdrop-blur-sm"
-                  >
-                    {budgetRanges.map(range => (
-                      <option key={range} value={range}>{range}</option>
-                    ))}
-                  </select>
-                  <div className="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none">
-                    <div className="w-6 h-6 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center shadow-md group-hover:shadow-lg transition-all duration-300 group-hover:scale-110">
-                      <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
-                      </svg>
-                    </div>
-                  </div>
-                </div>
+                <select
+                  value={selectedBudget}
+                  onChange={(e) => setSelectedBudget(e.target.value)}
+                  className="w-full px-3 py-2.5 bg-white border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-green-100/50 focus:border-green-400 transition-all duration-300 appearance-none cursor-pointer pr-10 shadow-lg hover:shadow-xl hover:border-green-300 font-medium text-gray-700"
+                >
+                  {budgetRanges.map(range => (
+                    <option key={range} value={range} className="py-2 px-3 rounded-lg">{range}</option>
+                  ))}
+                </select>
               </div>
 
               {/* Advanced Filters Toggle */}
               <div className="flex items-end">
                 <button
                   onClick={() => setShowFilters(!showFilters)}
-                  className="px-6 py-3 bg-gradient-to-r from-gray-100 to-gray-200 hover:from-gray-200 hover:to-gray-300 text-gray-700 rounded-2xl font-medium transition-all duration-300 flex items-center space-x-2 shadow-sm hover:shadow-md hover:scale-105"
+                  className="px-6 py-3 bg-gradient-to-r from-gray-100 to-gray-200 hover:from-gray-200 hover:to-gray-300 text-gray-700 rounded-xl font-medium transition-all duration-300 flex items-center space-x-2 shadow-sm hover:shadow-md hover:scale-105"
                 >
                   <Filter className="w-4 h-4" />
                   <span>Filters</span>
@@ -553,7 +535,7 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
               <div className="flex items-end">
                 <button
                   onClick={handleExecuteSearch}
-                  className="px-8 py-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white rounded-2xl font-semibold transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 transform"
+                  className="px-8 py-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 transform"
                 >
                   Search
                 </button>
@@ -635,25 +617,16 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
           </div>
           <div className="flex items-center space-x-3">
             <label className="text-sm font-medium text-gray-700">Sort by:</label>
-            <div className="relative group">
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                className="px-4 py-2 bg-gradient-to-r from-white to-gray-50 border border-gray-200 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all duration-300 appearance-none cursor-pointer pr-10 shadow-sm hover:shadow-lg hover:border-blue-300 group-hover:scale-[1.02] backdrop-blur-sm"
-              >
-                <option value="popularity">Popularity</option>
-                <option value="rating">Rating</option>
-                <option value="cost">Cost</option>
-                <option value="name">Name</option>
-              </select>
-              <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                <div className="w-5 h-5 bg-gradient-to-br from-orange-500 to-red-500 rounded-full flex items-center justify-center shadow-md group-hover:shadow-lg transition-all duration-300 group-hover:scale-110">
-                  <svg className="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </div>
-              </div>
-            </div>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+              className="px-3 py-2 bg-white border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-orange-100/50 focus:border-orange-400 transition-all duration-300 appearance-none cursor-pointer pr-10 shadow-lg hover:shadow-xl hover:border-orange-300 font-medium text-gray-700 min-w-[140px]"
+            >
+              <option value="popularity">Popularity</option>
+              <option value="rating">Rating</option>
+              <option value="cost">Cost</option>
+              <option value="name">Name</option>
+            </select>
           </div>
         </div>
 
@@ -794,7 +767,7 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
         </div>
       </div>
 
-      {/* Clean CSS for range sliders */}
+      {/* Enhanced CSS for range sliders and dropdowns */}
       <style dangerouslySetInnerHTML={{
         __html: `
           input[type="range"]::-webkit-slider-thumb {
@@ -815,6 +788,52 @@ const CitySearch: React.FC<CitySearchProps> = ({ onNavigate }) => {
             cursor: pointer;
             border: none;
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+          }
+
+          /* Enhanced dropdown styling */
+          select {
+            background-image: none !important;
+          }
+
+          select option {
+            padding: 12px 16px;
+            margin: 4px;
+            border-radius: 8px;
+            background: white;
+            color: #374151;
+            font-weight: 500;
+            transition: all 0.2s ease;
+          }
+
+          select option:hover {
+            background: #f3f4f6;
+            color: #1f2937;
+          }
+
+          select option:checked {
+            background: #dbeafe;
+            color: #1e40af;
+            font-weight: 600;
+          }
+
+          /* Custom scrollbar for dropdown */
+          select::-webkit-scrollbar {
+            width: 8px;
+          }
+
+          select::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 8px;
+          }
+
+          select::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 8px;
+            border: 2px solid #f1f5f9;
+          }
+
+          select::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
           }
         `
       }} />
