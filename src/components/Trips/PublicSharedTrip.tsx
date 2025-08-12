@@ -371,13 +371,6 @@ const PublicSharedTrip: React.FC = () => {
               )}
             </button>
             
-            <button
-              onClick={handleCopyTrip}
-              className="btn-secondary group"
-            >
-              <Download className="w-5 h-5 mr-2 group-hover:animate-bounce" />
-              <span>Copy Trip</span>
-            </button>
           </div>
         </div>
 

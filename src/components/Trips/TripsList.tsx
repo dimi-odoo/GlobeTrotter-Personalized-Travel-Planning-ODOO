@@ -93,9 +93,8 @@ const TripsList: React.FC<TripsListProps> = ({ onNavigate }) => {
   const handleShareTrip = (trip: Trip, e: React.MouseEvent) => {
     e.stopPropagation();
     if (trip.is_public) {
-      // Store the selected trip in localStorage for the shared itinerary view
-      localStorage.setItem('currentTrip', JSON.stringify(trip));
-      navigate(ROUTES.SHARED_ITINERARY);
+      // Navigate directly to the shared trip URL with the trip ID
+      navigate(`/shared-trip/${trip.id}`);
     } else {
       // Show a message that the trip needs to be public to share
       alert('Make your trip public to share it with others');
@@ -385,7 +384,6 @@ const TripsList: React.FC<TripsListProps> = ({ onNavigate }) => {
                           {/* Budget */}
                           {trip.estimated_budget && (
                             <div className="flex items-center space-x-2 text-sm">
-                              <DollarSign className="w-4 h-4 text-success-600" />
                               <span className="font-semibold text-success-600">
                                 {formatCurrencyForUser(trip.estimated_budget, 'USD', getUserPreferredCurrency())}
                               </span>

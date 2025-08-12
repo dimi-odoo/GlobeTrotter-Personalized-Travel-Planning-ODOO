@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Share, Copy, Calendar, MapPin, Clock, Download, Edit, GripVertical, MoreVertical, Eye, EyeOff } from 'lucide-react';
+import { ArrowLeft, Share, Copy, Calendar, MapPin, Clock, Download, Edit, GripVertical, MoreVertical, Eye, EyeOff, Check } from 'lucide-react';
 import { ROUTES } from '../../utils/navigation';
 import { 
   Trip, 
@@ -135,9 +135,43 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
     }));
   };
 
+  const [showShareSuccess, setShowShareSuccess] = useState(false);
+
+  const handleShare = async () => {
+    if (!trip) return;
+    
+    if (!trip.is_public) {
+      alert('Make your trip public to share it with others');
+      return;
+    }
+
+    const shareUrl = `${window.location.origin}/shared-trip/${trip.id}`;
+    
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setShowShareSuccess(true);
+      setTimeout(() => setShowShareSuccess(false), 3000);
+    } catch (error) {
+      console.error('Failed to copy to clipboard:', error);
+      // Fallback: try to copy using a temporary textarea
+      const textArea = document.createElement('textarea');
+      textArea.value = shareUrl;
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        setShowShareSuccess(true);
+        setTimeout(() => setShowShareSuccess(false), 3000);
+      } catch (fallbackError) {
+        console.error('Fallback copy failed:', fallbackError);
+        alert('Failed to copy link. Please copy manually: ' + shareUrl);
+      }
+      document.body.removeChild(textArea);
+    }
+  };
+
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(trip?.title || 'Trip URL');
-    // You could add a toast notification here
+    handleShare();
   };
 
   const formatDuration = (minutes: number | null | undefined) => {
@@ -303,13 +337,26 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
             <p className="text-gray-600 mt-1">{trip.description || 'Your amazing adventure'}</p>
           </div>
           <div className="flex items-center space-x-3">
-
             <button 
-              onClick={copyToClipboard}
-              className="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-xl font-medium flex items-center space-x-2 transition-colors"
+              onClick={handleShare}
+              className={`${
+                showShareSuccess 
+                  ? 'bg-green-600 hover:bg-green-700' 
+                  : 'bg-teal-600 hover:bg-teal-700'
+              } text-white px-4 py-2 rounded-xl font-medium flex items-center space-x-2 transition-colors`}
+              title={trip.is_public ? `Share URL: ${window.location.origin}/shared-trip/${trip.id}` : 'Make trip public to share'}
             >
-              <Share className="w-4 h-4" />
-              <span>Share</span>
+              {showShareSuccess ? (
+                <>
+                  <Check className="w-4 h-4" />
+                  <span>Copied!</span>
+                </>
+              ) : (
+                <>
+                  <Share className="w-4 h-4" />
+                  <span>Share</span>
+                </>
+              )}
             </button>
             <button
               onClick={handleEditItinerary}
@@ -361,7 +408,11 @@ const ItineraryView: React.FC<ItineraryViewProps> = ({ onNavigate }) => {
           <div className="flex items-center space-x-4">
             {trip.is_public && (
               <div className="flex items-center space-x-2">
-
+                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                <span className="text-sm text-green-700 font-medium">Public Trip</span>
+                <span className="text-xs text-gray-500">
+                  Share URL: {window.location.origin}/shared-trip/{trip.id}
+                </span>
               </div>
             )}
             <div className="text-sm text-gray-600 bg-blue-50 px-3 py-2 rounded-lg">
