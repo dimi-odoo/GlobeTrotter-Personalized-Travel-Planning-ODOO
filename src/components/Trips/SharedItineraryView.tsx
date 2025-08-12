@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Share2, Copy, Heart, Download, MapPin, Calendar, Clock, DollarSign, Users, Star, Facebook, Twitter, Instagram, Mail, Link, Sparkles, Plane, Globe, Zap, ArrowLeft, Check } from 'lucide-react';
 import { ROUTES } from '../../utils/navigation';
 import { useScrollAnimation, useStaggeredAnimation } from '../../utils/useScrollAnimation';
+import { getPublicTrip, getPublicTripItinerariesWithActivities, ItineraryWithActivities, Activity } from '../../utils/api';
 
 interface SharedItineraryViewProps {
   onNavigate: (screen: any) => void;
@@ -26,7 +27,9 @@ const SharedItineraryView: React.FC<SharedItineraryViewProps> = ({ onNavigate })
   const [showShareModal, setShowShareModal] = useState(false);
   const [copied, setCopied] = useState(false);
   const [trip, setTrip] = useState<Trip | null>(null);
+  const [itineraries, setItineraries] = useState<ItineraryWithActivities[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [shareUrl, setShareUrl] = useState('');
   const navigate = useNavigate();
   const { tripId } = useParams();
@@ -37,40 +40,57 @@ const SharedItineraryView: React.FC<SharedItineraryViewProps> = ({ onNavigate })
   const itineraryRef = useScrollAnimation();
   const ctaRef = useScrollAnimation();
 
-  // Load trip data from localStorage or URL params
+  // Load trip data from URL params
   useEffect(() => {
-    let tripData = null;
-    
-    // First try to get from URL params (for shared links)
-    if (tripId) {
-      // In a real app, you'd fetch trip data from the backend using tripId
-      // For now, we'll try to get from localStorage as fallback
-      tripData = localStorage.getItem('currentTrip');
-    } else {
-      // Get from localStorage (for direct navigation)
-      tripData = localStorage.getItem('currentTrip');
-    }
-    
-    if (tripData) {
+    const loadTripData = async () => {
       try {
-        const parsedTrip = JSON.parse(tripData);
-        setTrip(parsedTrip);
+        setIsLoading(true);
+        setError(null);
+        
+        if (!tripId) {
+          setError('No trip ID provided');
+          return;
+        }
+
+        const tripIdNum = parseInt(tripId);
+        if (isNaN(tripIdNum)) {
+          setError('Invalid trip ID');
+          return;
+        }
+
+        // Fetch trip data from backend using public API
+        const tripData = await getPublicTrip(tripIdNum);
+        setTrip(tripData);
         
         // Generate shareable URL
         const baseUrl = window.location.origin;
-        const shareableUrl = `${baseUrl}/shared-trip/${parsedTrip.id}`;
+        const shareableUrl = `${baseUrl}/shared-trip/${tripData.id}`;
         setShareUrl(shareableUrl);
+
+        // Fetch itinerary data with activities from the backend
+        const itineraryData = await getPublicTripItinerariesWithActivities(tripIdNum);
+        
+        // Sort itineraries by date to ensure proper order
+        const sortedItineraries = itineraryData.sort((a, b) => 
+          new Date(a.date).getTime() - new Date(b.date).getTime()
+        );
+        
+        setItineraries(sortedItineraries);
+        
       } catch (error) {
-        console.error('Error parsing trip data:', error);
-        // Redirect back to trips list if there's an error
-        navigate(ROUTES.TRIPS);
+        console.error('Error loading trip data:', error);
+        if (error instanceof Error && error.message.includes('404')) {
+          setError('Trip not found or not public');
+        } else {
+          setError('Failed to load trip data. Please try again.');
+        }
+      } finally {
+        setIsLoading(false);
       }
-    } else {
-      // No trip data found, redirect to trips list
-      navigate(ROUTES.TRIPS);
-    }
-    setIsLoading(false);
-  }, [navigate, tripId]);
+    };
+
+    loadTripData();
+  }, [tripId]);
 
   // Use real trip data, no fake examples
   const tripData = {
@@ -85,10 +105,6 @@ const SharedItineraryView: React.FC<SharedItineraryViewProps> = ({ onNavigate })
     tags: ['Travel', 'Adventure', 'Culture', 'Food', 'Exploration']
   };
 
-  // For now, show a message that itinerary details will be available when the backend is connected
-  // In a real app, this would fetch itinerary data from the backend using the trip ID
-  const itinerary: any[] = [];
-
   const activityTypes = {
     sightseeing: { color: 'bg-primary-100 text-primary-800', icon: '🏛️' },
     activity: { color: 'bg-success-100 text-success-800', icon: '🎯' },
@@ -99,9 +115,14 @@ const SharedItineraryView: React.FC<SharedItineraryViewProps> = ({ onNavigate })
   };
 
   const getTotalCost = () => {
-    return itinerary.reduce((total: number, day: any) => 
-      total + day.activities.reduce((dayTotal: number, activity: any) => 
-        dayTotal + parseFloat(activity.cost.replace('$', '')), 0), 0);
+    return itineraries.reduce((total: number, day: ItineraryWithActivities) => 
+      total + day.activities.reduce((dayTotal: number, activity: Activity) => 
+        dayTotal + (activity.cost_amount || 0), 0), 0);
+  };
+
+  const getActivityStyle = (category: string) => {
+    const categoryKey = category.toLowerCase() as keyof typeof activityTypes;
+    return activityTypes[categoryKey] || activityTypes.activity;
   };
 
   if (isLoading) {
@@ -118,6 +139,35 @@ const SharedItineraryView: React.FC<SharedItineraryViewProps> = ({ onNavigate })
             <div className="loading-spinner mx-auto mb-6"></div>
             <p className="text-secondary-600 text-lg">Loading your adventure...</p>
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gradient-secondary relative overflow-hidden">
+        {/* Animated Background Elements */}
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary-200/20 rounded-full mix-blend-multiply filter blur-3xl animate-float"></div>
+          <div className="absolute bottom-0 right-1/4 w-80 h-80 bg-accent-200/20 rounded-full mix-blend-multiply filter blur-3xl animate-float" style={{ animationDelay: '2s' }}></div>
+        </div>
+        
+        <div className="text-center py-20 relative z-10">
+          <div className="w-32 h-32 bg-secondary-100 rounded-full flex items-center justify-center mx-auto mb-8">
+            <Globe className="w-16 h-16 text-secondary-400" />
+          </div>
+          <h3 className="text-3xl font-bold text-secondary-900 mb-4">Trip Not Found</h3>
+          <p className="text-secondary-600 mb-8 max-w-md mx-auto text-lg">
+            {error}
+          </p>
+          <button
+            onClick={() => onNavigate(ROUTES.TRIPS)}
+            className="btn-primary"
+          >
+            <Plane className="w-5 h-5 mr-2" />
+            Explore Trips
+          </button>
         </div>
       </div>
     );
@@ -345,15 +395,23 @@ const SharedItineraryView: React.FC<SharedItineraryViewProps> = ({ onNavigate })
           ref={itineraryRef.elementRef as React.RefObject<HTMLDivElement>}
           className={`space-y-6 ${itineraryRef.isVisible ? 'animate-fade-in-up' : ''}`}
         >
-          {itinerary.length > 0 ? (
-            itinerary.map((day, dayIndex) => (
+          {isLoading ? (
+            <div className="card p-12 text-center">
+              <div className="w-24 h-24 bg-secondary-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <div className="loading-spinner"></div>
+              </div>
+              <h3 className="text-2xl font-bold text-secondary-900 mb-4">Loading Itinerary</h3>
+              <p className="text-secondary-600">Fetching trip details and activities...</p>
+            </div>
+          ) : itineraries.length > 0 ? (
+            itineraries.map((day, dayIndex) => (
               <div key={dayIndex} className="card overflow-hidden">
                 <div className="bg-gradient-to-r from-primary-50 to-accent-50 p-6 border-b border-secondary-200">
-                  <h2 className="text-2xl font-bold text-secondary-900 mb-3">{day.day}</h2>
+                  <h2 className="text-2xl font-bold text-secondary-900 mb-3">Day {dayIndex + 1}</h2>
                   <div className="flex items-center space-x-6 text-secondary-600">
                     <div className="flex items-center space-x-2">
                       <MapPin className="w-5 h-5" />
-                      <span className="font-medium">{day.city}</span>
+                      <span className="font-medium">{day.city || 'Unknown City'}</span>
                     </div>
                     <div className="flex items-center space-x-2">
                       <Calendar className="w-5 h-5" />
@@ -363,51 +421,62 @@ const SharedItineraryView: React.FC<SharedItineraryViewProps> = ({ onNavigate })
                 </div>
                 
                 <div className="p-6 space-y-4">
-                  {day.activities.map((activity: any) => {
-                    const activityStyle = activityTypes[activity.type as keyof typeof activityTypes];
-                    return (
-                      <div key={activity.id} className="flex items-start space-x-4 p-6 border border-secondary-200 rounded-2xl hover:shadow-medium transition-all duration-300 group">
-                        <img
-                          src={activity.image}
-                          alt={activity.title}
-                          className="w-24 h-24 rounded-2xl object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                        <div className="flex-1">
-                          <div className="flex items-center justify-between mb-3">
-                            <div className="flex items-center space-x-3">
-                              <span className="text-2xl">{activityStyle.icon}</span>
-                              <h3 className="text-xl font-semibold text-secondary-900">{activity.title}</h3>
-                              <span className={`px-3 py-1 rounded-full text-sm font-medium ${activityStyle.color}`}>
-                                {activity.type}
-                              </span>
+                  {day.activities.length > 0 ? (
+                    day.activities.map((activity: Activity) => {
+                      const activityStyle = getActivityStyle(activity.category);
+                      return (
+                        <div key={activity.id} className="flex items-start space-x-4 p-6 border border-secondary-200 rounded-2xl hover:shadow-medium transition-all duration-300 group">
+                          <img
+                            src={activity.image_url || 'https://via.placeholder.com/100'} // Fallback image
+                            alt={activity.name}
+                            className="w-24 h-24 rounded-2xl object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                          <div className="flex-1">
+                            <div className="flex items-center justify-between mb-3">
+                              <div className="flex items-center space-x-3">
+                                <span className="text-2xl">{activityStyle.icon}</span>
+                                <h3 className="text-xl font-semibold text-secondary-900">{activity.name}</h3>
+                                <span className={`px-3 py-1 rounded-full text-sm font-medium ${activityStyle.color}`}>
+                                  {activity.category}
+                                </span>
+                              </div>
+                              <div className="text-right">
+                                <div className="text-xl font-bold text-success-600">
+                                  {activity.cost_amount ? `$${activity.cost_amount.toLocaleString()}` : 'Free'}
+                                </div>
+                                <div className="flex items-center space-x-2 text-sm text-secondary-600">
+                                  <Star className="w-4 h-4 text-warning-400 fill-current" />
+                                  <span>{activity.rating || 'N/A'}</span>
+                                  <span>({activity.total_reviews.toLocaleString()})</span>
+                                </div>
+                              </div>
                             </div>
-                            <div className="text-right">
-                              <div className="text-xl font-bold text-success-600">{activity.cost}</div>
-                              <div className="flex items-center space-x-2 text-sm text-secondary-600">
-                                <Star className="w-4 h-4 text-warning-400 fill-current" />
-                                <span>{activity.rating}</span>
-                                <span>({activity.reviews.toLocaleString()})</span>
+                            
+                            <p className="text-secondary-600 mb-4 text-lg leading-relaxed">{activity.description || 'No description available'}</p>
+                            
+                            <div className="flex items-center space-x-8 text-sm text-secondary-600">
+                              <div className="flex items-center space-x-2">
+                                <Clock className="w-4 h-4" />
+                                <span className="font-medium">{activity.time || 'TBD'}</span>
+                              </div>
+                              <span className="font-medium">
+                                Duration: {activity.duration_minutes ? `${activity.duration_minutes} min` : 'TBD'}
+                              </span>
+                              <div className="flex items-center space-x-2">
+                                <MapPin className="w-4 h-4" />
+                                <span className="font-medium">{activity.location || 'Location TBD'}</span>
                               </div>
                             </div>
                           </div>
-                          
-                          <p className="text-secondary-600 mb-4 text-lg leading-relaxed">{activity.description}</p>
-                          
-                          <div className="flex items-center space-x-8 text-sm text-secondary-600">
-                            <div className="flex items-center space-x-2">
-                              <Clock className="w-4 h-4" />
-                              <span className="font-medium">{activity.time}</span>
-                            </div>
-                            <span className="font-medium">Duration: {activity.duration}</span>
-                            <div className="flex items-center space-x-2">
-                              <MapPin className="w-4 h-4" />
-                              <span className="font-medium">{activity.location}</span>
-                            </div>
-                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })
+                  ) : (
+                    <div className="text-center py-8 text-secondary-600">
+                      <Calendar className="w-12 h-12 mx-auto mb-4 text-secondary-400" />
+                      <p>No activities planned for this day yet.</p>
+                    </div>
+                  )}
                 </div>
               </div>
             ))
@@ -416,25 +485,24 @@ const SharedItineraryView: React.FC<SharedItineraryViewProps> = ({ onNavigate })
               <div className="w-24 h-24 bg-secondary-100 rounded-full flex items-center justify-center mx-auto mb-6">
                 <Calendar className="w-12 h-12 text-secondary-400" />
               </div>
-              <h3 className="text-2xl font-bold text-secondary-900 mb-4">Itinerary Coming Soon</h3>
+              <h3 className="text-2xl font-bold text-secondary-900 mb-4">No Itinerary Available</h3>
               <p className="text-secondary-600 mb-6 max-w-md mx-auto text-lg">
-                The detailed day-by-day itinerary for this trip will be available soon. 
-                This feature is currently being developed to provide you with comprehensive trip planning.
+                This trip doesn't have any planned activities yet. The trip owner can add activities to create a detailed day-by-day itinerary.
               </p>
               <div className="flex items-center justify-center space-x-4">
                 <button
-                  onClick={() => onNavigate(ROUTES.SIGNUP)}
-                  className="btn-primary"
-                >
-                  <Zap className="w-5 h-5 mr-2" />
-                  Get Notified
-                </button>
-                <button
                   onClick={() => onNavigate(ROUTES.CITY_SEARCH)}
-                  className="btn-secondary"
+                  className="btn-primary"
                 >
                   <Globe className="w-5 h-5 mr-2" />
                   Explore Destinations
+                </button>
+                <button
+                  onClick={() => onNavigate(ROUTES.SIGNUP)}
+                  className="btn-secondary"
+                >
+                  <Zap className="w-5 h-5 mr-2" />
+                  Create Your Own Trip
                 </button>
               </div>
             </div>

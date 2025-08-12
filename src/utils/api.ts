@@ -510,6 +510,15 @@ export async function getTrip(tripId: number): Promise<Trip> {
   return apiFetch<Trip>(`/trips/${tripId}`);
 }
 
+// Public trip functions (no authentication required)
+export async function getPublicTrip(tripId: number): Promise<Trip> {
+  return apiFetch<Trip>(`/trips/public/${tripId}`);
+}
+
+export async function getPublicTripItinerariesWithActivities(tripId: number): Promise<ItineraryWithActivities[]> {
+  return apiFetch<ItineraryWithActivities[]>(`/trips/public/${tripId}/itineraries/with-activities`);
+}
+
 export async function createTrip(trip: TripCreate): Promise<Trip> {
   return apiFetch<Trip>('/trips/', {
     method: 'POST',

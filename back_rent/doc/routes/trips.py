@@ -11,6 +11,44 @@ from doc.utils.security import get_current_user
 
 router = APIRouter(prefix="/trips", tags=["Trips"])
 
+# Public endpoint for fetching shared trips (no authentication required)
+@router.get("/public/{trip_id}", response_model=TripOut)
+def get_public_trip(trip_id: int, db: Session = Depends(get_db)):
+    """Get a public trip by ID - no authentication required"""
+    trip = db.query(Trip).filter(Trip.id == trip_id, Trip.is_public == True).first()
+    if not trip:
+        raise HTTPException(status_code=404, detail="Public trip not found")
+    return trip
+
+# Public endpoint for fetching shared trip itineraries with activities
+@router.get("/public/{trip_id}/itineraries/with-activities")
+def get_public_trip_itineraries_with_activities(trip_id: int, db: Session = Depends(get_db)):
+    """Get itineraries with their associated activities for a public trip - no authentication required"""
+    # First verify the trip is public
+    trip = db.query(Trip).filter(Trip.id == trip_id, Trip.is_public == True).first()
+    if not trip:
+        raise HTTPException(status_code=404, detail="Public trip not found")
+    
+    itineraries = db.query(Itinerary).filter(Itinerary.trip_id == trip_id).all()
+    
+    result = []
+    for itinerary in itineraries:
+        # Get activities for this itinerary
+        activities = db.query(Activity).filter(Activity.itinerary_id == itinerary.id).all()
+        
+        # Convert to dictionary and add activities
+        itinerary_dict = {
+            "id": itinerary.id,
+            "trip_id": itinerary.trip_id,
+            "date": itinerary.date,
+            "city": itinerary.city,
+            "details": itinerary.details,
+            "activities": activities
+        }
+        result.append(itinerary_dict)
+    
+    return result
+
 @router.post("/", response_model=TripOut)
 def create_trip(trip: TripCreate, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
     try:
