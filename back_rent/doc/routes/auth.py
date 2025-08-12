@@ -32,43 +32,99 @@ async def update_user_profile(
     public_profile: Optional[bool] = Form(None),
     two_factor_auth: Optional[bool] = Form(None),
     avatar: UploadFile = File(None),
+    remove_avatar: Optional[bool] = Form(None),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     """Update current user's profile information"""
     try:
+        print(f"Profile update request received for user {current_user.id}")
+        print(f"Received data: full_name={full_name}, phone={phone}, bio={bio}, location={location}")
+        print(f"timezone={timezone}, currency={currency}, language={language}")
+        print(f"public_profile={public_profile}, two_factor_auth={two_factor_auth}")
+        print(f"remove_avatar={remove_avatar}, avatar={avatar}")
+        
+        # Get the user from the current session using the ID from current_user
+        user = db.query(User).filter(User.id == current_user.id).first()
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+        
+        print(f"Found user in database: {user.full_name}")
+        
+        # Track if any changes were made
+        changes_made = False
+        
         # Update fields if provided
-        if full_name is not None:
-            current_user.full_name = full_name
-        if phone is not None:
-            current_user.phone = phone
-        if bio is not None:
-            current_user.bio = bio
-        if location is not None:
-            current_user.location = location
-        if timezone is not None:
-            current_user.timezone = timezone
-        if currency is not None:
-            current_user.currency = currency
-        if language is not None:
-            current_user.language = language
+        if full_name is not None and full_name != user.full_name:
+            user.full_name = full_name
+            changes_made = True
+            print(f"Updated full_name to: {full_name}")
+        if phone is not None and phone != user.phone:
+            user.phone = phone
+            changes_made = True
+            print(f"Updated phone to: {phone}")
+        if bio is not None and bio != user.bio:
+            user.bio = bio
+            changes_made = True
+            print(f"Updated bio to: {bio}")
+        if location is not None and location != user.location:
+            user.location = location
+            changes_made = True
+            print(f"Updated location to: {location}")
+        if timezone is not None and timezone != user.timezone:
+            user.timezone = timezone
+            changes_made = True
+            print(f"Updated timezone to: {timezone}")
+        if currency is not None and currency != user.currency:
+            user.currency = currency
+            changes_made = True
+            print(f"Updated currency to: {currency}")
+        if language is not None and language != user.language:
+            user.language = language
+            changes_made = True
+            print(f"Updated language to: {language}")
         if public_profile is not None:
-            current_user.public_profile = public_profile
+            new_public_profile = str(public_profile).lower() == 'true'
+            if new_public_profile != user.public_profile:
+                user.public_profile = new_public_profile
+                changes_made = True
+                print(f"Updated public_profile to: {user.public_profile}")
         if two_factor_auth is not None:
-            current_user.two_factor_auth = two_factor_auth
+            new_two_factor_auth = str(two_factor_auth).lower() == 'true'
+            if new_two_factor_auth != user.two_factor_auth:
+                user.two_factor_auth = new_two_factor_auth
+                changes_made = True
+                print(f"Updated two_factor_auth to: {user.two_factor_auth}")
+            
+        # Handle avatar removal if requested
+        if remove_avatar and str(remove_avatar).lower() == 'true' and user.avatar is not None:
+            user.avatar = None
+            changes_made = True
+            print("Removed avatar")
             
         # Handle avatar upload if provided
-        if avatar:
+        elif avatar:
             try:
                 avatar_url = await upload_avatar(avatar)
-                current_user.avatar = avatar_url
+                if avatar_url != user.avatar:
+                    user.avatar = avatar_url
+                    changes_made = True
+                    print(f"Updated avatar to: {avatar_url}")
             except Exception as e:
                 print(f"Avatar upload failed: {e}")
                 # Continue without failing the update
         
-        db.commit()
-        db.refresh(current_user)
-        return current_user
+        if changes_made:
+            # Explicitly add the user to the session and commit
+            db.add(user)
+            db.commit()
+            db.refresh(user)
+            print(f"Profile updated successfully for user {user.id}: {user.full_name}")
+        else:
+            print("No changes detected, skipping commit")
+        
+        print(f"Final user data: {user.full_name}, {user.phone}, {user.bio}, {user.location}")
+        return user
         
     except Exception as e:
         db.rollback()

@@ -21,6 +21,7 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const navigate = useNavigate();
   
   const [profileData, setProfileData] = useState({
@@ -107,6 +108,16 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
     fetchUserData();
   }, []);
 
+  // Clear success messages after 5 seconds
+  useEffect(() => {
+    if (successMessage) {
+      const timer = setTimeout(() => {
+        setSuccessMessage(null);
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [successMessage]);
+
   // Function to refresh data (same as TripsList)
   const refreshData = () => {
     fetchUserData();
@@ -116,6 +127,7 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
     try {
       setIsLoading(true);
       setError(null);
+      setSuccessMessage(null);
       
       // Fetch profile and user trips in parallel
       const [userData, tripsData] = await Promise.all([
@@ -149,7 +161,8 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
       setUserTrips(tripsData);
       
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load user data');
+      const errorMessage = err instanceof Error ? err.message : 'Failed to load user data';
+      setError(errorMessage);
       console.error('Error fetching user data:', err);
     } finally {
       setIsLoading(false);
@@ -160,6 +173,7 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
     try {
       setIsSaving(true);
       setError(null);
+      setSuccessMessage(null);
       
       const fullName = `${profileData.firstName} ${profileData.lastName}`.trim();
       
@@ -175,7 +189,7 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
         two_factor_auth: profileData.twoFactorAuth
       });
       
-      // Show success message or handle as needed
+      setSuccessMessage('Profile updated successfully!');
       console.log('Profile updated successfully');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update profile');
@@ -196,16 +210,21 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
       try {
         setIsSaving(true);
         setError(null);
+        setSuccessMessage(null);
         
-        await updateUserProfile({ avatar: file });
+        // Create FormData for file upload
+        const formData = new FormData();
+        formData.append('avatar', file);
         
-        // Update the profile picture URL
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          handleInputChange('profilePictureUrl', reader.result as string);
-        };
-        reader.readAsDataURL(file);
+        // Update profile with avatar
+        const updatedProfile = await updateUserProfile({ avatar: file });
         
+        // Update the profile picture URL with the response from server
+        if (updatedProfile.avatar) {
+          handleInputChange('profilePictureUrl', updatedProfile.avatar);
+        }
+        
+        setSuccessMessage('Profile picture updated successfully!');
         console.log('Profile picture updated successfully');
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to update profile picture');
@@ -220,11 +239,15 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
     try {
       setIsSaving(true);
       setError(null);
+      setSuccessMessage(null);
       
-      // Set avatar to null to remove it
-      await updateUserProfile({ avatar: undefined });
-      handleInputChange('profilePictureUrl', '');
+      // Use the remove_avatar parameter to delete avatar
+      const updatedProfile = await updateUserProfile({ remove_avatar: true });
       
+      // Update the profile picture URL
+      handleInputChange('profilePictureUrl', updatedProfile.avatar || '');
+      
+      setSuccessMessage('Profile picture removed successfully!');
       console.log('Profile picture removed successfully');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to remove profile picture');
@@ -321,6 +344,11 @@ const UserProfile: React.FC<UserProfileProps> = ({ onNavigate }) => {
         {error && (
           <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
             <p className="text-red-700">{error}</p>
+          </div>
+        )}
+        {successMessage && (
+          <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg">
+            <p className="text-green-700">{successMessage}</p>
           </div>
         )}
       </div>

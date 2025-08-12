@@ -41,22 +41,36 @@ export async function apiFetch<T>(path: string, options: {
     ...headers,
   };
 
-  const res = await fetch(`/api${path}`, {
-    method,
-    headers: finalHeaders,
-    body: isFormData ? (body as BodyInit) : body,
+  console.log(`API Request: ${method} /api${path}`, { 
+    hasToken: !!token, 
+    isFormData, 
+    bodyType: body ? typeof body : 'null' 
   });
 
-  if (!res.ok) {
-    const message = await res.text().catch(() => res.statusText);
-    throw new Error(message || `Request failed: ${res.status}`);
-  }
+  try {
+    const res = await fetch(`/api${path}`, {
+      method,
+      headers: finalHeaders,
+      body: isFormData ? (body as BodyInit) : body,
+    });
 
-  const contentType = res.headers.get('content-type') || '';
-  if (contentType.includes('application/json')) {
-    return (await res.json()) as T;
+    console.log(`API Response: ${res.status} ${res.statusText}`);
+
+    if (!res.ok) {
+      const message = await res.text().catch(() => res.statusText);
+      console.error(`API Error: ${res.status} - ${message}`);
+      throw new Error(message || `Request failed: ${res.status}`);
+    }
+
+    const contentType = res.headers.get('content-type') || '';
+    if (contentType.includes('application/json')) {
+      return (await res.json()) as T;
+    }
+    return (await res.text()) as unknown as T;
+  } catch (error) {
+    console.error('API Fetch Error:', error);
+    throw error;
   }
-  return (await res.text()) as unknown as T;
 }
 
 // User Profile API Types
@@ -89,6 +103,7 @@ export interface UpdateProfileData {
   public_profile?: boolean;
   two_factor_auth?: boolean;
   avatar?: File;
+  remove_avatar?: boolean;
 }
 
 // User Profile API Functions
@@ -106,10 +121,46 @@ export async function getUserProfile(): Promise<UserProfile> {
 }
 
 export async function updateUserProfile(data: UpdateProfileData): Promise<UserProfile> {
+  console.log('updateUserProfile called with data:', data);
+  
+  // Always use FormData for consistency with backend expectations
+  const formData = new FormData();
+  
+  // Add all text fields
+  if (data.full_name) formData.append('full_name', data.full_name);
+  if (data.phone) formData.append('phone', data.phone);
+  if (data.bio) formData.append('bio', data.bio);
+  if (data.location) formData.append('location', data.location);
+  if (data.timezone) formData.append('timezone', data.timezone);
+  if (data.currency) formData.append('currency', data.currency);
+  if (data.language) formData.append('language', data.language);
+  if (data.public_profile !== undefined) formData.append('public_profile', data.public_profile.toString());
+  if (data.two_factor_auth !== undefined) formData.append('two_factor_auth', data.two_factor_auth.toString());
+  
+  // Handle avatar upload if provided
+  if (data.avatar) {
+    console.log('Handling avatar upload...');
+    formData.append('avatar', data.avatar);
+  }
+  
+  // Handle avatar removal if requested
+  if (data.remove_avatar) {
+    console.log('Handling avatar removal...');
+    formData.append('remove_avatar', 'true');
+  }
+  
+  console.log('FormData contents:');
+  for (let [key, value] of formData.entries()) {
+    console.log(`${key}: ${value}`);
+  }
+  
   const response = await apiFetch<UserProfile>('/auth/profile', {
     method: 'PUT',
-    body: JSON.stringify(data),
+    body: formData,
+    isFormData: true,
   });
+  
+  console.log('Profile update response:', response);
   
   // Update localStorage if profile was updated
   try {
